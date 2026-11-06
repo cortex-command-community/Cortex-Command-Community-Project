@@ -696,6 +696,10 @@ void GUIListPanel::SetMouseScrolling(bool mouseScroll) {
 }
 
 void GUIListPanel::ScrollBarScrolling(int mouseWheelChange) {
+	if (GetItemList()->empty()) {
+		return;
+	}
+
 	int newValue = 0;
 	Item* lastItem = GetItem(GetItemList()->size() - 1);
 	int avgItemHeight = static_cast<int>((GetStackHeight(lastItem) + GetItemHeight(lastItem)) / GetItemList()->size());
