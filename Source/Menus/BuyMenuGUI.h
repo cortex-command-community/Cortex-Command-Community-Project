@@ -260,8 +260,11 @@ namespace RTE {
 		/// @param itemIndex The index of the item to duplicate.
 		void DuplicateCartItem(const int itemIndex);
 
-		/// Loads the default loadout to the cart
-		void LoadDefaultLoadoutToCart() { DeployLoadout(0); }
+		/// Replaces what's in the cart with the default loadout.
+		void LoadDefaultLoadoutToCart() {
+			ClearCartList();
+			DeployLoadout(0);
+		}
 
 		/// If set to true only owned items will be shown in buy menu. Overriden by AlwaysAllowed list.
 		/// @param value Value.
