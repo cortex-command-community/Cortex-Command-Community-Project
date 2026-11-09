@@ -8,6 +8,8 @@
 // #include "FrameMan.h"
 #include "Entity.h"
 
+#include <optional>
+
 namespace RTE {
 
 	class SceneObject;
@@ -95,6 +97,9 @@ namespace RTE {
 		/// @param pCraft A pointer to the ACraft preset instance. OWNERSHIP IS NOT TRANSFERRED!
 		void SetDeliveryCraft(const ACraft* pCraft) {
 			m_pDeliveryCraft = pCraft;
+			if (m_pDeliveryCraft) {
+				m_MissingDeliveryCraft.reset();
+			}
 			m_Complete = m_Complete && m_pDeliveryCraft;
 		}
 
@@ -119,6 +124,15 @@ namespace RTE {
 		const ACraft* m_pDeliveryCraft;
 		// The cargo of this loadout, all preset instances not owned by this
 		std::list<const SceneObject*> m_CargoItems;
+
+		/// A preset this refers to that couldn't be found when it was read, such as one from a mod that's been turned off.
+		/// It's kept by name so it's written back as it was, and is found again once it's available.
+		struct MissingPreset {
+			std::string ClassName; //!< The class the preset was read as.
+			std::string PresetName; //!< The preset's module and name, as read.
+		};
+		std::optional<MissingPreset> m_MissingDeliveryCraft; //!< The delivery craft, if it couldn't be found when read.
+		std::vector<std::pair<size_t, MissingPreset>> m_MissingCargoItems; //!< The cargo items that couldn't be found when read, each with how many of m_CargoItems came before it.
 
 		/// Private member variable and method declarations
 	private:
