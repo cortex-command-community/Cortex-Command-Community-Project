@@ -349,8 +349,13 @@ int MOSRotating::ReadProperty(const std::string_view& propName, Reader& reader) 
 template <typename WriterType> int MOSRotating::WriteTo(WriterType& writer) const {
 	MOSprite::WriteTo(writer);
 
-	writer.NewOptionalEntityPointerProperty("AtomGroup", &MOSRotating::m_pAtomGroup);
-	writer.NewOptionalEntityPointerProperty("DeepGroup", &MOSRotating::m_pDeepGroup);
+	// As in development, the atom groups come from what this is a copy of: a copy keeps the atoms it copied rather than generating its own, so they're never what makes it distinct.
+	// They're written only when what this is written against has none to give, as when there's no preset to write against, and they're left out of hashing.
+	// TODO: AtomGroup's lifecycle needs working out, so that a copy's atoms can be compared and written like any other part.
+	if (const MOSRotating* reference = writer.template Reference<MOSRotating>(); reference && !reference->m_pAtomGroup) {
+		writer.NewOptionalEntityPointerProperty("AtomGroup", &MOSRotating::m_pAtomGroup);
+		writer.NewOptionalEntityPointerProperty("DeepGroup", &MOSRotating::m_pDeepGroup);
+	}
 	writer.NewDistinctProperty("DeepCheck", &MOSRotating::m_DeepCheck);
 	writer.NewDistinctProperty("OrientToVel", &MOSRotating::m_OrientToVel);
 	writer.NewPointerSequence("_ClearWounds", "AddWound", &MOSRotating::m_Wounds);
