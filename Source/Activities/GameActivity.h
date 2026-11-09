@@ -276,6 +276,9 @@ namespace RTE {
 		/// @param m_PurchaseOverride[player].clear( Which player's override purchase list to clear.
 		void ClearOverridePurchase(int player) { m_PurchaseOverride[player].clear(); }
 
+		/// Removes and deletes every team's deliveries in transit.
+		void ClearDeliveries();
+
 		/// Takes the current order out of a player's buy GUI, creates a Delivery
 		/// based off it, and stuffs it into that player's delivery queue.
 		/// @param player Which player to create the delivery for. Cargo AI mode and waypoint.

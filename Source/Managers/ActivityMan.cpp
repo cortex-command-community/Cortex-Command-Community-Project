@@ -391,6 +391,11 @@ bool ActivityMan::LoadAndLaunchGame(const std::string& fileName) {
 	scene->SetPresetName(originalScenePresetName);
 	// For starting Activity, we need to directly clone the Activity we want to start.
 	StartActivity(dynamic_cast<GAScripted*>(activity->Clone()));
+	// Restarting starts the Activity kept here again, and the deliveries that were in transit when it was saved weren't bought in a restarted game.
+	// TODO: Restarting should start from the Activity's setup without what happened in play, which needs that setup kept apart from the Activity's state. Until then, deliveries are cleared here as the Scene is reset below.
+	if (GameActivity* activityToRestart = dynamic_cast<GameActivity*>(m_StartActivity.get())) {
+		activityToRestart->ClearDeliveries();
+	}
 	// When this method exits, our Scene object will be destroyed, which will cause problems if you try to restart it. To avoid this, set the Scene to load to the preset object with the same name.
 	g_SceneMan.SetSceneToLoad(originalScenePresetName, placeObjectsIfSceneIsRestarted, placeUnitsIfSceneIsRestarted);
 

@@ -326,12 +326,7 @@ void GameActivity::Destroy(bool notInherited) {
 		delete m_pBannerYellow[player];
 	}
 
-	for (int team = Teams::TeamOne; team < Teams::MaxTeamCount; ++team) {
-		for (std::deque<Delivery>::iterator itr = m_Deliveries[team].begin(); itr != m_Deliveries[team].end(); ++itr) {
-			delete itr->pCraft;
-		}
-		m_Deliveries[team].clear();
-	}
+	ClearDeliveries();
 
 	if (!notInherited)
 		Activity::Destroy();
@@ -539,6 +534,15 @@ int GameActivity::SetOverridePurchaseList(const std::string& loadoutName, int pl
 		g_ConsoleMan.PrintString("ERROR: Tried to set an override purchase list based on a nonexistent Loadout!");
 
 	return 0;
+}
+
+void GameActivity::ClearDeliveries() {
+	for (int team = Teams::TeamOne; team < Teams::MaxTeamCount; ++team) {
+		for (const Delivery& delivery: m_Deliveries[team]) {
+			delete delivery.pCraft;
+		}
+		m_Deliveries[team].clear();
+	}
 }
 
 bool GameActivity::CreateDelivery(int player, int mode, Vector& waypoint, Actor* pTargetMO) {
