@@ -367,7 +367,9 @@ const Entity* PresetMan::GetEntityPresetOfClass(Reader& reader, const std::strin
 				RTEAbort("Reading of a preset instance \"" + pNewInstance->GetPresetName() + "\" of class " + pNewInstance->GetClassName() + " failed in file " + reader.GetCurrentFilePath() + ", shortly before line #" + reader.GetCurrentFileLine());
 		} else if (pNewInstance) {
 			// Try to add the instance to the collection
-			m_pDataModules[whichModule]->AddEntityPreset(pNewInstance, reader.GetPresetOverwriting(), entityFilePath);
+			if (reader.GetRegistersPresets()) {
+				m_pDataModules[whichModule]->AddEntityPreset(pNewInstance, reader.GetPresetOverwriting(), entityFilePath);
+			}
 
 			// Regardless of whether there was a collision or not, use whatever now exists in the instance map of that class and name
 			pReturnPreset = m_pDataModules[whichModule]->GetEntityPreset(pNewInstance->GetClassName(), pNewInstance->GetPresetName());
@@ -412,7 +414,9 @@ Entity* PresetMan::ReadReflectedPresetOfClass(Reader& reader, const std::string&
 		} else {
 			// Try to add the instance to the collection.
 			// Note that we'll return this instance regardless of whether the adding was succesful or not
-			m_pDataModules[whichModule]->AddEntityPreset(pNewInstance, reader.GetPresetOverwriting(), entityFilePath);
+			if (reader.GetRegistersPresets()) {
+				m_pDataModules[whichModule]->AddEntityPreset(pNewInstance, reader.GetPresetOverwriting(), entityFilePath);
+			}
 			return pNewInstance;
 		}
 	}

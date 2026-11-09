@@ -356,6 +356,8 @@ bool ActivityMan::LoadAndLaunchGame(const std::string& fileName) {
 	buffer[info.uncompressed_size] = 0; // null terminate
 
 	Reader reader(std::make_unique<std::istringstream>(buffer), filePath + "/Save.ini", true, nullptr, false);
+	// A save holds what was in play, so nothing in it is a preset, even what an older save wrote as one.
+	reader.SetRegistersPresets(false);
 
 	std::unique_ptr<Scene> scene(std::make_unique<Scene>());
 	std::unique_ptr<GAScripted> activity(std::make_unique<GAScripted>());

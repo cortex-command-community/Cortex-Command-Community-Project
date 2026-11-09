@@ -79,6 +79,14 @@ namespace RTE {
 		/// @param overwrites Whether this should overwrite existing definitions or not.
 		void SetPresetOverwriting(bool overwrites = true) { m_OverwriteExisting = overwrites; }
 
+		/// Gets whether what's read from this is added to PresetMan as a preset when it's an original one, as for a DataModule's data.
+		/// @return Whether this registers the presets it reads.
+		bool GetRegistersPresets() const { return m_RegistersPresets; }
+
+		/// Sets whether what's read from this is added to PresetMan as a preset when it's an original one. A saved game's reader doesn't, since a save holds objects in play, not presets.
+		/// @param registersPresets Whether this should register the presets it reads.
+		void SetRegistersPresets(bool registersPresets) { m_RegistersPresets = registersPresets; }
+
 		/// Returns true if reader was told to skip InlcudeFile statements
 		/// @return Returns whether reader was told to skip included files.
 		bool GetSkipIncludes() const { return m_SkipIncludes; };
@@ -257,6 +265,7 @@ namespace RTE {
 		int m_CurrentLine; //!< The line number the stream is on.
 		bool m_OverwriteExisting; //!< Whether object instances read from this should overwrite any already existing ones with the same names.
 		bool m_SkipIncludes; //!< Indicates whether reader should skip included files.
+		bool m_RegistersPresets; //!< Whether what's read from this is added to PresetMan when it's an original preset.
 		bool m_CanFail; //!< Whether it's ok for the Reader to fail reading a file and fail silently instead of aborting.
 		bool m_NonModulePath; //!< Whether this Reader is reading from path that is not a DataModule and should just read it as provided.
 		bool m_PropValueIsEmpty; //!< Whether the property name last read had nothing after it on its line, so its value is empty rather than whatever the next line holds.

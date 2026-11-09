@@ -23,6 +23,7 @@ void Reader::Clear() {
 	m_DataModuleID = -1;
 	m_OverwriteExisting = false;
 	m_SkipIncludes = false;
+	m_RegistersPresets = true;
 	m_CanFail = false;
 	m_NonModulePath = false;
 	m_PropValueIsEmpty = false;

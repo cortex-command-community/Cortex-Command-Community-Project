@@ -213,7 +213,9 @@ namespace RTE {
 		std::string objectFilePath = reader.GetCurrentFilePath();
 		// Read the Entity from the file and try to add it to PresetMan
 		operand.Create(reader);
-		g_PresetMan.AddEntityPreset(&operand, reader.GetReadModuleID(), reader.GetPresetOverwriting(), objectFilePath);
+		if (reader.GetRegistersPresets()) {
+			g_PresetMan.AddEntityPreset(&operand, reader.GetReadModuleID(), reader.GetPresetOverwriting(), objectFilePath);
+		}
 
 		return reader;
 	}
@@ -224,7 +226,9 @@ namespace RTE {
 			std::string objectFilePath = reader.GetCurrentFilePath();
 			// Read the Entity from the file and try to add it to PresetMan
 			operand->Create(reader);
-			g_PresetMan.AddEntityPreset(operand, reader.GetReadModuleID(), reader.GetPresetOverwriting(), objectFilePath);
+			if (reader.GetRegistersPresets()) {
+				g_PresetMan.AddEntityPreset(operand, reader.GetReadModuleID(), reader.GetPresetOverwriting(), objectFilePath);
+			}
 		} else {
 			reader.ReportError("Tried to read an .ini file into a null Entity pointer!");
 		}
