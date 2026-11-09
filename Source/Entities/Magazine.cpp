@@ -83,10 +83,10 @@ int Magazine::ReadProperty(const std::string_view& propName, Reader& reader) {
 	MatchProperty("FullCapacity", { reader >> m_FullCapacity; });
 	MatchProperty("RTTRatio", { reader >> m_RTTRatio; });
 	MatchProperty("RegularRound", {
-		m_pRegularRound = g_PresetMan.ReadPresetReferenceOfType<Round>(reader, propName);
+		m_pRegularRound = g_PresetMan.ReadOptionalPresetReferenceOfType<Round>(reader, propName);
 	});
 	MatchProperty("TracerRound", { 
-		m_pTracerRound = g_PresetMan.ReadPresetReferenceOfType<Round>(reader, propName);
+		m_pTracerRound = g_PresetMan.ReadOptionalPresetReferenceOfType<Round>(reader, propName);
 	});
 	MatchProperty("Discardable", { reader >> m_Discardable; });
 	MatchProperty("AIBlastRadius", { reader >> m_AIBlastRadius; });

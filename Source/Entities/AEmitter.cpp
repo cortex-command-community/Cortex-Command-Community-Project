@@ -118,15 +118,15 @@ int AEmitter::ReadProperty(const std::string_view& propName, Reader& reader) {
 	});
 	MatchProperty("EmissionSound", {
 		delete m_EmissionSound;
-		m_EmissionSound = g_PresetMan.ReadReflectedPresetOfType<SoundContainer>(reader, propName);
+		m_EmissionSound = g_PresetMan.ReadOptionalReflectedPresetOfType<SoundContainer>(reader, propName);
 	});
 	MatchProperty("BurstSound", {
 		delete m_BurstSound;
-		m_BurstSound = g_PresetMan.ReadReflectedPresetOfType<SoundContainer>(reader, propName);
+		m_BurstSound = g_PresetMan.ReadOptionalReflectedPresetOfType<SoundContainer>(reader, propName);
 	});
 	MatchProperty("EndSound", {
 		delete m_EndSound;
-		m_EndSound = g_PresetMan.ReadReflectedPresetOfType<SoundContainer>(reader, propName);
+		m_EndSound = g_PresetMan.ReadOptionalReflectedPresetOfType<SoundContainer>(reader, propName);
 	});
 	MatchProperty("EmissionEnabled", { reader >> m_EmitEnabled; });
 	MatchProperty("EmissionCount", { reader >> m_EmitCount; });
@@ -160,7 +160,7 @@ int AEmitter::ReadProperty(const std::string_view& propName, Reader& reader) {
 	MatchProperty("EmissionAngle", { reader >> m_EmitAngle; });
 	MatchProperty("EmissionOffset", { reader >> m_EmissionOffset; });
 	MatchProperty("EmissionDamage", { reader >> m_EmitDamage; });
-	MatchProperty("Flash", { SetFlash(g_PresetMan.ReadReflectedPresetOfType<Attachable>(reader, propName)); });
+	MatchProperty("Flash", { SetFlash(g_PresetMan.ReadOptionalReflectedPresetOfType<Attachable>(reader, propName)); });
 	MatchProperty("FlashScale", { reader >> m_FlashScale; });
 	MatchProperty("FlashOnlyOnBurst", { reader >> m_FlashOnlyOnBurst; });
 	MatchProperty("SustainBurstSound", { reader >> m_SustainBurstSound; });

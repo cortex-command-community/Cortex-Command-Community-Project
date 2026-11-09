@@ -339,16 +339,19 @@ const Entity* PresetMan::GetEntityPreset(const std::string& type, std::string pr
 }
 
 const Entity* PresetMan::GetEntityPreset(Reader& reader) {
+	std::string className;
+	reader >> className;
+	return GetEntityPresetOfClass(reader, className);
+}
+
+const Entity* PresetMan::GetEntityPresetOfClass(Reader& reader, const std::string& className) {
 	// The reader is aware of which DataModule it is reading within
 	int whichModule = reader.GetReadModuleID();
 	RTEAssert(whichModule >= 0 && whichModule < (int)m_pDataModules.size(), "Reader has an out of bounds module number!");
 
 	const Entity* pReturnPreset = nullptr;
 
-	// Load class name and then preset instance
-	std::string ClassName;
-	reader >> ClassName;
-	const Entity::ClassInfo* pClass = Entity::ClassInfo::GetClass(ClassName);
+	const Entity::ClassInfo* pClass = Entity::ClassInfo::GetClass(className);
 
 	if (pClass && pClass->IsConcrete()) {
 		// Instantiate
@@ -383,13 +386,17 @@ const Entity* PresetMan::GetEntityPreset(Reader& reader) {
 }
 
 Entity* PresetMan::ReadReflectedPreset(Reader& reader) {
+	std::string className;
+	reader >> className;
+	return ReadReflectedPresetOfClass(reader, className);
+}
+
+Entity* PresetMan::ReadReflectedPresetOfClass(Reader& reader, const std::string& className) {
 	// The reader is aware of which DataModule it's reading within
 	int whichModule = reader.GetReadModuleID();
 	RTEAssert(whichModule >= 0 && whichModule < (int)m_pDataModules.size(), "Reader has an out of bounds module number!");
 
-	std::string ClassName;
-	reader >> ClassName;
-	const Entity::ClassInfo* pClass = Entity::ClassInfo::GetClass(ClassName);
+	const Entity::ClassInfo* pClass = Entity::ClassInfo::GetClass(className);
 
 	if (pClass && pClass->IsConcrete()) {
 		// Instantiate
@@ -411,6 +418,18 @@ Entity* PresetMan::ReadReflectedPreset(Reader& reader) {
 	}
 
 	return nullptr;
+}
+
+void PresetMan::ReportUnreadPreset(const Reader& reader, const std::string_view& propName, const std::string& className, bool isOptional) const {
+	if (className.empty() || className == "None") {
+		if (!isOptional) {
+			reader.ReportError(std::string(propName) + " can't be None");
+		}
+	} else if (isOptional) {
+		reader.ReportRecoverableError(std::string(propName) + " couldn't be read as a " + className + " of a type it can hold, so it holds nothing");
+	} else {
+		reader.ReportError(std::string(propName) + " couldn't be read as a " + className + " of a type it can hold");
+	}
 }
 
 bool PresetMan::GetAllOfType(std::list<Entity*>& entityList, const std::string& type, int whichModule) {

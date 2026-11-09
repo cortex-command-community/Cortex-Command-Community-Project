@@ -100,7 +100,7 @@ int Arm::ReadProperty(const std::string_view& propName, Reader& reader) {
 	});
 	MatchProperty("GripStrength", { reader >> m_GripStrength; });
 	MatchProperty("ThrowStrength", { reader >> m_ThrowStrength; });
-	MatchProperty("HeldDevice", { SetHeldDevice(g_PresetMan.ReadReflectedPresetOfType<HeldDevice>(reader, propName)); });
+	MatchProperty("HeldDevice", { SetHeldDevice(g_PresetMan.ReadOptionalReflectedPresetOfType<HeldDevice>(reader, propName)); });
 
 	EndPropertyList;
 }

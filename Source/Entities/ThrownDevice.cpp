@@ -58,7 +58,7 @@ int ThrownDevice::Create(const ThrownDevice& reference) {
 int ThrownDevice::ReadProperty(const std::string_view& propName, Reader& reader) {
 	StartPropertyList(return HeldDevice::ReadProperty(propName, reader));
 
-	MatchProperty("ActivationSound", { m_ActivationSound = std::shared_ptr<SoundContainer>(g_PresetMan.ReadReflectedPresetOfType<SoundContainer>(reader, propName)); });
+	MatchProperty("ActivationSound", { m_ActivationSound = std::shared_ptr<SoundContainer>(g_PresetMan.ReadOptionalReflectedPresetOfType<SoundContainer>(reader, propName)); });
 	MatchProperty("StartThrowOffset", { reader >> m_StartThrowOffset; });
 	MatchProperty("EndThrowOffset", { reader >> m_EndThrowOffset; });
 	MatchProperty("MinThrowVel", { reader >> m_MinThrowVel; });
@@ -66,7 +66,7 @@ int ThrownDevice::ReadProperty(const std::string_view& propName, Reader& reader)
 	MatchProperty("TriggerDelay", { reader >> m_TriggerDelay; });
 	MatchProperty("ActivatesWhenReleased", { reader >> m_ActivatesWhenReleased; });
 	MatchProperty("StrikerLever", {
-		m_StrikerLever = g_PresetMan.ReadPresetReferenceOfType<MovableObject>(reader, propName);
+		m_StrikerLever = g_PresetMan.ReadOptionalPresetReferenceOfType<MovableObject>(reader, propName);
 	});
 
 	EndPropertyList;

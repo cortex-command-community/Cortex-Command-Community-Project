@@ -233,21 +233,21 @@ int AHuman::ReadProperty(const std::string_view& propName, Reader& reader) {
 	StartPropertyList(return Actor::ReadProperty(propName, reader));
 
 	MatchProperty("ThrowPrepTime", { reader >> m_ThrowPrepTime; });
-	MatchProperty("Head", { SetHead(g_PresetMan.ReadReflectedPresetOfType<Attachable>(reader, propName)); });
+	MatchProperty("Head", { SetHead(g_PresetMan.ReadOptionalReflectedPresetOfType<Attachable>(reader, propName)); });
 	MatchProperty("LookToAimRatio", { reader >> m_LookToAimRatio; });
-	MatchProperty("Jetpack", { SetJetpack(g_PresetMan.ReadReflectedPresetOfType<AEJetpack>(reader, propName)); });
+	MatchProperty("Jetpack", { SetJetpack(g_PresetMan.ReadOptionalReflectedPresetOfType<AEJetpack>(reader, propName)); });
 	MatchProperty("FGArmFlailScalar", { reader >> m_FGArmFlailScalar; });
 	MatchProperty("BGArmFlailScalar", { reader >> m_BGArmFlailScalar; });
 	MatchProperty("ArmSwingRate", { reader >> m_ArmSwingRate; });
 	MatchProperty("DeviceArmSwayRate", { reader >> m_DeviceArmSwayRate; });
-	MatchProperty("FGArm", { SetFGArm(g_PresetMan.ReadReflectedPresetOfType<Arm>(reader, propName)); });
-	MatchProperty("BGArm", { SetBGArm(g_PresetMan.ReadReflectedPresetOfType<Arm>(reader, propName)); });
-	MatchProperty("FGLeg", { SetFGLeg(g_PresetMan.ReadReflectedPresetOfType<Leg>(reader, propName)); });
-	MatchProperty("BGLeg", { SetBGLeg(g_PresetMan.ReadReflectedPresetOfType<Leg>(reader, propName)); });
+	MatchProperty("FGArm", { SetFGArm(g_PresetMan.ReadOptionalReflectedPresetOfType<Arm>(reader, propName)); });
+	MatchProperty("BGArm", { SetBGArm(g_PresetMan.ReadOptionalReflectedPresetOfType<Arm>(reader, propName)); });
+	MatchProperty("FGLeg", { SetFGLeg(g_PresetMan.ReadOptionalReflectedPresetOfType<Leg>(reader, propName)); });
+	MatchProperty("BGLeg", { SetBGLeg(g_PresetMan.ReadOptionalReflectedPresetOfType<Leg>(reader, propName)); });
 	MatchProperty("HandGroup", {
 		delete m_pFGHandGroup;
 		delete m_pBGHandGroup;
-		m_pFGHandGroup = g_PresetMan.ReadReflectedPresetOfType<AtomGroup>(reader, propName);
+		m_pFGHandGroup = g_PresetMan.ReadOptionalReflectedPresetOfType<AtomGroup>(reader, propName);
 		m_pBGHandGroup = nullptr;
 		if (m_pFGHandGroup) {
 			m_pBGHandGroup = new AtomGroup();
@@ -259,7 +259,7 @@ int AHuman::ReadProperty(const std::string_view& propName, Reader& reader) {
 	MatchProperty("FGFootGroup", {
 		delete m_pFGFootGroup;
 		delete m_BackupFGFootGroup;
-		m_pFGFootGroup = g_PresetMan.ReadReflectedPresetOfType<AtomGroup>(reader, propName);
+		m_pFGFootGroup = g_PresetMan.ReadOptionalReflectedPresetOfType<AtomGroup>(reader, propName);
 		m_BackupFGFootGroup = nullptr;
 		if (m_pFGFootGroup) {
 			m_pFGFootGroup->SetOwner(this);
@@ -270,7 +270,7 @@ int AHuman::ReadProperty(const std::string_view& propName, Reader& reader) {
 	MatchProperty("BGFootGroup", {
 		delete m_pBGFootGroup;
 		delete m_BackupBGFootGroup;
-		m_pBGFootGroup = g_PresetMan.ReadReflectedPresetOfType<AtomGroup>(reader, propName);
+		m_pBGFootGroup = g_PresetMan.ReadOptionalReflectedPresetOfType<AtomGroup>(reader, propName);
 		m_BackupBGFootGroup = nullptr;
 		if (m_pBGFootGroup) {
 			m_pBGFootGroup->SetOwner(this);
@@ -281,7 +281,7 @@ int AHuman::ReadProperty(const std::string_view& propName, Reader& reader) {
 	MatchProperty("MaxWalkPathCrouchShift", { reader >> m_MaxWalkPathCrouchShift; });
 	MatchProperty("StrideSound", {
 		delete m_StrideSound;
-		m_StrideSound = g_PresetMan.ReadReflectedPresetOfType<SoundContainer>(reader, propName);
+		m_StrideSound = g_PresetMan.ReadOptionalReflectedPresetOfType<SoundContainer>(reader, propName);
 	});
 	MatchForwards("StandLimbPath") MatchProperty("StandLimbPathFG", { reader >> m_Paths[FGROUND][STAND]; });
 	MatchProperty("StandLimbPathBG", { reader >> m_Paths[BGROUND][STAND]; });

@@ -296,23 +296,23 @@ int Actor::ReadProperty(const std::string_view& propName, Reader& reader) {
 	MatchProperty("PlayerControllable", { reader >> m_PlayerControllable; });
 	MatchProperty("BodyHitSound", {
 		delete m_BodyHitSound;
-		m_BodyHitSound = g_PresetMan.ReadReflectedPresetOfType<SoundContainer>(reader, propName);
+		m_BodyHitSound = g_PresetMan.ReadOptionalReflectedPresetOfType<SoundContainer>(reader, propName);
 	});
 	MatchProperty("AlarmSound", {
 		delete m_AlarmSound;
-		m_AlarmSound = g_PresetMan.ReadReflectedPresetOfType<SoundContainer>(reader, propName);
+		m_AlarmSound = g_PresetMan.ReadOptionalReflectedPresetOfType<SoundContainer>(reader, propName);
 	});
 	MatchProperty("PainSound", {
 		delete m_PainSound;
-		m_PainSound = g_PresetMan.ReadReflectedPresetOfType<SoundContainer>(reader, propName);
+		m_PainSound = g_PresetMan.ReadOptionalReflectedPresetOfType<SoundContainer>(reader, propName);
 	});
 	MatchProperty("DeathSound", {
 		delete m_DeathSound;
-		m_DeathSound = g_PresetMan.ReadReflectedPresetOfType<SoundContainer>(reader, propName);
+		m_DeathSound = g_PresetMan.ReadOptionalReflectedPresetOfType<SoundContainer>(reader, propName);
 	});
 	MatchProperty("DeviceSwitchSound", {
 		delete m_DeviceSwitchSound;
-		m_DeviceSwitchSound = g_PresetMan.ReadReflectedPresetOfType<SoundContainer>(reader, propName);
+		m_DeviceSwitchSound = g_PresetMan.ReadOptionalReflectedPresetOfType<SoundContainer>(reader, propName);
 	});
 	MatchProperty("Status", { reader >> m_Status; });
 	MatchProperty("DeploymentID", { reader >> m_DeploymentID; });
@@ -373,7 +373,7 @@ int Actor::ReadProperty(const std::string_view& propName, Reader& reader) {
 		AddAISceneWaypoint(waypointToAdd);
 	});
 	MatchProperty("PieMenu", {
-		m_PieMenu.reset(g_PresetMan.ReadReflectedPresetOfType<PieMenu>(reader, propName));
+		m_PieMenu.reset(g_PresetMan.ReadOptionalReflectedPresetOfType<PieMenu>(reader, propName));
 		if (m_PieMenu) {
 			m_PieMenu->Create(this);
 		}

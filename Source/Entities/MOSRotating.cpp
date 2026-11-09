@@ -269,11 +269,11 @@ int MOSRotating::ReadProperty(const std::string_view& propName, Reader& reader) 
 
 	MatchProperty("AtomGroup", {
 		delete m_pAtomGroup;
-		m_pAtomGroup = g_PresetMan.ReadReflectedPresetOfType<AtomGroup>(reader, propName);
+		m_pAtomGroup = g_PresetMan.ReadOptionalReflectedPresetOfType<AtomGroup>(reader, propName);
 	});
 	MatchProperty("DeepGroup", {
 		delete m_pDeepGroup;
-		m_pDeepGroup = g_PresetMan.ReadReflectedPresetOfType<AtomGroup>(reader, propName);
+		m_pDeepGroup = g_PresetMan.ReadOptionalReflectedPresetOfType<AtomGroup>(reader, propName);
 	});
 	MatchProperty("DeepCheck", { reader >> m_DeepCheck; });
 	MatchProperty("OrientToVel", { reader >> m_OrientToVel; });
@@ -300,8 +300,6 @@ int MOSRotating::ReadProperty(const std::string_view& propName, Reader& reader) 
 	MatchForwards("AddAEmitter") MatchForwards("AddEmitter") MatchProperty("AddAttachable", {
 		if (Attachable* attachable = g_PresetMan.ReadReflectedPresetOfType<Attachable>(reader, propName)) {
 			AddAttachable(attachable);
-		} else {
-			reader.ReportError("Tried to AddAttachable a non-Attachable type!");
 		}
 	});
 	MatchProperty("_ClearWounds", {
@@ -311,8 +309,6 @@ int MOSRotating::ReadProperty(const std::string_view& propName, Reader& reader) 
 	MatchForwards("SpecialBehaviour_AddWound") MatchProperty("AddWound", {
 		if (AEmitter* wound = g_PresetMan.ReadReflectedPresetOfType<AEmitter>(reader, propName)) {
 			AddWound(wound, wound->GetParentOffset());
-		} else {
-			reader.ReportError("Tried to AddWound a non-AEmitter type!");
 		}
 	});
 	MatchProperty("_ClearGibs", { 
@@ -335,7 +331,7 @@ int MOSRotating::ReadProperty(const std::string_view& propName, Reader& reader) 
 	MatchProperty("GibAtEndOfLifetime", { reader >> m_GibAtEndOfLifetime; });
 	MatchProperty("GibSound", {
 		delete m_GibSound;
-		m_GibSound = g_PresetMan.ReadReflectedPresetOfType<SoundContainer>(reader, propName);
+		m_GibSound = g_PresetMan.ReadOptionalReflectedPresetOfType<SoundContainer>(reader, propName);
 	});
 	MatchProperty("EffectOnGib", { reader >> m_EffectOnGib; });
 	MatchProperty("LoudnessOnGib", { reader >> m_LoudnessOnGib; });

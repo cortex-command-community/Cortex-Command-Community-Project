@@ -107,12 +107,12 @@ int ACDropShip::Create(const ACDropShip& reference) {
 int ACDropShip::ReadProperty(const std::string_view& propName, Reader& reader) {
 	StartPropertyList(return ACraft::ReadProperty(propName, reader));
 
-	MatchForwards("RThruster") MatchForwards("RightThruster") MatchProperty("RightEngine", { SetRightThruster(g_PresetMan.ReadReflectedPresetOfType<AEmitter>(reader, propName)); });
-	MatchForwards("LThruster") MatchForwards("LeftThruster") MatchProperty("LeftEngine", { SetLeftThruster(g_PresetMan.ReadReflectedPresetOfType<AEmitter>(reader, propName)); });
-	MatchForwards("URThruster") MatchProperty("UpRightThruster", { SetURightThruster(g_PresetMan.ReadReflectedPresetOfType<AEmitter>(reader, propName)); });
-	MatchForwards("ULThruster") MatchProperty("UpLeftThruster", { SetULeftThruster(g_PresetMan.ReadReflectedPresetOfType<AEmitter>(reader, propName)); });
-	MatchForwards("RHatchDoor") MatchProperty("RightHatchDoor", { SetRightHatch(g_PresetMan.ReadReflectedPresetOfType<Attachable>(reader, propName)); });
-	MatchForwards("LHatchDoor") MatchProperty("LeftHatchDoor", { SetLeftHatch(g_PresetMan.ReadReflectedPresetOfType<Attachable>(reader, propName)); });
+	MatchForwards("RThruster") MatchForwards("RightThruster") MatchProperty("RightEngine", { SetRightThruster(g_PresetMan.ReadOptionalReflectedPresetOfType<AEmitter>(reader, propName)); });
+	MatchForwards("LThruster") MatchForwards("LeftThruster") MatchProperty("LeftEngine", { SetLeftThruster(g_PresetMan.ReadOptionalReflectedPresetOfType<AEmitter>(reader, propName)); });
+	MatchForwards("URThruster") MatchProperty("UpRightThruster", { SetURightThruster(g_PresetMan.ReadOptionalReflectedPresetOfType<AEmitter>(reader, propName)); });
+	MatchForwards("ULThruster") MatchProperty("UpLeftThruster", { SetULeftThruster(g_PresetMan.ReadOptionalReflectedPresetOfType<AEmitter>(reader, propName)); });
+	MatchForwards("RHatchDoor") MatchProperty("RightHatchDoor", { SetRightHatch(g_PresetMan.ReadOptionalReflectedPresetOfType<Attachable>(reader, propName)); });
+	MatchForwards("LHatchDoor") MatchProperty("LeftHatchDoor", { SetLeftHatch(g_PresetMan.ReadOptionalReflectedPresetOfType<Attachable>(reader, propName)); });
 	MatchProperty("HatchDoorSwingRange", { reader >> m_HatchSwingRange; });
 	MatchProperty("AutoStabilize", { reader >> m_AutoStabilize; });
 	MatchProperty("MaxEngineAngle", { reader >> m_MaxEngineAngle; });

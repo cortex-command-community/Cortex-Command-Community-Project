@@ -170,42 +170,42 @@ int HDFirearm::Create(const HDFirearm& reference) {
 int HDFirearm::ReadProperty(const std::string_view& propName, Reader& reader) {
 	StartPropertyList(return HeldDevice::ReadProperty(propName, reader));
 
-	MatchProperty("Magazine", { SetMagazine(g_PresetMan.ReadReflectedPresetOfType<Magazine>(reader, propName)); });
-	MatchProperty("Flash", { SetFlash(g_PresetMan.ReadReflectedPresetOfType<Attachable>(reader, propName)); });
+	MatchProperty("Magazine", { SetMagazine(g_PresetMan.ReadOptionalReflectedPresetOfType<Magazine>(reader, propName)); });
+	MatchProperty("Flash", { SetFlash(g_PresetMan.ReadOptionalReflectedPresetOfType<Attachable>(reader, propName)); });
 	MatchProperty("PreFireSound", {
 		delete m_PreFireSound;
-		m_PreFireSound = g_PresetMan.ReadReflectedPresetOfType<SoundContainer>(reader, propName);
+		m_PreFireSound = g_PresetMan.ReadOptionalReflectedPresetOfType<SoundContainer>(reader, propName);
 	});
 	MatchProperty("FireSound", {
 		delete m_FireSound;
-		m_FireSound = g_PresetMan.ReadReflectedPresetOfType<SoundContainer>(reader, propName);
+		m_FireSound = g_PresetMan.ReadOptionalReflectedPresetOfType<SoundContainer>(reader, propName);
 	});
 	MatchProperty("FireEchoSound", {
 		delete m_FireEchoSound;
-		m_FireEchoSound = g_PresetMan.ReadReflectedPresetOfType<SoundContainer>(reader, propName);
+		m_FireEchoSound = g_PresetMan.ReadOptionalReflectedPresetOfType<SoundContainer>(reader, propName);
 		if (m_FireEchoSound) {
 			m_FireEchoSound->SetSoundOverlapMode(SoundContainer::SoundOverlapMode::RESTART);
 		}
 	});
 	MatchProperty("ActiveSound", {
 		delete m_ActiveSound;
-		m_ActiveSound = g_PresetMan.ReadReflectedPresetOfType<SoundContainer>(reader, propName);
+		m_ActiveSound = g_PresetMan.ReadOptionalReflectedPresetOfType<SoundContainer>(reader, propName);
 	});
 	MatchProperty("DeactivationSound", {
 		delete m_DeactivationSound;
-		m_DeactivationSound = g_PresetMan.ReadReflectedPresetOfType<SoundContainer>(reader, propName);
+		m_DeactivationSound = g_PresetMan.ReadOptionalReflectedPresetOfType<SoundContainer>(reader, propName);
 	});
 	MatchProperty("EmptySound", {
 		delete m_EmptySound;
-		m_EmptySound = g_PresetMan.ReadReflectedPresetOfType<SoundContainer>(reader, propName);
+		m_EmptySound = g_PresetMan.ReadOptionalReflectedPresetOfType<SoundContainer>(reader, propName);
 	});
 	MatchProperty("ReloadStartSound", {
 		delete m_ReloadStartSound;
-		m_ReloadStartSound = g_PresetMan.ReadReflectedPresetOfType<SoundContainer>(reader, propName);
+		m_ReloadStartSound = g_PresetMan.ReadOptionalReflectedPresetOfType<SoundContainer>(reader, propName);
 	});
 	MatchProperty("ReloadEndSound", {
 		delete m_ReloadEndSound;
-		m_ReloadEndSound = g_PresetMan.ReadReflectedPresetOfType<SoundContainer>(reader, propName);
+		m_ReloadEndSound = g_PresetMan.ReadOptionalReflectedPresetOfType<SoundContainer>(reader, propName);
 	});
 	MatchProperty("ReloadEndOffset", { reader >> m_ReloadEndOffset; });
 	MatchProperty("RateOfFire", { reader >> m_RateOfFire; });

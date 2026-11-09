@@ -175,10 +175,10 @@ int MOSprite::ReadProperty(const std::string_view& propName, Reader& reader) {
 	MatchProperty("AngularVel", { reader >> m_AngularVel; });
 	MatchProperty("SettleMaterialDisabled", { reader >> m_SettleMaterialDisabled; });
 	MatchProperty("EntryWound", {
-		m_pEntryWound = g_PresetMan.ReadPresetReferenceOfType<AEmitter>(reader, propName);
+		m_pEntryWound = g_PresetMan.ReadOptionalPresetReferenceOfType<AEmitter>(reader, propName);
 	});
 	MatchProperty("ExitWound", {
-		m_pExitWound = g_PresetMan.ReadPresetReferenceOfType<AEmitter>(reader, propName);
+		m_pExitWound = g_PresetMan.ReadOptionalPresetReferenceOfType<AEmitter>(reader, propName);
 	});
 
 	EndPropertyList;

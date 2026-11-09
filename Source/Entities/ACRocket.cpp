@@ -148,27 +148,27 @@ int ACRocket::Create(const ACRocket& reference) {
 int ACRocket::ReadProperty(const std::string_view& propName, Reader& reader) {
 	StartPropertyList(return ACraft::ReadProperty(propName, reader));
 
-	MatchForwards("RLeg") MatchProperty("RightLeg", { SetRightLeg(g_PresetMan.ReadReflectedPresetOfType<Leg>(reader, propName)); });
-	MatchForwards("LLeg") MatchProperty("LeftLeg", { SetLeftLeg(g_PresetMan.ReadReflectedPresetOfType<Leg>(reader, propName)); });
+	MatchForwards("RLeg") MatchProperty("RightLeg", { SetRightLeg(g_PresetMan.ReadOptionalReflectedPresetOfType<Leg>(reader, propName)); });
+	MatchForwards("LLeg") MatchProperty("LeftLeg", { SetLeftLeg(g_PresetMan.ReadOptionalReflectedPresetOfType<Leg>(reader, propName)); });
 	MatchForwards("RFootGroup") MatchProperty("RightFootGroup", {
 		delete m_pRFootGroup;
-		m_pRFootGroup = g_PresetMan.ReadReflectedPresetOfType<AtomGroup>(reader, propName);
+		m_pRFootGroup = g_PresetMan.ReadOptionalReflectedPresetOfType<AtomGroup>(reader, propName);
 		if (m_pRFootGroup) {
 			m_pRFootGroup->SetOwner(this);
 		}
 	});
 	MatchForwards("LFootGroup") MatchProperty("LeftFootGroup", {
 		delete m_pLFootGroup;
-		m_pLFootGroup = g_PresetMan.ReadReflectedPresetOfType<AtomGroup>(reader, propName);
+		m_pLFootGroup = g_PresetMan.ReadOptionalReflectedPresetOfType<AtomGroup>(reader, propName);
 		if (m_pLFootGroup) {
 			m_pLFootGroup->SetOwner(this);
 		}
 	});
-	MatchForwards("MThruster") MatchProperty("MainThruster", { SetMainThruster(g_PresetMan.ReadReflectedPresetOfType<AEmitter>(reader, propName)); });
-	MatchForwards("RThruster") MatchProperty("RightThruster", { SetRightThruster(g_PresetMan.ReadReflectedPresetOfType<AEmitter>(reader, propName)); });
-	MatchForwards("LThruster") MatchProperty("LeftThruster", { SetLeftThruster(g_PresetMan.ReadReflectedPresetOfType<AEmitter>(reader, propName)); });
-	MatchForwards("URThruster") MatchProperty("UpRightThruster", { SetURightThruster(g_PresetMan.ReadReflectedPresetOfType<AEmitter>(reader, propName)); });
-	MatchForwards("ULThruster") MatchProperty("UpLeftThruster", { SetULeftThruster(g_PresetMan.ReadReflectedPresetOfType<AEmitter>(reader, propName)); });
+	MatchForwards("MThruster") MatchProperty("MainThruster", { SetMainThruster(g_PresetMan.ReadOptionalReflectedPresetOfType<AEmitter>(reader, propName)); });
+	MatchForwards("RThruster") MatchProperty("RightThruster", { SetRightThruster(g_PresetMan.ReadOptionalReflectedPresetOfType<AEmitter>(reader, propName)); });
+	MatchForwards("LThruster") MatchProperty("LeftThruster", { SetLeftThruster(g_PresetMan.ReadOptionalReflectedPresetOfType<AEmitter>(reader, propName)); });
+	MatchForwards("URThruster") MatchProperty("UpRightThruster", { SetURightThruster(g_PresetMan.ReadOptionalReflectedPresetOfType<AEmitter>(reader, propName)); });
+	MatchForwards("ULThruster") MatchProperty("UpLeftThruster", { SetULeftThruster(g_PresetMan.ReadOptionalReflectedPresetOfType<AEmitter>(reader, propName)); });
 	MatchProperty("RaisedGearLimbPath", { reader >> m_Paths[RIGHT][RAISED]; });
 	MatchProperty("LoweredGearLimbPath", { reader >> m_Paths[RIGHT][LOWERED]; });
 	MatchProperty("LoweringGearLimbPath", { reader >> m_Paths[RIGHT][LOWERING]; });

@@ -167,27 +167,40 @@ namespace RTE {
 		/// error, or the instance name was 'None'. Ownership IS transferred!
 		Entity* ReadReflectedPreset(Reader& reader);
 
-		/// Reads an Entity for a property that owns it, as ReadReflectedPreset does, and makes sure of its type.
-		/// A value of "None" means the property is to hold nothing, as PropertyWriter::NewOptionalEntityPointerProperty writes it.
+		/// Reads an Entity for a property that owns it and must hold one, as ReadReflectedPreset does, and makes sure of its type.
+		/// This is the read for what PropertyWriter::NewEntityPointerProperty, NewPropertyWithValue or a sequence's items write. Anything that doesn't give an Entity of the type asked for, "None" included, is reported as an error.
 		/// @param reader The Reader which is about to read the property's value.
 		/// @param propName The name of the property being read, for reporting errors.
-		/// @return The Entity read, or nullptr if the value was "None" or not of the type asked for. Ownership IS transferred!
+		/// @return The Entity read, or nullptr if it couldn't be read, after reporting that. Ownership IS transferred!
 		template <typename Type> Type* ReadReflectedPresetOfType(Reader& reader, const std::string_view& propName) {
-			Entity* entity = ReadReflectedPreset(reader);
-			Type* entityOfType = dynamic_cast<Type*>(entity);
-
-			if (entity && !entityOfType) {
-				delete entity;
-			}
-			return entityOfType;
+			return ReadReflectedPresetOfType<Type>(reader, propName, false);
 		}
 
-		/// Reads a preset reference for a property, as GetEntityPreset does, and makes sure of its type.
+		/// Reads an Entity for a property that owns it and may hold nothing, as ReadReflectedPreset does, and makes sure of its type.
+		/// This is the read for what PropertyWriter::NewOptionalEntityPointerProperty writes. "None" means the property holds nothing; anything else that doesn't give an Entity of the type asked for is reported as an error.
 		/// @param reader The Reader which is about to read the property's value.
 		/// @param propName The name of the property being read, for reporting errors.
-		/// @return The preset referred to, or nullptr if the value was "None" or not of the type asked for. Ownership is NOT transferred!
+		/// @return The Entity read, or nullptr if the value was "None" or couldn't be read. Ownership IS transferred!
+		template <typename Type> Type* ReadOptionalReflectedPresetOfType(Reader& reader, const std::string_view& propName) {
+			return ReadReflectedPresetOfType<Type>(reader, propName, true);
+		}
+
+		/// Reads a preset reference for a property that must refer to one, as GetEntityPreset does, and makes sure of its type.
+		/// Anything that doesn't give a preset of the type asked for, "None" included, is reported as an error.
+		/// @param reader The Reader which is about to read the property's value.
+		/// @param propName The name of the property being read, for reporting errors.
+		/// @return The preset referred to, or nullptr if it couldn't be read, after reporting that. Ownership is NOT transferred!
 		template <typename Type> const Type* ReadPresetReferenceOfType(Reader& reader, const std::string_view& propName) {
-			return dynamic_cast<const Type*>(GetEntityPreset(reader));
+			return ReadPresetReferenceOfType<Type>(reader, propName, false);
+		}
+
+		/// Reads a preset reference for a property that may refer to nothing, as GetEntityPreset does, and makes sure of its type.
+		/// This is the read for what PropertyWriter::NewPresetReferenceProperty writes. "None" means it refers to nothing; anything else that doesn't give a preset of the type asked for is reported as an error.
+		/// @param reader The Reader which is about to read the property's value.
+		/// @param propName The name of the property being read, for reporting errors.
+		/// @return The preset referred to, or nullptr if the value was "None" or couldn't be read. Ownership is NOT transferred!
+		template <typename Type> const Type* ReadOptionalPresetReferenceOfType(Reader& reader, const std::string_view& propName) {
+			return ReadPresetReferenceOfType<Type>(reader, propName, true);
 		}
 
 		/// Adds to a list all previously read in (defined) Entitys, by type.
@@ -398,6 +411,45 @@ namespace RTE {
 
 		/// Iterates through the working directory to find any files matching the zipped module package extension (.rte.zip) and proceeds to extract them.
 		void FindAndExtractZippedModules() const;
+
+		/// Does what GetEntityPreset does, for a class name already read.
+		const Entity* GetEntityPresetOfClass(Reader& reader, const std::string& className);
+
+		/// Does what ReadReflectedPreset does, for a class name already read.
+		Entity* ReadReflectedPresetOfClass(Reader& reader, const std::string& className);
+
+		/// Reports a property's preset that couldn't be read, or that was "None" where that isn't allowed. A value that isn't allowed and isn't "None" is only a recoverable error when the property may hold nothing.
+		/// @param reader The Reader the property was read from.
+		/// @param propName The name of the property.
+		/// @param className The class name the property's value gave.
+		/// @param isOptional Whether the property may hold nothing.
+		void ReportUnreadPreset(const Reader& reader, const std::string_view& propName, const std::string& className, bool isOptional) const;
+
+		/// The shared body of ReadReflectedPresetOfType and ReadOptionalReflectedPresetOfType.
+		template <typename Type> Type* ReadReflectedPresetOfType(Reader& reader, const std::string_view& propName, bool isOptional) {
+			std::string className;
+			reader >> className;
+			Entity* entity = ReadReflectedPresetOfClass(reader, className);
+			Type* entityOfType = dynamic_cast<Type*>(entity);
+
+			if (!entityOfType) {
+				delete entity;
+				ReportUnreadPreset(reader, propName, className, isOptional);
+			}
+			return entityOfType;
+		}
+
+		/// The shared body of ReadPresetReferenceOfType and ReadOptionalPresetReferenceOfType.
+		template <typename Type> const Type* ReadPresetReferenceOfType(Reader& reader, const std::string_view& propName, bool isOptional) {
+			std::string className;
+			reader >> className;
+			const Type* presetOfType = dynamic_cast<const Type*>(GetEntityPresetOfClass(reader, className));
+
+			if (!presetOfType) {
+				ReportUnreadPreset(reader, propName, className, isOptional);
+			}
+			return presetOfType;
+		}
 
 		/// Clears all the member variables of this PresetMan, effectively
 		/// resetting the members of this abstraction level only.

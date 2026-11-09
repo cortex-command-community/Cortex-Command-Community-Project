@@ -116,7 +116,7 @@ int PieSlice::ReadProperty(const std::string_view& propName, Reader& reader) {
 			ReloadScripts();
 		}
 	});
-	MatchProperty("SubPieMenu", { SetSubPieMenu(g_PresetMan.ReadReflectedPresetOfType<PieMenu>(reader, propName)); });
+	MatchProperty("SubPieMenu", { SetSubPieMenu(g_PresetMan.ReadOptionalReflectedPresetOfType<PieMenu>(reader, propName)); });
 	MatchProperty("DrawFlippedToMatchAbsoluteAngle", { reader >> m_DrawFlippedToMatchAbsoluteAngle; });
 
 	EndPropertyList;

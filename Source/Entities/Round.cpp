@@ -83,7 +83,7 @@ int Round::ReadProperty(const std::string_view& propName, Reader& reader) {
 	MatchProperty("Separation", { reader >> m_Separation; });
 	MatchProperty("LifeVariation", { reader >> m_LifeVariation; });
 	MatchProperty("Shell", {
-		m_Shell = g_PresetMan.ReadPresetReferenceOfType<MovableObject>(reader, propName);
+		m_Shell = g_PresetMan.ReadOptionalPresetReferenceOfType<MovableObject>(reader, propName);
 	});
 	MatchProperty("ShellVelocity", { reader >> m_ShellVel; });
 	MatchProperty("FireSound", { reader >> m_FireSound; });

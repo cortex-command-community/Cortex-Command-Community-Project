@@ -47,7 +47,7 @@ void Turret::Destroy(bool notInherited) {
 int Turret::ReadProperty(const std::string_view& propName, Reader& reader) {
 	StartPropertyList(return Attachable::ReadProperty(propName, reader));
 
-	MatchProperty("MountedDevice", { SetFirstMountedDevice(g_PresetMan.ReadReflectedPresetOfType<HeldDevice>(reader, propName)); });
+	MatchProperty("MountedDevice", { SetFirstMountedDevice(g_PresetMan.ReadOptionalReflectedPresetOfType<HeldDevice>(reader, propName)); });
 	MatchProperty("_ClearMountedDevices", {
 		reader.ReadPropValue();
 		// Removing a device also takes it out of the list, so go through a copy of it.

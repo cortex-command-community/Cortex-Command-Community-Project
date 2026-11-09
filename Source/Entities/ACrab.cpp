@@ -224,12 +224,12 @@ int ACrab::Create(const ACrab& reference) {
 int ACrab::ReadProperty(const std::string_view& propName, Reader& reader) {
 	StartPropertyList(return Actor::ReadProperty(propName, reader));
 
-	MatchProperty("Turret", { SetTurret(g_PresetMan.ReadReflectedPresetOfType<Turret>(reader, propName)); });
-	MatchProperty("Jetpack", { SetJetpack(g_PresetMan.ReadReflectedPresetOfType<AEJetpack>(reader, propName)); });
-	MatchForwards("LFGLeg") MatchProperty("LeftFGLeg", { SetLeftFGLeg(g_PresetMan.ReadReflectedPresetOfType<Leg>(reader, propName)); });
-	MatchForwards("LBGLeg") MatchProperty("LeftBGLeg", { SetLeftBGLeg(g_PresetMan.ReadReflectedPresetOfType<Leg>(reader, propName)); });
-	MatchForwards("RFGLeg") MatchProperty("RightFGLeg", { SetRightFGLeg(g_PresetMan.ReadReflectedPresetOfType<Leg>(reader, propName)); });
-	MatchForwards("RBGLeg") MatchProperty("RightBGLeg", { SetRightBGLeg(g_PresetMan.ReadReflectedPresetOfType<Leg>(reader, propName)); });
+	MatchProperty("Turret", { SetTurret(g_PresetMan.ReadOptionalReflectedPresetOfType<Turret>(reader, propName)); });
+	MatchProperty("Jetpack", { SetJetpack(g_PresetMan.ReadOptionalReflectedPresetOfType<AEJetpack>(reader, propName)); });
+	MatchForwards("LFGLeg") MatchProperty("LeftFGLeg", { SetLeftFGLeg(g_PresetMan.ReadOptionalReflectedPresetOfType<Leg>(reader, propName)); });
+	MatchForwards("LBGLeg") MatchProperty("LeftBGLeg", { SetLeftBGLeg(g_PresetMan.ReadOptionalReflectedPresetOfType<Leg>(reader, propName)); });
+	MatchForwards("RFGLeg") MatchProperty("RightFGLeg", { SetRightFGLeg(g_PresetMan.ReadOptionalReflectedPresetOfType<Leg>(reader, propName)); });
+	MatchForwards("RBGLeg") MatchProperty("RightBGLeg", { SetRightBGLeg(g_PresetMan.ReadOptionalReflectedPresetOfType<Leg>(reader, propName)); });
 	MatchForwards("LFootGroup") MatchProperty("LeftFootGroup", {
 		delete m_pLFGFootGroup;
 		delete m_pLBGFootGroup;
@@ -263,7 +263,7 @@ int ACrab::ReadProperty(const std::string_view& propName, Reader& reader) {
 	MatchForwards("LFGFootGroup") MatchProperty("LeftFGFootGroup", {
 		delete m_pLFGFootGroup;
 		delete m_BackupLFGFootGroup;
-		m_pLFGFootGroup = g_PresetMan.ReadReflectedPresetOfType<AtomGroup>(reader, propName);
+		m_pLFGFootGroup = g_PresetMan.ReadOptionalReflectedPresetOfType<AtomGroup>(reader, propName);
 		m_BackupLFGFootGroup = nullptr;
 		if (m_pLFGFootGroup) {
 			m_pLFGFootGroup->SetOwner(this);
@@ -274,7 +274,7 @@ int ACrab::ReadProperty(const std::string_view& propName, Reader& reader) {
 	MatchForwards("LBGFootGroup") MatchProperty("LeftBGFootGroup", {
 		delete m_pLBGFootGroup;
 		delete m_BackupLBGFootGroup;
-		m_pLBGFootGroup = g_PresetMan.ReadReflectedPresetOfType<AtomGroup>(reader, propName);
+		m_pLBGFootGroup = g_PresetMan.ReadOptionalReflectedPresetOfType<AtomGroup>(reader, propName);
 		m_BackupLBGFootGroup = nullptr;
 		if (m_pLBGFootGroup) {
 			m_pLBGFootGroup->SetOwner(this);
@@ -285,7 +285,7 @@ int ACrab::ReadProperty(const std::string_view& propName, Reader& reader) {
 	MatchForwards("RFGFootGroup") MatchProperty("RightFGFootGroup", {
 		delete m_pRFGFootGroup;
 		delete m_BackupRFGFootGroup;
-		m_pRFGFootGroup = g_PresetMan.ReadReflectedPresetOfType<AtomGroup>(reader, propName);
+		m_pRFGFootGroup = g_PresetMan.ReadOptionalReflectedPresetOfType<AtomGroup>(reader, propName);
 		m_BackupRFGFootGroup = nullptr;
 		if (m_pRFGFootGroup) {
 			m_pRFGFootGroup->SetOwner(this);
@@ -296,7 +296,7 @@ int ACrab::ReadProperty(const std::string_view& propName, Reader& reader) {
 	MatchForwards("RBGFootGroup") MatchProperty("RightBGFootGroup", {
 		delete m_pRBGFootGroup;
 		delete m_BackupRBGFootGroup;
-		m_pRBGFootGroup = g_PresetMan.ReadReflectedPresetOfType<AtomGroup>(reader, propName);
+		m_pRBGFootGroup = g_PresetMan.ReadOptionalReflectedPresetOfType<AtomGroup>(reader, propName);
 		m_BackupRBGFootGroup = nullptr;
 		if (m_pRBGFootGroup) {
 			m_pRBGFootGroup->SetOwner(this);
@@ -306,7 +306,7 @@ int ACrab::ReadProperty(const std::string_view& propName, Reader& reader) {
 	});
 	MatchProperty("StrideSound", {
 		delete m_StrideSound;
-		m_StrideSound = g_PresetMan.ReadReflectedPresetOfType<SoundContainer>(reader, propName);
+		m_StrideSound = g_PresetMan.ReadOptionalReflectedPresetOfType<SoundContainer>(reader, propName);
 	});
 	MatchForwards("LStandLimbPath") MatchProperty("LeftStandLimbPath", { reader >> m_Paths[LEFTSIDE][FGROUND][STAND]; });
 	MatchForwards("LWalkLimbPath") MatchProperty("LeftWalkLimbPath", { reader >> m_Paths[LEFTSIDE][FGROUND][WALK]; });

@@ -986,10 +986,10 @@ int Scene::ReadProperty(const std::string_view& propName, Reader& reader) {
 	MatchProperty("ScriptSave", { reader >> m_IsSavedGameInternal; });
 	MatchProperty("OwnedByTeam", { reader >> m_OwnedByTeam; });
 	MatchProperty("RoundIncome", { reader >> m_RoundIncome; });
-	MatchProperty("P1ResidentBrain", { m_ResidentBrains[Players::PlayerOne] = g_PresetMan.ReadReflectedPresetOfType<SceneObject>(reader, propName); });
-	MatchProperty("P2ResidentBrain", { m_ResidentBrains[Players::PlayerTwo] = g_PresetMan.ReadReflectedPresetOfType<SceneObject>(reader, propName); });
-	MatchProperty("P3ResidentBrain", { m_ResidentBrains[Players::PlayerThree] = g_PresetMan.ReadReflectedPresetOfType<SceneObject>(reader, propName); });
-	MatchProperty("P4ResidentBrain", { m_ResidentBrains[Players::PlayerFour] = g_PresetMan.ReadReflectedPresetOfType<SceneObject>(reader, propName); });
+	MatchProperty("P1ResidentBrain", { m_ResidentBrains[Players::PlayerOne] = g_PresetMan.ReadOptionalReflectedPresetOfType<SceneObject>(reader, propName); });
+	MatchProperty("P2ResidentBrain", { m_ResidentBrains[Players::PlayerTwo] = g_PresetMan.ReadOptionalReflectedPresetOfType<SceneObject>(reader, propName); });
+	MatchProperty("P3ResidentBrain", { m_ResidentBrains[Players::PlayerThree] = g_PresetMan.ReadOptionalReflectedPresetOfType<SceneObject>(reader, propName); });
+	MatchProperty("P4ResidentBrain", { m_ResidentBrains[Players::PlayerFour] = g_PresetMan.ReadOptionalReflectedPresetOfType<SceneObject>(reader, propName); });
 	MatchProperty("P1BuildBudget", { reader >> m_BuildBudget[Players::PlayerOne]; });
 	MatchProperty("P2BuildBudget", { reader >> m_BuildBudget[Players::PlayerTwo]; });
 	MatchProperty("P3BuildBudget", { reader >> m_BuildBudget[Players::PlayerThree]; });
@@ -1006,7 +1006,7 @@ int Scene::ReadProperty(const std::string_view& propName, Reader& reader) {
 	});
 	MatchProperty("Terrain", {
 		delete m_pTerrain;
-		m_pTerrain = g_PresetMan.ReadReflectedPresetOfType<SLTerrain>(reader, propName);
+		m_pTerrain = g_PresetMan.ReadOptionalReflectedPresetOfType<SLTerrain>(reader, propName);
 	});
 	MatchProperty("_ClearSceneObjects", {
 		reader.ReadPropValue();
@@ -1046,7 +1046,6 @@ int Scene::ReadProperty(const std::string_view& propName, Reader& reader) {
 	});
 	MatchProperty("AddBackgroundLayer", {
 		SLBackground* pLayer = g_PresetMan.ReadReflectedPresetOfType<SLBackground>(reader, propName);
-		RTEAssert(pLayer, "Something went wrong with reading SceneLayer");
 		if (pLayer) {
 			m_BackLayerList.push_back(pLayer);
 		}
@@ -1069,19 +1068,19 @@ int Scene::ReadProperty(const std::string_view& propName, Reader& reader) {
     });
 	MatchProperty("UnseenLayerTeam1", {
 	    delete m_apUnseenLayer[Activity::TeamOne];
-	    m_apUnseenLayer[Activity::TeamOne] = g_PresetMan.ReadReflectedPresetOfType<SceneLayer>(reader, propName); 
+	    m_apUnseenLayer[Activity::TeamOne] = g_PresetMan.ReadOptionalReflectedPresetOfType<SceneLayer>(reader, propName); 
 	});
 	MatchProperty("UnseenLayerTeam2", {
 	    delete m_apUnseenLayer[Activity::TeamTwo];
-	    m_apUnseenLayer[Activity::TeamTwo] = g_PresetMan.ReadReflectedPresetOfType<SceneLayer>(reader, propName);
+	    m_apUnseenLayer[Activity::TeamTwo] = g_PresetMan.ReadOptionalReflectedPresetOfType<SceneLayer>(reader, propName);
 	});
 	MatchProperty("UnseenLayerTeam3", {
 	    delete m_apUnseenLayer[Activity::TeamThree];
-	    m_apUnseenLayer[Activity::TeamThree] = g_PresetMan.ReadReflectedPresetOfType<SceneLayer>(reader, propName); 
+	    m_apUnseenLayer[Activity::TeamThree] = g_PresetMan.ReadOptionalReflectedPresetOfType<SceneLayer>(reader, propName); 
 	});
 	MatchProperty("UnseenLayerTeam4", {
 	    delete m_apUnseenLayer[Activity::TeamFour];
-	    m_apUnseenLayer[Activity::TeamFour] = g_PresetMan.ReadReflectedPresetOfType<SceneLayer>(reader, propName);
+	    m_apUnseenLayer[Activity::TeamFour] = g_PresetMan.ReadOptionalReflectedPresetOfType<SceneLayer>(reader, propName);
 	});
 	MatchProperty("ScanScheduledTeam1", { reader >> m_ScanScheduled[Activity::TeamOne]; });
 	MatchProperty("ScanScheduledTeam2", { reader >> m_ScanScheduled[Activity::TeamTwo]; });
