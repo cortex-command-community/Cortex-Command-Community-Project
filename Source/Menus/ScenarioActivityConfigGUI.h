@@ -1,12 +1,12 @@
 #pragma once
 
 #include "Activity.h"
+#include "GameActivity.h"
 
 #include <array>
 
 namespace RTE {
 
-	class GameActivity;
 	class AllegroBitmap;
 	class GUIControlManager;
 	class GUICollectionBox;
@@ -66,11 +66,12 @@ namespace RTE {
 		GUIControlManager* m_GUIControlManager; //!< The GUIControlManager which holds all the GUIControls of this menu. Not owned by this.
 
 		const GameActivity* m_SelectedActivity {}; //!< The Activity this ScenarioActivityConfigGUI is configuring.
-		const GameActivity* m_PreviouslySelectedActivity {}; //!< The Activity this ScenarioActivityConfigGUI was configuring last, before it got was disabled.
 		Scene* m_SelectedScene {}; //!< The Scene the selected Activity will be using.
 		int m_LockedCPUTeam { Activity::Teams::NoTeam }; //!< Which team the CPU is locked to, if any.
 
-		bool m_StartingGoldAdjustedManually {}; //!< Whether the player adjusted the starting gold, meaning it should stop automatically adjusting to the difficulty setting default starting gold where applicable.
+		/// The Configuration being set up for the selected Activity, while this ScenarioActivityConfigGUI is enabled. It comes from ActivityMan when this is enabled and is handed back when this is disabled or the game is started.
+		/// Except for whether the starting gold was chosen or follows the difficulty, it is only up to date with the GUI elements after ReadConfiguration.
+		GameActivity::Configuration m_Configuration;
 
 		Timer m_StartGameButtonBlinkTimer; //!< Timer for blinking the start game button.
 
@@ -104,14 +105,21 @@ namespace RTE {
 		/// Helper function for multimouse support. Creates a list of human controlled players.
 		std::vector<int> GetHumanPlayers();
 
-		/// Resets the configuration screen to the selected Activity's default settings and enables/disables attribute settings accordingly, making the configuration screen ready for interaction.
-		void ResetActivityConfigBox();
+		/// Puts a player in a cell of the players and teams config box, showing the player's icon there.
+		/// @param player The player column, which can be the CPU's.
+		/// @param team The team row, which can be the disabled team's.
+		void ShowPlayerInTeamCell(int player, int team);
 
-		/// Sets up and starts the currently selected Activity with the configured settings.
+		/// Fills the configuration screen from the Configuration being set up and enables/disables attribute settings according to the selected Activity, making the configuration screen ready for interaction.
+		void ShowConfiguration();
+
+		/// Reads the configuration screen into the Configuration being set up.
+		void ReadConfiguration();
+
+		/// Sets the selected Activity to be started in the selected Scene with the configured settings.
 		void StartGame();
 
-		/// Updates the starting gold slider to the Activity difficulty setting (when applicable) and updates the value in the label according to the value in the slider.
-		/// @return
+		/// Updates the starting gold slider to the selected Activity's default for the difficulty setting, unless the starting gold was chosen, and updates the value in the label according to the value in the slider.
 		void UpdateStartingGoldSliderAndLabel();
 
 		/// Updates the currently hovered cell in the players and teams config box to apply the hovered visual and removes the hovered visual from any other cells. Also handles clicking on cells.

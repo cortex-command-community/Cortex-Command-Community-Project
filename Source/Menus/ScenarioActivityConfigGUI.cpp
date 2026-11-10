@@ -3,7 +3,7 @@
 #include "PresetMan.h"
 #include "UInputMan.h"
 #include "FrameMan.h"
-#include "SceneMan.h"
+#include "ActivityMan.h"
 #include "LuaMan.h"
 
 #include "DataModule.h"
@@ -96,13 +96,16 @@ void ScenarioActivityConfigGUI::SetEnabled(bool enable, const Activity* selected
 	m_ActivityConfigBox->SetEnabled(enable);
 	m_ActivityConfigBox->SetVisible(enable);
 
-	bool selectingPreviousActivityWithManuallyAdjustedGold = m_StartingGoldAdjustedManually && m_PreviouslySelectedActivity == selectedActivity;
 	if (enable) {
 		m_SelectedActivity = dynamic_cast<const GameActivity*>(selectedActivity);
 		m_SelectedScene = selectedScene;
 		RTEAssert(m_SelectedActivity && m_SelectedScene, "Trying to start a scenario game without an Activity or a Scene!");
 	} else {
-		m_PreviouslySelectedActivity = m_SelectedActivity;
+		// However the configuration screen is left, what was set up on it is remembered for the next time it's opened for this Activity.
+		if (m_SelectedActivity) {
+			ReadConfiguration();
+			g_ActivityMan.RememberConfiguration(m_SelectedActivity, m_Configuration);
+		}
 		m_SelectedActivity = nullptr;
 		m_SelectedScene = nullptr;
 	}
@@ -114,32 +117,38 @@ void ScenarioActivityConfigGUI::SetEnabled(bool enable, const Activity* selected
 		if (!m_TechListFetched) {
 			PopulateTechComboBoxes();
 		}
-
-		int startingGoldOverride = selectingPreviousActivityWithManuallyAdjustedGold ? m_StartingGoldSlider->GetValue() : -1;
-		ResetActivityConfigBox();
-
-		if (startingGoldOverride >= 0) {
-			m_StartingGoldSlider->SetValue(startingGoldOverride);
-			m_StartingGoldAdjustedManually = true;
-			UpdateStartingGoldSliderAndLabel();
-		}
+		const GameActivity::Configuration* rememberedConfiguration = g_ActivityMan.GetRememberedConfiguration(m_SelectedActivity);
+		m_Configuration = m_SelectedActivity->GetAllowedConfiguration(rememberedConfiguration ? *rememberedConfiguration : m_SelectedActivity->GetDefaultConfiguration());
+		ShowConfiguration();
 	}
 }
 
-void ScenarioActivityConfigGUI::ResetActivityConfigBox() {
+void ScenarioActivityConfigGUI::ShowPlayerInTeamCell(int player, int team) {
+	const Icon* playerIcon = (player != PlayerColumns::PlayerCPU) ? g_UInputMan.GetSchemeIcon(player) : dynamic_cast<const Icon*>(g_PresetMan.GetEntityPreset("Icon", "Device CPU"));
+	if (playerIcon) {
+		m_PlayerBoxes.at(player).at(team)->SetDrawImage(new AllegroBitmap(playerIcon->GetBitmaps32()[0]));
+	}
+	m_PlayerBoxes.at(player).at(team)->SetDrawType(GUICollectionBox::Image);
+}
+
+void ScenarioActivityConfigGUI::ShowConfiguration() {
+	m_ActivityDifficultySlider->SetValue(m_Configuration.GetDifficulty());
 	m_ActivityDifficultyLabel->SetText(" " + Activity::GetDifficultyString(m_ActivityDifficultySlider->GetValue()));
 
-	m_StartingGoldAdjustedManually = false;
+	if (m_Configuration.GetStartingGold()) {
+		// The top of the slider stands for infinite gold, which is a much bigger amount than the slider goes to.
+		m_StartingGoldSlider->SetValue(std::min(*m_Configuration.GetStartingGold(), m_StartingGoldSlider->GetMaximum()));
+	}
 	UpdateStartingGoldSliderAndLabel();
 	m_StartingGoldSlider->SetEnabled(m_SelectedActivity->GetGoldSwitchEnabled());
 
-	m_FogOfWarCheckbox->SetCheck(m_SelectedActivity->GetDefaultFogOfWar() > 0);
+	m_FogOfWarCheckbox->SetCheck(m_Configuration.GetFogOfWar());
 	m_FogOfWarCheckbox->SetEnabled(m_SelectedActivity->GetFogOfWarSwitchEnabled());
 
-	m_RequireClearPathToOrbitCheckbox->SetCheck(m_SelectedActivity->GetDefaultRequireClearPathToOrbit() > 0);
+	m_RequireClearPathToOrbitCheckbox->SetCheck(m_Configuration.GetRequireClearPathToOrbit());
 	m_RequireClearPathToOrbitCheckbox->SetEnabled(m_SelectedActivity->GetRequireClearPathToOrbitSwitchEnabled());
 
-	m_DeployUnitsCheckbox->SetCheck(m_SelectedActivity->GetDefaultDeployUnits() > 0);
+	m_DeployUnitsCheckbox->SetCheck(m_Configuration.GetDeployUnits());
 	m_DeployUnitsCheckbox->SetEnabled(m_SelectedActivity->GetDeployUnitsSwitchEnabled());
 
 	m_StartGameButton->SetVisible(false);
@@ -150,41 +159,28 @@ void ScenarioActivityConfigGUI::ResetActivityConfigBox() {
 			m_PlayerBoxes[player][team]->SetDrawType(GUICollectionBox::Color);
 			m_PlayerBoxes[player][team]->SetDrawColor(c_GUIColorBlue);
 		}
-		if (player < Players::MaxPlayerCount) {
-			if (const Icon* playerDeviceIcon = g_UInputMan.GetSchemeIcon(player)) {
-				m_PlayerBoxes[player][TeamRows::DisabledTeam]->SetDrawImage(new AllegroBitmap(playerDeviceIcon->GetBitmaps32()[0]));
-			}
-			m_PlayerBoxes[player][TeamRows::DisabledTeam]->SetDrawType(GUICollectionBox::Image);
-		} else {
-			int cpuInitialTeam = TeamRows::DisabledTeam;
-			m_LockedCPUTeam = m_SelectedActivity->GetCPUTeam();
-			if (m_LockedCPUTeam != Activity::Teams::NoTeam) {
-				cpuInitialTeam = m_LockedCPUTeam;
-				m_CPULockLabel->SetPositionAbs(m_CPULockLabel->GetXPos(), m_TeamNameLabels.at(m_LockedCPUTeam)->GetYPos());
-				m_CPULockLabel->SetVisible(true);
-			} else {
-				m_CPULockLabel->SetVisible(false);
-			}
-			std::vector<int> cpuInitialTeams;
-			if (m_SelectedActivity->GetHumansCanSpectate()) {
-				// Humans can just watch this Activity, so every team starts out given to the CPU. Putting a human player on a team still takes it over from the CPU as usual.
-				for (int team = Activity::Teams::TeamOne; team < Activity::Teams::MaxTeamCount; ++team) {
-					if (m_SelectedActivity->TeamActive(team)) {
-						cpuInitialTeams.push_back(team);
-					}
-				}
-			}
-			if (cpuInitialTeams.empty()) {
-				cpuInitialTeams.push_back(cpuInitialTeam);
-			}
-			const Icon* cpuIcon = dynamic_cast<const Icon*>(g_PresetMan.GetEntityPreset("Icon", "Device CPU"));
-			for (int team: cpuInitialTeams) {
-				m_PlayerBoxes.at(player).at(team)->SetDrawType(GUICollectionBox::Image);
-				if (cpuIcon) {
-					m_PlayerBoxes.at(PlayerColumns::PlayerCPU).at(team)->SetDrawImage(new AllegroBitmap(cpuIcon->GetBitmaps32()[0]));
-				}
-			}
+	}
+	for (int player = Players::PlayerOne; player < Players::MaxPlayerCount; ++player) {
+		int playerTeam = m_Configuration.GetPlayerTeam(player);
+		ShowPlayerInTeamCell(player, playerTeam != Activity::Teams::NoTeam ? playerTeam : TeamRows::DisabledTeam);
+	}
+	bool anyCPUTeams = false;
+	for (int team = Activity::Teams::TeamOne; team < Activity::Teams::MaxTeamCount; ++team) {
+		if (m_Configuration.GetTeamIsCPU(team)) {
+			ShowPlayerInTeamCell(PlayerColumns::PlayerCPU, team);
+			anyCPUTeams = true;
 		}
+	}
+	if (!anyCPUTeams) {
+		ShowPlayerInTeamCell(PlayerColumns::PlayerCPU, TeamRows::DisabledTeam);
+	}
+
+	m_LockedCPUTeam = m_SelectedActivity->GetCPUTeam();
+	if (m_LockedCPUTeam != Activity::Teams::NoTeam) {
+		m_CPULockLabel->SetPositionAbs(m_CPULockLabel->GetXPos(), m_TeamNameLabels.at(m_LockedCPUTeam)->GetYPos());
+		m_CPULockLabel->SetVisible(true);
+	} else {
+		m_CPULockLabel->SetVisible(false);
 	}
 
 	for (int team = Activity::Teams::TeamOne; team < Activity::Teams::MaxTeamCount; ++team) {
@@ -205,23 +201,22 @@ void ScenarioActivityConfigGUI::ResetActivityConfigBox() {
 
 		m_TeamTechComboBoxes.at(team)->SetVisible(m_SelectedActivity->TeamActive(team));
 
-		std::string teamModule = m_SelectedActivity->GetTeamTech(team);
-		int teamModuleID = g_PresetMan.GetModuleID(teamModule);
-
-		if (teamModuleID != -1) {
+		// The first two items are for all techs and for a random tech, and a tech that isn't in the list is shown as all techs.
+		const std::string& teamTech = m_Configuration.GetTeamTech(team);
+		int teamTechIndex = (teamTech == GameActivity::Configuration::c_TechRandom) ? 1 : 0;
+		if (int teamModuleID = g_PresetMan.GetModuleID(teamTech); teamModuleID != -1) {
 			auto items = m_TeamTechComboBoxes.at(team)->GetListPanel()->GetItemList();
 			for (int i = 0; i < items->size(); i++) {
 				if (teamModuleID == items->at(i)->m_ExtraIndex) {
-					teamModuleID = i;
+					teamTechIndex = i;
 				}
 			}
-			m_TeamTechComboBoxes.at(team)->SetSelectedIndex(teamModuleID);
-		} else {
-			m_TeamTechComboBoxes.at(team)->SetSelectedIndex(0);
 		}
-
+		m_TeamTechComboBoxes.at(team)->SetSelectedIndex(teamTechIndex);
 		m_TeamTechComboBoxes.at(team)->SetEnabled(m_SelectedActivity->GetTeamTechSwitchEnabled(team));
 
+		m_TeamAISkillSliders.at(team)->SetValue(m_Configuration.GetTeamAISkill(team));
+		m_TeamAISkillLabels.at(team)->SetText(Activity::GetAISkillString(m_TeamAISkillSliders.at(team)->GetValue()));
 		m_TeamAISkillSliders.at(team)->SetVisible(m_SelectedActivity->TeamActive(team));
 		m_TeamAISkillLabels.at(team)->SetVisible(m_SelectedActivity->TeamActive(team));
 	}
@@ -230,53 +225,45 @@ void ScenarioActivityConfigGUI::ResetActivityConfigBox() {
 	}
 }
 
-void ScenarioActivityConfigGUI::StartGame() {
-	GameActivity* gameActivity = dynamic_cast<GameActivity*>(m_SelectedActivity->Clone());
+void ScenarioActivityConfigGUI::ReadConfiguration() {
+	m_Configuration.SetDifficulty(m_ActivityDifficultySlider->GetValue());
+	// Whether the starting gold was chosen is kept track of as the slider is clicked, so only the amount is read here.
+	if (m_Configuration.GetStartingGold()) {
+		m_Configuration.SetStartingGold((m_StartingGoldSlider->GetValue() == m_StartingGoldSlider->GetMaximum()) ? 1000000000 : m_StartingGoldSlider->GetValue());
+	}
+	m_Configuration.SetFogOfWar(m_FogOfWarCheckbox->GetCheck());
+	m_Configuration.SetRequireClearPathToOrbit(m_RequireClearPathToOrbitCheckbox->GetCheck());
+	m_Configuration.SetDeployUnits(m_DeployUnitsCheckbox->GetCheck());
 
-	gameActivity->SetDifficulty(m_ActivityDifficultySlider->GetValue());
-	gameActivity->SetStartingGold((m_StartingGoldSlider->GetValue() == m_StartingGoldSlider->GetMaximum()) ? 1000000000 : static_cast<int>(std::floor(m_StartingGoldSlider->GetValue())));
-
-	gameActivity->SetRequireClearPathToOrbit(m_RequireClearPathToOrbitCheckbox->GetCheck());
-	gameActivity->SetFogOfWarEnabled(m_FogOfWarCheckbox->GetCheck());
-	g_SceneMan.SetSceneToLoad(m_SelectedScene, true, m_DeployUnitsCheckbox->GetCheck());
-
-	gameActivity->ClearPlayers(false);
-	// Humans can choose to just watch some Activities, but there still has to be a human player to watch from, so player one goes on the first CPU team if no humans were put on a team.
-	if (m_SelectedActivity->GetHumansCanSpectate() && GetHumanPlayers().empty()) {
+	for (int player = Players::PlayerOne; player < Players::MaxPlayerCount; ++player) {
+		m_Configuration.SetPlayerTeam(player, Activity::Teams::NoTeam);
 		for (int team = Activity::Teams::TeamOne; team < Activity::Teams::MaxTeamCount; ++team) {
-			if (m_PlayerBoxes.at(PlayerColumns::PlayerCPU).at(team)->GetDrawType() == GUICollectionBox::Image) {
-				gameActivity->AddPlayer(Players::PlayerOne, true, team, 0);
+			if (m_PlayerBoxes.at(player).at(team)->GetDrawType() == GUICollectionBox::Image) {
+				m_Configuration.SetPlayerTeam(player, team);
 				break;
 			}
 		}
 	}
-	for (int player = Players::PlayerOne; player < PlayerColumns::PlayerColumnCount; ++player) {
-		for (int team = Activity::Teams::TeamOne; team < Activity::Teams::MaxTeamCount; ++team) {
-			if (m_PlayerBoxes.at(player).at(team)->GetDrawType() == GUICollectionBox::Image) {
-				if (player == PlayerColumns::PlayerCPU) {
-					gameActivity->SetCPUTeam(team);
-				} else {
-					gameActivity->AddPlayer(player, true, team, 0);
-					break;
-				}
-			}
-		}
-	}
-
 	for (int team = Activity::Teams::TeamOne; team < Activity::Teams::MaxTeamCount; ++team) {
+		m_Configuration.SetTeamIsCPU(team, m_PlayerBoxes.at(PlayerColumns::PlayerCPU).at(team)->GetDrawType() == GUICollectionBox::Image);
+
 		if (const GUIListPanel::Item* techItem = m_TeamTechComboBoxes.at(team)->GetSelectedItem()) {
 			if (techItem->m_ExtraIndex == -2) {
-				gameActivity->SetTeamTech(team, "-All-");
+				m_Configuration.SetTeamTech(team, GameActivity::Configuration::c_TechAll);
 			} else if (techItem->m_ExtraIndex == -1) {
-				gameActivity->SetTeamTech(team, g_PresetMan.GetDataModuleName(m_TeamTechComboBoxes.at(team)->GetItem(RandomNum<int>(2, m_TeamTechComboBoxes.at(team)->GetListPanel()->GetItemList()->size() - 1))->m_ExtraIndex));
+				m_Configuration.SetTeamTech(team, GameActivity::Configuration::c_TechRandom);
 			} else {
-				gameActivity->SetTeamTech(team, g_PresetMan.GetDataModuleName(techItem->m_ExtraIndex));
+				m_Configuration.SetTeamTech(team, g_PresetMan.GetDataModuleName(techItem->m_ExtraIndex));
 			}
 		}
-		gameActivity->SetTeamAISkill(team, (m_TeamAISkillSliders.at(team)->IsEnabled()) ? m_TeamAISkillSliders.at(team)->GetValue() : Activity::AISkillSetting::DefaultSkill);
+		m_Configuration.SetTeamAISkill(team, m_TeamAISkillSliders.at(team)->GetValue());
 	}
+}
+
+void ScenarioActivityConfigGUI::StartGame() {
+	ReadConfiguration();
 	g_LuaMan.FileCloseAll();
-	g_ActivityMan.SetStartActivity(gameActivity);
+	g_ActivityMan.SetStartActivity(m_SelectedActivity, m_SelectedScene, m_Configuration);
 }
 
 bool ScenarioActivityConfigGUI::Update(int mouseX, int mouseY) {
@@ -330,24 +317,8 @@ bool ScenarioActivityConfigGUI::Update(int mouseX, int mouseY) {
 }
 
 void ScenarioActivityConfigGUI::UpdateStartingGoldSliderAndLabel() {
-	if (!m_StartingGoldAdjustedManually) {
-		if (m_ActivityDifficultySlider->GetValue() <= Activity::DifficultySetting::CakeDifficulty && m_SelectedActivity->GetDefaultGoldCakeDifficulty() > -1) {
-			m_StartingGoldSlider->SetValue(m_SelectedActivity->GetDefaultGoldCakeDifficulty());
-		} else if (m_ActivityDifficultySlider->GetValue() <= Activity::DifficultySetting::EasyDifficulty && m_SelectedActivity->GetDefaultGoldEasyDifficulty() > -1) {
-			m_StartingGoldSlider->SetValue(m_SelectedActivity->GetDefaultGoldEasyDifficulty());
-		} else if (m_ActivityDifficultySlider->GetValue() <= Activity::DifficultySetting::MediumDifficulty && m_SelectedActivity->GetDefaultGoldMediumDifficulty() > -1) {
-			m_StartingGoldSlider->SetValue(m_SelectedActivity->GetDefaultGoldMediumDifficulty());
-		} else if (m_ActivityDifficultySlider->GetValue() <= Activity::DifficultySetting::HardDifficulty && m_SelectedActivity->GetDefaultGoldHardDifficulty() > -1) {
-			m_StartingGoldSlider->SetValue(m_SelectedActivity->GetDefaultGoldHardDifficulty());
-		} else if (m_ActivityDifficultySlider->GetValue() <= Activity::DifficultySetting::NutsDifficulty && m_SelectedActivity->GetDefaultGoldNutsDifficulty() > -1) {
-			m_StartingGoldSlider->SetValue(m_SelectedActivity->GetDefaultGoldNutsDifficulty());
-		} else if (m_ActivityDifficultySlider->GetValue() <= Activity::DifficultySetting::MaxDifficulty && m_SelectedActivity->GetDefaultGoldMaxDifficulty() > -1) {
-			m_StartingGoldSlider->SetValue(m_SelectedActivity->GetDefaultGoldMaxDifficulty());
-		} else if (m_SelectedActivity->GetDefaultGoldMaxDifficulty() > -1) {
-			m_StartingGoldSlider->SetValue(m_SelectedActivity->GetDefaultGoldMaxDifficulty());
-		} else {
-			m_StartingGoldSlider->SetValue(2000);
-		}
+	if (!m_Configuration.GetStartingGold()) {
+		m_StartingGoldSlider->SetValue(m_SelectedActivity->GetDefaultGoldForDifficulty(m_ActivityDifficultySlider->GetValue()));
 	}
 	std::string goldString(16, '\0');
 	if (m_StartingGoldSlider->GetValue() == m_StartingGoldSlider->GetMaximum()) {
@@ -385,11 +356,7 @@ void ScenarioActivityConfigGUI::UpdatePlayerTeamSetupCell(int mouseX, int mouseY
 }
 
 void ScenarioActivityConfigGUI::HandleClickOnPlayerTeamSetupCell(int clickedPlayer, int clickedTeam) {
-	m_PlayerBoxes.at(clickedPlayer).at(clickedTeam)->SetDrawType(GUICollectionBox::Image);
-	const Icon* playerIcon = (clickedPlayer != PlayerColumns::PlayerCPU) ? g_UInputMan.GetSchemeIcon(clickedPlayer) : dynamic_cast<const Icon*>(g_PresetMan.GetEntityPreset("Icon", "Device CPU"));
-	if (playerIcon) {
-		m_PlayerBoxes.at(clickedPlayer).at(clickedTeam)->SetDrawImage(new AllegroBitmap(playerIcon->GetBitmaps32()[0]));
-	}
+	ShowPlayerInTeamCell(clickedPlayer, clickedTeam);
 
 	if (clickedPlayer == PlayerColumns::PlayerCPU) {
 		if (clickedTeam == TeamRows::DisabledTeam) {
@@ -416,11 +383,7 @@ void ScenarioActivityConfigGUI::HandleClickOnPlayerTeamSetupCell(int clickedPlay
 			if (m_PlayerBoxes.at(humanPlayer).at(clickedTeam)->GetDrawType() == GUICollectionBox::Image) {
 				m_PlayerBoxes.at(humanPlayer).at(clickedTeam)->SetDrawType(GUICollectionBox::Color);
 				m_PlayerBoxes.at(humanPlayer).at(clickedTeam)->SetDrawColor(c_GUIColorBlue);
-				m_PlayerBoxes.at(humanPlayer).at(TeamRows::DisabledTeam)->SetDrawType(GUICollectionBox::Image);
-				playerIcon = g_UInputMan.GetSchemeIcon(humanPlayer);
-				if (playerIcon) {
-					m_PlayerBoxes.at(humanPlayer).at(TeamRows::DisabledTeam)->SetDrawImage(new AllegroBitmap(playerIcon->GetBitmaps32()[0]));
-				}
+				ShowPlayerInTeamCell(humanPlayer, TeamRows::DisabledTeam);
 			}
 		}
 	} else if (clickedPlayer != PlayerColumns::PlayerCPU && clickedTeam != TeamRows::DisabledTeam && m_PlayerBoxes.at(PlayerColumns::PlayerCPU).at(clickedTeam)->GetDrawType() == GUICollectionBox::Image) {
@@ -434,11 +397,7 @@ void ScenarioActivityConfigGUI::HandleClickOnPlayerTeamSetupCell(int clickedPlay
 			}
 		}
 		if (cpuTeamCount == 0) {
-			m_PlayerBoxes.at(PlayerColumns::PlayerCPU).at(TeamRows::DisabledTeam)->SetDrawType(GUICollectionBox::Image);
-			playerIcon = dynamic_cast<const Icon*>(g_PresetMan.GetEntityPreset("Icon", "Device CPU"));
-			if (playerIcon) {
-				m_PlayerBoxes.at(PlayerColumns::PlayerCPU).at(TeamRows::DisabledTeam)->SetDrawImage(new AllegroBitmap(playerIcon->GetBitmaps32()[0]));
-			}
+			ShowPlayerInTeamCell(PlayerColumns::PlayerCPU, TeamRows::DisabledTeam);
 		}
 	}
 	g_GUISound.FocusChangeSound()->Play();
@@ -461,12 +420,11 @@ bool ScenarioActivityConfigGUI::HandleInputEvents() {
 		} else if (guiEvent.GetType() == GUIEvent::Notification) {
 			if (guiEvent.GetControl() == m_ActivityDifficultySlider) {
 				m_ActivityDifficultyLabel->SetText(" " + Activity::GetDifficultyString(m_ActivityDifficultySlider->GetValue()));
-				if (!m_StartingGoldAdjustedManually) {
-					UpdateStartingGoldSliderAndLabel();
-				}
+				UpdateStartingGoldSliderAndLabel();
 			} else if (guiEvent.GetControl() == m_StartingGoldSlider) {
 				if (guiEvent.GetMsg() == GUISlider::Clicked) {
-					m_StartingGoldAdjustedManually = true;
+					// From here on the starting gold is what the player chose, and no longer follows the difficulty setting. The amount is read off the slider in ReadConfiguration.
+					m_Configuration.SetStartingGold(m_StartingGoldSlider->GetValue());
 				}
 				UpdateStartingGoldSliderAndLabel();
 			} else if (guiEvent.GetMsg() == GUISlider::Changed) {
