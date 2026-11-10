@@ -13,6 +13,7 @@
 
 #include <array>
 #include <memory>
+#include <optional>
 namespace RTE {
 
 #define OBJARROWFRAMECOUNT 4
@@ -63,6 +64,127 @@ namespace RTE {
 		enum BannerColor {
 			RED = 0,
 			YELLOW
+		};
+
+		/// What a player chose when setting up a game of a GameActivity: the difficulty, the starting gold, who plays on which team, and so on.
+		/// It is what a game is started from, along with the GameActivity preset and the Scene, and it is not part of the GameActivity's state.
+		/// It holds the choices as they were made. The preset's locked switches are only taken into account when it is applied, see GameActivity::ApplyConfiguration.
+		class Configuration : public Serializable {
+
+		public:
+			SerializableClassNameGetter;
+			SerializableOverrideMethods;
+
+			static const std::string c_TechAll; //!< The team tech that stands for every tech.
+			static const std::string c_TechRandom; //!< The team tech that stands for a tech picked at random each time the Configuration is applied.
+
+#pragma region Creation
+			/// Constructor method used to instantiate a Configuration object in system memory.
+			Configuration() { Clear(); }
+#pragma endregion
+
+#pragma region Destruction
+			/// Resets the entire Configuration to its default settings or values.
+			void Reset() override { Clear(); }
+#pragma endregion
+
+#pragma region Getters and Setters
+			/// Gets the difficulty setting.
+			/// @return The difficulty setting, see Activity::DifficultySetting.
+			int GetDifficulty() const { return m_Difficulty; }
+
+			/// Sets the difficulty setting.
+			/// @param newDifficulty The new difficulty setting, see Activity::DifficultySetting.
+			void SetDifficulty(int newDifficulty) { m_Difficulty = newDifficulty; }
+
+			/// Gets the starting gold, if an amount was chosen.
+			/// @return The starting gold, or nothing if it is left to follow the GameActivity's default for the difficulty.
+			const std::optional<int>& GetStartingGold() const { return m_StartingGold; }
+
+			/// Sets the starting gold.
+			/// @param newStartingGold The new starting gold, or nothing to leave it to follow the GameActivity's default for the difficulty.
+			void SetStartingGold(const std::optional<int>& newStartingGold) { m_StartingGold = newStartingGold; }
+
+			/// Gets whether fog of war is on.
+			/// @return Whether fog of war is on.
+			bool GetFogOfWar() const { return m_FogOfWar; }
+
+			/// Sets whether fog of war is on.
+			/// @param newFogOfWar Whether fog of war is on.
+			void SetFogOfWar(bool newFogOfWar) { m_FogOfWar = newFogOfWar; }
+
+			/// Gets whether brains need a clear path to orbit to be placed.
+			/// @return Whether brains need a clear path to orbit to be placed.
+			bool GetRequireClearPathToOrbit() const { return m_RequireClearPathToOrbit; }
+
+			/// Sets whether brains need a clear path to orbit to be placed.
+			/// @param newRequireClearPathToOrbit Whether brains need a clear path to orbit to be placed.
+			void SetRequireClearPathToOrbit(bool newRequireClearPathToOrbit) { m_RequireClearPathToOrbit = newRequireClearPathToOrbit; }
+
+			/// Gets whether the Scene's units are deployed. This is not for the GameActivity but for loading the Scene, see ActivityMan::SetStartActivity.
+			/// @return Whether the Scene's units are deployed.
+			bool GetDeployUnits() const { return m_DeployUnits; }
+
+			/// Sets whether the Scene's units are deployed.
+			/// @param newDeployUnits Whether the Scene's units are deployed.
+			void SetDeployUnits(bool newDeployUnits) { m_DeployUnits = newDeployUnits; }
+
+			/// Gets the team of a human player.
+			/// @param player The player to get the team of.
+			/// @return The team of the player, or Activity::Teams::NoTeam if the player isn't playing.
+			int GetPlayerTeam(int player) const { return (player >= Players::PlayerOne && player < Players::MaxPlayerCount) ? m_PlayerTeams[player] : Teams::NoTeam; }
+
+			/// Sets the team of a human player.
+			/// @param player The player to set the team of.
+			/// @param newTeam The new team of the player, or Activity::Teams::NoTeam if the player isn't playing.
+			void SetPlayerTeam(int player, int newTeam);
+
+			/// Gets whether a team is played by the CPU.
+			/// @param team The team to check.
+			/// @return Whether the team is played by the CPU.
+			bool GetTeamIsCPU(int team) const { return (team >= Teams::TeamOne && team < Teams::MaxTeamCount) ? m_TeamIsCPU[team] : false; }
+
+			/// Sets whether a team is played by the CPU.
+			/// @param team The team to set.
+			/// @param newIsCPU Whether the team is played by the CPU.
+			void SetTeamIsCPU(int team, bool newIsCPU);
+
+			/// Gets the tech of a team.
+			/// @param team The team to get the tech of.
+			/// @return The file name of the tech's DataModule, or c_TechAll, or c_TechRandom.
+			const std::string& GetTeamTech(int team) const { return (team >= Teams::TeamOne && team < Teams::MaxTeamCount) ? m_TeamTechs[team] : c_TechAll; }
+
+			/// Sets the tech of a team.
+			/// @param team The team to set the tech of.
+			/// @param newTech The file name of the tech's DataModule, or c_TechAll, or c_TechRandom.
+			void SetTeamTech(int team, const std::string& newTech);
+
+			/// Gets the AI skill of a team.
+			/// @param team The team to get the AI skill of.
+			/// @return The AI skill of the team, see Activity::AISkillSetting.
+			int GetTeamAISkill(int team) const { return (team >= Teams::TeamOne && team < Teams::MaxTeamCount) ? m_TeamAISkills[team] : AISkillSetting::DefaultSkill; }
+
+			/// Sets the AI skill of a team.
+			/// @param team The team to set the AI skill of.
+			/// @param newAISkill The new AI skill of the team, see Activity::AISkillSetting.
+			void SetTeamAISkill(int team, int newAISkill);
+#pragma endregion
+
+		private:
+			static const std::string c_ClassName; //!< A string with the friendly-formatted type name of this object.
+
+			int m_Difficulty; //!< The difficulty setting.
+			std::optional<int> m_StartingGold; //!< The starting gold. Nothing means it follows the GameActivity's default for the difficulty.
+			bool m_FogOfWar; //!< Whether fog of war is on.
+			bool m_RequireClearPathToOrbit; //!< Whether brains need a clear path to orbit to be placed.
+			bool m_DeployUnits; //!< Whether the Scene's units are deployed.
+			std::array<int, Players::MaxPlayerCount> m_PlayerTeams; //!< The team of each human player, or NoTeam.
+			std::array<bool, Teams::MaxTeamCount> m_TeamIsCPU; //!< Whether each team is played by the CPU.
+			std::array<std::string, Teams::MaxTeamCount> m_TeamTechs; //!< The tech of each team: a DataModule's file name, c_TechAll or c_TechRandom.
+			std::array<int, Teams::MaxTeamCount> m_TeamAISkills; //!< The AI skill of each team.
+
+			/// Clears all the member variables of this Configuration.
+			void Clear();
 		};
 
 		/// Constructor method used to instantiate a GameActivity object in system
@@ -424,6 +546,27 @@ namespace RTE {
 		bool GetRequireClearPathToOrbitSwitchEnabled() const { return m_RequireClearPathToOrbitSwitchEnabled; }
 
 		bool GetTeamTechSwitchEnabled(int team) const { return m_TeamTechSwitchEnabled[team]; }
+
+		/// Gets the starting gold this GameActivity gives by default at a difficulty setting.
+		/// @param difficulty The difficulty setting, see Activity::DifficultySetting.
+		/// @return The default starting gold at that difficulty.
+		int GetDefaultGoldForDifficulty(int difficulty) const;
+
+		/// Gets the Configuration a game of this GameActivity is set up with before the player has chosen anything, from the properties this GameActivity was authored with.
+		/// @return The default Configuration of this GameActivity.
+		Configuration GetDefaultConfiguration() const;
+
+		/// Gets a Configuration as this GameActivity allows it: whatever this GameActivity has locked is replaced with its default, and players are taken off teams they can't be on.
+		/// This is the only place a Configuration is made to follow the locks. ApplyConfiguration does it, and the setup screen uses it to show what a game would start with.
+		/// @param configuration The Configuration as the player chose it.
+		/// @return The Configuration as this GameActivity allows it.
+		Configuration GetAllowedConfiguration(const Configuration& configuration) const;
+
+		/// Sets this GameActivity up to be started with a Configuration, as far as this GameActivity allows it, see GetAllowedConfiguration.
+		/// This is to be done to a fresh copy of a GameActivity preset. A team tech of Configuration::c_TechRandom is picked here, so applying again picks again.
+		/// Whether the Scene's units are deployed is not for the GameActivity, so it is not applied here but in ActivityMan::SetStartActivity.
+		/// @param configuration The Configuration to set this GameActivity up with.
+		void ApplyConfiguration(const Configuration& configuration);
 
 		/// Returns CrabToHumanSpawnRatio for specified module
 		/// @return Crab-To-Human spawn ratio value set for specified module, 0.25 is default.
