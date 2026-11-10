@@ -2,8 +2,13 @@
 
 #include "Singleton.h"
 #include "Activity.h"
+#include "GameActivity.h"
 
 #include "BS_thread_pool.hpp"
+
+#include <future>
+#include <map>
+#include <optional>
 
 #define g_ActivityMan ActivityMan::Instance()
 
@@ -164,8 +169,27 @@ namespace RTE {
 		Activity* GetStartActivity() const { return m_StartActivity.get(); }
 
 		/// Sets a new Activity to copy for next restart. You have to use RestartActivity to get it going. Ownership IS transferred!
+		/// An Activity set this way is restarted by copying it as it was passed in, and not from a Configuration.
 		/// @param newActivity The new Activity to put into effect next time ResetActivity is called.
 		void SetStartActivity(Activity* newActivity);
+
+		/// Sets a GameActivity preset to be started in a Scene with a Configuration. You have to use RestartActivity to get it going.
+		/// Every restart from then on copies the preset and applies the Configuration again, until an Activity is set or started some other way.
+		/// The Configuration is also remembered for the preset, see GetRememberedConfiguration.
+		/// @param activityPreset The GameActivity preset to start. Ownership is NOT transferred!
+		/// @param scene The Scene to start it in. Ownership is NOT transferred!
+		/// @param configuration The Configuration to start it with.
+		void SetStartActivity(const GameActivity* activityPreset, const Scene* scene, const GameActivity::Configuration& configuration);
+
+		/// Gets the Configuration that was last remembered for a GameActivity preset, if any. They are remembered until the game is closed.
+		/// @param activityPreset The GameActivity preset to get the remembered Configuration of.
+		/// @return The remembered Configuration, or nullptr if none was remembered for the preset. Ownership is NOT transferred!
+		const GameActivity::Configuration* GetRememberedConfiguration(const GameActivity* activityPreset) const;
+
+		/// Remembers a Configuration for a GameActivity preset, in place of any remembered for it before.
+		/// @param activityPreset The GameActivity preset to remember the Configuration for.
+		/// @param configuration The Configuration to remember.
+		void RememberConfiguration(const GameActivity* activityPreset, const GameActivity::Configuration& configuration);
 
 		/// Loads the "Tutorial Mission" Scene and starts the Tutorial Activity.
 		void SetStartTutorialActivity();
@@ -185,8 +209,9 @@ namespace RTE {
 
 #pragma region Concrete Methods
 		/// Officially starts the Activity passed in. Ownership IS transferred!
+		/// An Activity started this way is restarted by copying it as it was passed in, and not from a Configuration.
 		/// @param activity The new activity to start.
-		/// @return An error return value signaling success or any particular failure. Anything below 0 is an error signal.@return
+		/// @return An error return value signaling success or any particular failure. Anything below 0 is an error signal.
 		int StartActivity(Activity* activity);
 
 		/// Officially gets and starts the Activity described.
@@ -224,6 +249,13 @@ namespace RTE {
 		std::unique_ptr<Activity> m_Activity; //!< The currently active Activity.
 		std::unique_ptr<Activity> m_StartActivity; //!< The starting condition of the next Activity to be (re)started.
 
+		/// What names a GameActivity preset: its class name, then its module and preset name. Presets can be loaded again while the game runs, so they aren't kept track of by pointer.
+		using ActivityPresetKey = std::pair<std::string, std::string>;
+
+		std::map<ActivityPresetKey, GameActivity::Configuration> m_RememberedConfigurations; //!< The Configuration last set up for each GameActivity preset. Not saved anywhere.
+		std::optional<GameActivity::Configuration> m_CurrentConfiguration; //!< The Configuration the Activity is (re)started with, if it is started from a preset and a Configuration.
+		ActivityPresetKey m_CurrentConfigurationPreset; //!< The GameActivity preset m_CurrentConfiguration is applied to a copy of.
+
 		std::future<void> m_SaveGameTask; //!< The current save game task.
 
 		bool m_InActivity; //!< Whether we are currently in game (as in, not in the main menu or any other out-of-game menus), regardless of its state.
@@ -239,6 +271,15 @@ namespace RTE {
 		std::string m_ActivityTypeToLaunch; //!< The type name of the Activity to launch directly into, if any.
 		std::string m_ActivityNameToLaunch; //!< The preset name of the Activity to launch directly into, if any.
 		std::string m_SceneNameToLaunch; //!< The preset name of the Scene to launch the above Activity in.
+
+		/// Makes a fresh copy of the GameActivity preset the current Configuration is for, with the current Configuration applied to it.
+		/// @return The GameActivity to start, or nullptr if there is no current Configuration or its preset can't be found any more. Ownership IS transferred!
+		Activity* CreateActivityFromCurrentConfiguration() const;
+
+		/// Officially starts the Activity passed in. Ownership IS transferred!
+		/// @param activity The new activity to start.
+		/// @return An error return value signaling success or any particular failure. Anything below 0 is an error signal.
+		int StartActivityInternal(Activity* activity);
 
 		/// Clears all the member variables of this ActivityMan, effectively resetting the members of this abstraction level only.
 		void Clear();

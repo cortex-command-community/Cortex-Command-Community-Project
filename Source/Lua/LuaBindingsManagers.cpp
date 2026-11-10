@@ -10,7 +10,7 @@ LuaBindingRegisterFunctionDefinitionForType(ManagerLuaBindings, ActivityMan) {
 	    .addProperty("DefaultActivityType", &ActivityMan::GetDefaultActivityType, &ActivityMan::SetDefaultActivityType)
 	    .addProperty("DefaultActivityName", &ActivityMan::GetDefaultActivityName, &ActivityMan::SetDefaultActivityName)
 
-	    .addFunction("SetStartActivity", &ActivityMan::SetStartActivity, LuaBinding::AdoptArg<2>) // Transfers ownership of the Activity to start into the ActivityMan, adopts ownership (_1 is the this ptr)
+	    .addFunction("SetStartActivity", (void(ActivityMan::*)(Activity*)) & ActivityMan::SetStartActivity, LuaBinding::AdoptArg<2>) // Transfers ownership of the Activity to start into the ActivityMan, adopts ownership (_1 is the this ptr)
 	    .addFunction("GetStartActivity", &ActivityMan::GetStartActivity)
 	    .addFunction("GetActivity", &ActivityMan::GetActivity)
 	    .addFunction("StartActivity", (int(ActivityMan::*)(Activity*)) & ActivityMan::StartActivity, LuaBinding::AdoptArg<2>) // Transfers ownership of the Activity to start into the ActivityMan, adopts ownership (_1 is the this ptr)

@@ -7,7 +7,7 @@
 /// Inclusions of header files
 #include "GUISound.h"
 #include "RTETools.h"
-#include "ActivityMan.h"
+#include "Activity.h"
 #include "Scene.h"
 #include "Actor.h"
 

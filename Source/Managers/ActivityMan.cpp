@@ -4,6 +4,7 @@
 #include "CameraMan.h"
 #include "ConsoleMan.h"
 #include "PresetMan.h"
+#include "SceneMan.h"
 #include "UInputMan.h"
 #include "AudioMan.h"
 #include "WindowMan.h"
@@ -56,6 +57,9 @@ void ActivityMan::Clear() {
 	m_DefaultActivityName = "Tutorial Mission";
 	m_Activity = nullptr;
 	m_StartActivity = nullptr;
+	m_RememberedConfigurations.clear();
+	m_CurrentConfiguration.reset();
+	m_CurrentConfigurationPreset = {};
 	m_SaveGameTask = std::future<void>();
 	m_InActivity = false;
 	m_ActivityNeedsRestart = false;
@@ -406,6 +410,53 @@ bool ActivityMan::LoadAndLaunchGame(const std::string& fileName) {
 void ActivityMan::SetStartActivity(Activity* newActivity) {
 	RTEAssert(newActivity, "Trying to replace an activity with a null one!");
 	m_StartActivity.reset(newActivity);
+	m_CurrentConfiguration.reset();
+}
+
+void ActivityMan::SetStartActivity(const GameActivity* activityPreset, const Scene* scene, const GameActivity::Configuration& configuration) {
+	RTEAssert(activityPreset && scene, "Trying to start a game without an Activity or a Scene!");
+
+	RememberConfiguration(activityPreset, configuration);
+	m_CurrentConfiguration = configuration;
+	m_CurrentConfigurationPreset = {activityPreset->GetClassName(), activityPreset->GetModuleAndPresetName()};
+
+	// Whether to deploy units is part of the Configuration, but it's for loading the Scene and not for the GameActivity.
+	g_SceneMan.SetSceneToLoad(scene, true, activityPreset->GetAllowedConfiguration(configuration).GetDeployUnits());
+
+	// RestartActivity makes the Activity to start from the preset and the Configuration, so what's left of the last Activity that was started isn't needed.
+	m_StartActivity.reset();
+}
+
+const GameActivity::Configuration* ActivityMan::GetRememberedConfiguration(const GameActivity* activityPreset) const {
+	if (activityPreset) {
+		auto rememberedConfiguration = m_RememberedConfigurations.find({activityPreset->GetClassName(), activityPreset->GetModuleAndPresetName()});
+		if (rememberedConfiguration != m_RememberedConfigurations.end()) {
+			return &rememberedConfiguration->second;
+		}
+	}
+	return nullptr;
+}
+
+void ActivityMan::RememberConfiguration(const GameActivity* activityPreset, const GameActivity::Configuration& configuration) {
+	if (activityPreset) {
+		m_RememberedConfigurations.insert_or_assign({activityPreset->GetClassName(), activityPreset->GetModuleAndPresetName()}, configuration);
+	}
+}
+
+Activity* ActivityMan::CreateActivityFromCurrentConfiguration() const {
+	if (!m_CurrentConfiguration) {
+		return nullptr;
+	}
+	const std::string& className = m_CurrentConfigurationPreset.first;
+	const std::string& moduleAndPresetName = m_CurrentConfigurationPreset.second;
+	const GameActivity* activityPreset = dynamic_cast<const GameActivity*>(g_PresetMan.GetEntityPreset(className, moduleAndPresetName));
+	if (!activityPreset) {
+		g_ConsoleMan.PrintString("ERROR: Couldn't find the " + className + " named " + moduleAndPresetName + " to start again!");
+		return nullptr;
+	}
+	GameActivity* activity = dynamic_cast<GameActivity*>(activityPreset->Clone());
+	activity->ApplyConfiguration(*m_CurrentConfiguration);
+	return activity;
 }
 
 void ActivityMan::SetStartTutorialActivity() {
@@ -483,6 +534,11 @@ bool ActivityMan::SetStartActivitySetToLaunchInto() {
 }
 
 int ActivityMan::StartActivity(Activity* activity) {
+	m_CurrentConfiguration.reset();
+	return StartActivityInternal(activity);
+}
+
+int ActivityMan::StartActivityInternal(Activity* activity) {
 	RTEAssert(activity, "Trying to start a null activity!");
 
 	g_ThreadMan.GetPriorityThreadPool().wait_for_tasks();
@@ -596,11 +652,14 @@ bool ActivityMan::RestartActivity() {
 	// TODO: Deal with GUI resetting here!$@#") // Figure out what the hell this is about.
 
 	int activityStarted;
-	if (m_StartActivity) {
+	if (Activity* configuredActivity = CreateActivityFromCurrentConfiguration()) {
+		// The game was set up with a Configuration, so it starts again from its preset and that Configuration, and not from a copy of how it started last time.
+		activityStarted = StartActivityInternal(configuredActivity);
+	} else if (m_StartActivity) {
 		// Need to pass in a clone of the activity because the original will be deleted and re-set during StartActivity.
 		Activity* startActivityToUse = dynamic_cast<Activity*>(m_StartActivity->Clone());
 		startActivityToUse->SetActivityState(Activity::ActivityState::NotStarted);
-		activityStarted = StartActivity(startActivityToUse);
+		activityStarted = StartActivityInternal(startActivityToUse);
 	} else {
 		activityStarted = StartActivity(m_DefaultActivityType, m_DefaultActivityName);
 	}
