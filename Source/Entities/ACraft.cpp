@@ -78,6 +78,9 @@ int ACraft::Exit::ReadProperty(const std::string_view& propName, Reader& reader)
 template <typename WriterType> int ACraft::Exit::WriteTo(WriterType& writer) const {
 	Serializable::WriteTo(writer);
 
+	// Exit isn't an Entity, so it's written against nothing, and leaves out whatever Exit::Clear gives by hand instead, with the defaults repeated here.
+	// TODO: Write a Serializable that isn't an Entity against a new object of its class, as an Entity with no preset is, so this needn't repeat Clear's defaults.
+
 	if (!m_Offset.IsZero())
 		writer.NewProperty("Offset", m_Offset);
 	if (!m_Velocity.IsZero())

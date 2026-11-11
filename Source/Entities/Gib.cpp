@@ -67,6 +67,9 @@ int Gib::ReadProperty(const std::string_view& propName, Reader& reader) {
 template <typename WriterType> int Gib::WriteTo(WriterType& writer) const {
 	Serializable::WriteTo(writer);
 
+	// Gib isn't an Entity, so it's written against nothing and leaves out what's already the default by hand, so the defaults are repeated here from Gib::Clear.
+	// TODO: Write a Serializable that isn't an Entity against a new object of its class, as an Entity with no preset is, so this needn't repeat them.
+
 	if (m_GibParticle != nullptr)
 		writer.NewPropertyWithPresetReference("GibParticle", m_GibParticle);
 	if (!m_Offset.IsZero())

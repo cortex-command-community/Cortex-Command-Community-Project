@@ -66,6 +66,9 @@ int SceneObject::SOPlacer::ReadProperty(const std::string_view& propName, Reader
 template <typename WriterType> int SceneObject::SOPlacer::WriteTo(WriterType& writer) const {
 	Serializable::WriteTo(writer);
 
+	// SOPlacer isn't an Entity, so it's written against nothing and leaves out what's already the default by hand, so the defaults are repeated here from SOPlacer::Clear.
+	// TODO: Write a Serializable that isn't an Entity against a new object of its class, as an Entity with no preset is, so this needn't repeat them.
+
 	if (m_pObjectReference != nullptr)
 		writer.NewPropertyWithPresetReference("PlacedObject", m_pObjectReference);
 	if (!m_Offset.IsZero())

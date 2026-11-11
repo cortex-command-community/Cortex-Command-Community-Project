@@ -168,6 +168,10 @@ int Atom::ReadProperty(const std::string_view& propName, Reader& reader) {
 template <typename WriterType> int Atom::WriteTo(WriterType& writer) const {
 	Serializable::WriteTo(writer);
 
+	// Atom isn't an Entity, so it's written against nothing and leaves out what's already the default by hand, so the defaults are repeated here from Atom::Clear.
+	// TODO: Write a Serializable that isn't an Entity against a new object of its class, as an Entity with no preset is, so this needn't repeat them.
+	// TODO: The Material is written whenever there is one, though Clear gives every Atom the Air material, so it's written even when it's the default.
+
 	if (!m_Offset.IsZero())
 		writer.NewProperty("Offset", m_Offset);
 	if (!m_OriginalOffset.IsZero())

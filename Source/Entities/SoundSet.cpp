@@ -57,6 +57,10 @@ int SoundSet::ReadProperty(const std::string_view& propName, Reader& reader) {
 template <typename WriterType> int SoundSet::WriteTo(WriterType& writer) const {
 	Serializable::WriteTo(writer);
 
+	// SoundSet isn't an Entity, so it's written against nothing and leaves out what's already the default by hand, so the defaults are repeated here from SoundSet::Clear.
+	// TODO: Write a Serializable that isn't an Entity against a new object of its class, as an Entity with no preset is, so this needn't repeat them.
+	// TODO: Each sound's offset and distances are written in the loop below against SoundData's own defaults, which is a third place they're repeated.
+
 	if (m_SoundSelectionCycleMode != SoundSelectionCycleMode::RANDOM) {
 		writer.NewProperty("SoundSelectionCycleMode");
 		SaveSoundSelectionCycleMode(writer, m_SoundSelectionCycleMode);
