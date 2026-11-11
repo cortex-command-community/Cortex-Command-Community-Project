@@ -123,8 +123,11 @@ template <typename WriterType> int Loadout::WriteTo(WriterType& writer) const {
 		writer.NewPresetNameSequence("_ClearCargoItems", "AddCargoItem", &Loadout::m_CargoItems);
 	} else {
 		// What couldn't be found goes back where it was among what could, so all of the cargo is written.
-		if (const Loadout* reference = writer.template Reference<Loadout>(); reference && (!reference->m_CargoItems.empty() || !reference->m_MissingCargoItems.empty())) {
-			writer.NewProperty("_ClearCargoItems", 1);
+		// TODO: This is the one part of writing a Loadout that can't be said with a sequence, and so has to ask what it's written against.
+		if constexpr (std::same_as<WriterType, IniWriter>) {
+			if (const Loadout* reference = writer.template Reference<Loadout>(); reference && (!reference->m_CargoItems.empty() || !reference->m_MissingCargoItems.empty())) {
+				writer.NewProperty("_ClearCargoItems", 1);
+			}
 		}
 		std::vector<std::pair<size_t, MissingPreset>>::const_iterator missingItem = m_MissingCargoItems.begin();
 		size_t foundItemCount = 0;

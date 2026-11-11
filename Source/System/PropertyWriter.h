@@ -52,26 +52,21 @@ namespace RTE {
 	};
 
 	/// What every writer has in common: a Serializable's WriteTo is written once against this, and each writer decides what writing a property means.
-	/// IniWriter writes only what differs from the object's reference, as INI. HashWriter has no reference, so it takes in everything and hashes it.
 	///
-	/// A Serializable's WriteTo gives each property as a getter, a pointer to the member such as &MOSprite::m_Mass, or a lambda taking the object when the value is worked out.
-	/// The writer applies the getter to the object being written and, if there is one, to its reference, so WriteTo never compares anything itself.
+	/// A WriteTo gives each property as a getter, a pointer to a member or a method such as &MOSprite::m_Mass, or a lambda taking the object when the value is worked out.
+	/// The writer applies the getter to the object being written, so WriteTo never reads the object's members itself.
+	///
+	/// What's here is what each of those means when everything is written: HashWriter takes it as it is. A writer that writes less, as IniWriter does, declares its own
+	/// version of what it changes, which hides the one here, and decides what to leave out by whatever it knows that WriteTo doesn't. WriteTo doesn't know what that is.
 	///
 	/// Each writer derives from this with itself as Derived, and must provide these, which this calls on it:
-	/// NewProperty(PropName), operator<< for each kind of value, ObjectStart(className), ObjectEnd(), NoObject(), NewLine(), NewLineString(text), NewDivider(),
+	/// NewProperty(PropName), operator<< for each kind of value, ObjectStart(className), ObjectEnd(), NoObject(),
 	/// WriteIdentity() for an Entity's CopyOf and name, and WriteUnordered(items, writeItem) for a collection whose order means nothing.
 	template <typename Derived> class PropertyWriter {
 
 	public:
-		/// What's being written at one level, and what it's written against.
-		struct Frame {
-			const Serializable* m_Current; //!< The object being written.
-			const Serializable* m_Reference; //!< What it's written against, or nullptr if everything about it is to be written.
-			bool m_ReferenceIsPreset; //!< Whether the reference is a preset that the object is written as a CopyOf, as opposed to a new object of its class or the value it'll be read into.
-		};
-
 #pragma region Writing Operations
-		/// Creates a new line and writes the name of the specified property, followed by its value, whatever the reference's is.
+		/// Creates a new line and writes the name of the specified property, followed by its value.
 		/// @param propName The name of the property to be written.
 		/// @param propValue The value of the property.
 		template <typename Type>
@@ -81,50 +76,25 @@ namespace RTE {
 			Self() << propValue;
 		}
 
-		/// Gets whether a property of the object being written differs from its reference's, for what can't be written by the methods below. Without a reference, everything differs.
+		/// Gets whether a property of the object being written is to be written, for what can't be written by the methods below, such as a property that's only written along with another.
 		/// @param getter A pointer to the member, or a lambda taking the object.
-		/// @return Whether the property differs from the reference's.
-		template <typename Getter> bool ShouldWrite(Getter&& getter) {
-			using Owner = GetterOwnerType<Getter>;
-			const Owner* reference = Reference<Owner>();
-			return !reference || Differs(std::invoke(getter, Current<Owner>()), std::invoke(getter, *reference));
-		}
+		/// @return Whether the property is to be written.
+		template <PropertyGetter Getter> bool ShouldWrite([[maybe_unused]] Getter&& getter) const { return true; }
 
-		/// Writes a property if it differs from the reference's. A Serializable is written against the reference's, which it'll be read into.
+		/// Writes a property, whose value is what the getter gives for the object being written.
 		/// @param propName The name of the property to be written.
 		/// @param getter A pointer to the member, or a lambda taking the object.
 		template <PropertyGetter Getter> void NewProperty(PropName propName, Getter&& getter) {
 			using Owner = GetterOwnerType<Getter>;
-			const Owner* reference = Reference<Owner>();
-			const auto& value = std::invoke(getter, Current<Owner>());
-
-			if (!reference) {
-				NewProperty(propName, value);
-				return;
-			}
-
-			const auto& referenceValue = std::invoke(getter, *reference);
-			if (Differs(value, referenceValue)) {
-				Self().NewProperty(propName);
-				if constexpr (std::is_base_of_v<Serializable, std::remove_cvref_t<decltype(value)>>) {
-					Self().WriteInto(value, referenceValue);
-				} else {
-					Self() << value;
-				}
-			}
+			NewProperty(propName, std::invoke(getter, Current<Owner>()));
 		}
 
-		/// Writes a reference to a preset if it points at a different preset than the reference's.
+		/// Writes a reference to a preset.
 		/// @param propName The name of the property to be written.
 		/// @param getter A pointer to the member, or a lambda taking the object, giving a pointer to the preset or nullptr.
 		template <typename Getter> void NewPresetReferenceProperty(PropName propName, Getter&& getter) {
 			using Owner = GetterOwnerType<Getter>;
-			const Owner* reference = Reference<Owner>();
-			const auto* preset = std::invoke(getter, Current<Owner>());
-
-			if (!reference || preset != std::invoke(getter, *reference)) {
-				NewPropertyWithPresetReference(propName, preset);
-			}
+			NewPropertyWithPresetReference(propName, std::invoke(getter, Current<Owner>()));
 		}
 
 		/// Creates a new line and writes the name of the specified property, followed by a reference to a preset, in the form PresetMan::GetEntityPreset reads.
@@ -142,63 +112,48 @@ namespace RTE {
 			}
 		}
 
-		/// Writes a part that may be missing if it differs from the reference's, or None if the reference has one and this doesn't.
+		/// Writes a part that may be missing, if it's there.
 		/// @param propName The name of the property to be written.
 		/// @param getter A pointer to the member, or a lambda taking the object, giving a pointer to the part or nullptr.
 		template <typename Getter> void NewOptionalEntityPointerProperty(PropName propName, Getter&& getter) {
 			using Owner = GetterOwnerType<Getter>;
-			const Owner* reference = Reference<Owner>();
-			const auto& part = std::invoke(getter, Current<Owner>());
-			const auto* referencePart = reference ? std::to_address(std::invoke(getter, *reference)) : nullptr;
-
-			if (part != nullptr) {
-				if (!referencePart || HashOf(*part) != HashOf(*referencePart)) {
-					NewProperty(propName, *part);
-				}
-			} else if (referencePart) {
-				Self().NewProperty(propName);
-				Self().NoObject();
-			}
-		}
-
-		/// Writes a part that's always there if it differs from the reference's.
-		/// @param propName The name of the property to be written.
-		/// @param getter A pointer to the member, or a lambda taking the object, giving a pointer to the part. It can't be null.
-		template <typename Getter> void NewEntityPointerProperty(PropName propName, Getter&& getter) {
-			using Owner = GetterOwnerType<Getter>;
-			const Owner* reference = Reference<Owner>();
-			const auto& part = std::invoke(getter, Current<Owner>());
-			const auto* referencePart = reference ? std::to_address(std::invoke(getter, *reference)) : nullptr;
-
-			if (!referencePart || HashOf(*part) != HashOf(*referencePart)) {
+			if (const auto& part = std::invoke(getter, Current<Owner>()); part != nullptr) {
 				NewProperty(propName, *part);
 			}
 		}
 
-		/// Writes a list of items where order matters, as only what comes after the reference's list if that's all that differs, or else clears the list and writes all of it.
-		/// @param clearPhrase The phrase used to wipe the contents of the list, if the reference's is incompatible.
+		/// Writes a part that's always there.
+		/// @param propName The name of the property to be written.
+		/// @param getter A pointer to the member, or a lambda taking the object, giving a pointer to the part. It can't be null.
+		template <typename Getter> void NewEntityPointerProperty(PropName propName, Getter&& getter) {
+			using Owner = GetterOwnerType<Getter>;
+			NewProperty(propName, *std::invoke(getter, Current<Owner>()));
+		}
+
+		/// Writes a list of items where order matters, each as an insertion.
+		/// @param clearPhrase The phrase used to wipe the contents of the list, for a writer that writes only what comes after the reference's list.
 		/// @param insertionPhrase The phrase used to push an item to the back of the list.
 		/// @param getter A pointer to the member, or a lambda taking the object, giving the list.
 		template <typename Getter> void NewSequence(PropName clearPhrase, PropName insertionPhrase, Getter&& getter) {
-			WriteSequence(clearPhrase, getter, [](const auto& item) { return HashOf(item); }, [&](const auto& item) { NewProperty(insertionPhrase, item); }, AlwaysIncluded());
+			Self().WriteSequence(clearPhrase, getter, [](const auto& item) { return HashOf(item); }, [&](const auto& item) { NewProperty(insertionPhrase, item); }, AlwaysIncluded());
 		}
 
-		/// Writes a list of pointers where order matters, as only what comes after the reference's list if that's all that differs, or else clears the list and writes all of it.
-		/// @param clearPhrase The phrase used to wipe the contents of the list, if the reference's is incompatible.
+		/// Writes a list of pointers where order matters, each as an insertion.
+		/// @param clearPhrase The phrase used to wipe the contents of the list, for a writer that writes only what comes after the reference's list.
 		/// @param insertionPhrase The phrase used to push an item to the back of the list.
 		/// @param getter A pointer to the member, or a lambda taking the object, giving the list.
 		/// @param isIncluded Whether an item is one to consider at all, given the object the list belongs to and the item.
 		template <typename Getter, typename IsIncluded = AlwaysIncluded> void NewPointerSequence(PropName clearPhrase, PropName insertionPhrase, Getter&& getter, IsIncluded&& isIncluded = {}) {
-			WriteSequence(clearPhrase, getter, [](const auto& item) { return HashOf(*item); }, [&](const auto& item) { NewProperty(insertionPhrase, *item); }, isIncluded);
+			Self().WriteSequence(clearPhrase, getter, [](const auto& item) { return HashOf(*item); }, [&](const auto& item) { NewProperty(insertionPhrase, *item); }, isIncluded);
 		}
 
 		/// Writes a list of preset references where order matters, comparing only which preset each is.
 		/// Each is written as its class with the preset's module and name nested under it as PresetName, the form Loadout reads.
-		/// @param clearPhrase The phrase used to wipe the contents of the list, if the reference's is incompatible.
+		/// @param clearPhrase The phrase used to wipe the contents of the list, for a writer that writes only what comes after the reference's list.
 		/// @param insertionPhrase The phrase used to push an item to the back of the list.
 		/// @param getter A pointer to the member, or a lambda taking the object, giving the list.
 		template <typename Getter> void NewPresetNameSequence(PropName clearPhrase, PropName insertionPhrase, Getter&& getter) {
-			WriteSequence(clearPhrase, getter, [](const auto& item) { return Hash(item->GetEntityCharacteristic()); },
+			Self().WriteSequence(clearPhrase, getter, [](const auto& item) { return Hash(item->GetEntityCharacteristic()); },
 			    [&](const auto& item) {
 				    Self().NewProperty(insertionPhrase);
 				    Self().ObjectStart(item->GetClassName());
@@ -210,11 +165,11 @@ namespace RTE {
 
 		/// Writes a list of unaltered copies of presets where order matters, comparing only which preset each is.
 		/// Each is written as a copy of its preset, for properties which read an object instead of a preset reference.
-		/// @param clearPhrase The phrase used to wipe the contents of the list, if the reference's is incompatible.
+		/// @param clearPhrase The phrase used to wipe the contents of the list, for a writer that writes only what comes after the reference's list.
 		/// @param insertionPhrase The phrase used to push an item to the back of the list.
 		/// @param getter A pointer to the member, or a lambda taking the object, giving the list.
 		template <typename Getter> void NewPresetCopySequence(PropName clearPhrase, PropName insertionPhrase, Getter&& getter) {
-			WriteSequence(clearPhrase, getter, [](const auto& item) { return Hash(item->GetEntityCharacteristic()); },
+			Self().WriteSequence(clearPhrase, getter, [](const auto& item) { return Hash(item->GetEntityCharacteristic()); },
 			    [&](const auto& item) {
 				    Self().NewProperty(insertionPhrase);
 				    Self().ObjectStart(item->GetClassName());
@@ -224,141 +179,61 @@ namespace RTE {
 			    AlwaysIncluded());
 		}
 
-		/// If a collection differs at all from the reference's, clears what was copied from the reference, if it had anything, and writes every item.
-		/// @param clearPhrase The phrase used to wipe the contents of the collection.
+		/// Writes every item of a collection.
+		/// @param clearPhrase The phrase used to wipe the contents of the collection, for a writer that writes only when it differs from the reference's.
 		/// @param insertionPhrase The phrase used to add an item to the collection.
 		/// @param getter A pointer to the member, or a lambda taking the object, giving the collection.
-		template <typename Getter> void NewDistinctCollection(PropName clearPhrase, PropName insertionPhrase, Getter&& getter) {
-			WriteDistinctCollection(clearPhrase, getter, [&](const auto& item) { NewProperty(insertionPhrase, item); }, false);
+		template <typename Getter> void NewCollection(PropName clearPhrase, PropName insertionPhrase, Getter&& getter) {
+			Self().WriteCollection(clearPhrase, getter, [&](const auto& item) { NewProperty(insertionPhrase, item); }, false);
 		}
 
-		/// If a collection whose order means nothing differs at all from the reference's, clears what was copied from the reference, if it had anything, and writes every item.
-		/// Its items hash the same however they happen to be laid out.
-		/// @param clearPhrase The phrase used to wipe the contents of the collection.
+		/// Writes every item of a collection whose order means nothing. Its items hash the same however they happen to be laid out.
+		/// @param clearPhrase The phrase used to wipe the contents of the collection, for a writer that writes only when it differs from the reference's.
 		/// @param getter A pointer to the member, or a lambda taking the object, giving the collection.
 		/// @param writeItem Writes one item.
-		template <typename Getter, typename WriteItem> void NewDistinctUnorderedCollection(PropName clearPhrase, Getter&& getter, WriteItem&& writeItem) {
-			WriteDistinctCollection(clearPhrase, getter, writeItem, true);
+		template <typename Getter, typename WriteItem> void NewUnorderedCollection(PropName clearPhrase, Getter&& getter, WriteItem&& writeItem) {
+			Self().WriteCollection(clearPhrase, getter, writeItem, true);
 		}
 #pragma endregion
 
 #pragma region Objects
 		/// Gets the object being written, as the class whose WriteTo is asking.
 		/// @return The object being written.
-		template <typename Class> const Class& Current() const { return static_cast<const Class&>(*m_Frames.back().m_Current); }
+		template <typename Class> const Class& Current() const { return static_cast<const Class&>(*m_Current.back()); }
 
-		/// Gets what the object being written is written against, as the class whose WriteTo is asking.
-		/// @return What the object is written against, or nullptr if everything about it is to be written.
-		template <typename Class> const Class* Reference() const {
-			const Serializable* reference = m_Frames.back().m_Reference;
-			return reference ? &static_cast<const Class&>(*reference) : nullptr;
-		}
-
-		/// Gets whether the object being written is written as a CopyOf its reference.
-		/// @return Whether the reference is a preset the object is a copy of.
-		bool IsWrittenAsCopy() const { return m_Frames.back().m_ReferenceIsPreset; }
-
-		/// Writes an object against a reference, through its WriteTo.
+		/// Writes an object, through its WriteTo.
 		/// It's a template only so that Serializable, which this header can't include, is complete by the time the call to Write is checked.
 		/// @param object The object to write.
-		/// @param reference What to write it against, or nullptr to write everything about it.
-		/// @param referenceIsPreset Whether the reference is a preset the object is written as a CopyOf.
-		template <typename Object> void WriteObject(const Object& object, const Serializable* reference = nullptr, bool referenceIsPreset = false) {
-			m_Frames.push_back({&object, reference, referenceIsPreset});
+		template <typename Object> void WriteObject(const Object& object) {
+			m_Current.push_back(&object);
 			object.Write(Self());
-			m_Frames.pop_back();
+			m_Current.pop_back();
 		}
 #pragma endregion
 
 	protected:
-		std::vector<Frame> m_Frames; //!< What's being written at each level, the innermost last.
-
-	private:
-		/// Gets this as the writer it really is.
-		/// @return This writer.
-		Derived& Self() { return static_cast<Derived&>(*this); }
-
-		/// Gets whether two values of a property differ, comparing them directly if they can be, or else by their hashes.
-		/// @param value The value of the object being written.
-		/// @param referenceValue The value of its reference.
-		/// @return Whether they differ.
-		template <typename Type> static bool Differs(const Type& value, const Type& referenceValue) {
-			if constexpr (std::equality_comparable<Type>) {
-				return value != referenceValue;
-			} else {
-				return HashOf(value) != HashOf(referenceValue);
-			}
-		}
-
-		/// Writes a list where order matters, as only what comes after the reference's list if that's all that differs, or else clears the list and writes all of it.
-		/// @param clearPhrase The phrase used to wipe the contents of the list, if the reference's is incompatible.
+		/// Writes the items of a list where order matters, whichever are included, as a writer that writes everything does. IniWriter has its own.
 		/// @param getter A pointer to the member, or a lambda taking the object, giving the list.
-		/// @param getHash Gets the hash of an item, to compare against the reference's.
 		/// @param writeItem Writes an item.
-		/// @param isIncluded Whether an item has any counterpart in the reference's list at all, given the object the list belongs to and the item.
+		/// @param isIncluded Whether an item is one to write at all, given the object the list belongs to and the item.
 		template <typename Getter, typename GetHash, typename WriteItem, typename IsIncluded>
-		void WriteSequence(PropName clearPhrase, Getter&& getter, GetHash&& getHash, WriteItem&& writeItem, IsIncluded&& isIncluded) {
+		void WriteSequence(PropName, Getter&& getter, GetHash&&, WriteItem&& writeItem, IsIncluded&& isIncluded) {
 			using Owner = GetterOwnerType<Getter>;
 			const Owner& current = Current<Owner>();
-			const Owner* reference = Reference<Owner>();
-			const auto& items = std::invoke(getter, current);
-
-			auto itemItr = items.begin();
-			bool extendsReference = true;
-			bool referenceHasItems = false;
-
-			if (reference) {
-				for (const auto& referenceItem: std::invoke(getter, *reference)) {
-					if (!isIncluded(*reference, referenceItem)) {
-						continue;
-					}
-					referenceHasItems = true;
-
-					while (itemItr != items.end() && !isIncluded(current, *itemItr)) {
-						itemItr++;
-					}
-					if (itemItr == items.end() || getHash(*itemItr) != getHash(referenceItem)) {
-						extendsReference = false;
-						break;
-					}
-					itemItr++;
-				}
-			}
-
-			if (!extendsReference) {
-				if (referenceHasItems) {
-					NewProperty(clearPhrase, 1);
-				}
-				itemItr = items.begin();
-			}
-
-			for (; itemItr != items.end(); itemItr++) {
-				if (isIncluded(current, *itemItr)) {
-					writeItem(*itemItr);
+			for (const auto& item: std::invoke(getter, current)) {
+				if (isIncluded(current, item)) {
+					writeItem(item);
 				}
 			}
 		}
 
-		/// If a collection differs at all from the reference's, clears what was copied from the reference, if it had anything, and writes every item.
-		/// @param clearPhrase The phrase used to wipe the contents of the collection.
+		/// Writes every item of a collection, as a writer that writes everything does. IniWriter has its own.
 		/// @param getter A pointer to the member, or a lambda taking the object, giving the collection.
 		/// @param writeItem Writes one item.
-		/// @param isUnordered Whether the collection's order means nothing, so that its items hash the same however they happen to be laid out.
-		template <typename Getter, typename WriteItem> void WriteDistinctCollection(PropName clearPhrase, Getter&& getter, WriteItem&& writeItem, bool isUnordered) {
+		/// @param isUnordered Whether the collection's order means nothing.
+		template <typename Getter, typename WriteItem> void WriteCollection(PropName, Getter&& getter, WriteItem&& writeItem, bool isUnordered) {
 			using Owner = GetterOwnerType<Getter>;
-			const Owner* reference = Reference<Owner>();
 			const auto& items = std::invoke(getter, Current<Owner>());
-
-			if (reference) {
-				const auto& referenceItems = std::invoke(getter, *reference);
-				if (items == referenceItems) {
-					return;
-				}
-				if (!referenceItems.empty()) {
-					NewProperty(clearPhrase, 1);
-				}
-			}
-
 			if (isUnordered) {
 				Self().WriteUnordered(items, writeItem);
 			} else {
@@ -367,5 +242,12 @@ namespace RTE {
 				}
 			}
 		}
+
+		std::vector<const Serializable*> m_Current; //!< The object being written at each level, the innermost last.
+
+	private:
+		/// Gets this as the writer it really is.
+		/// @return This writer.
+		Derived& Self() { return static_cast<Derived&>(*this); }
 	};
 } // namespace RTE

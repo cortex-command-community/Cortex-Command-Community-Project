@@ -487,16 +487,16 @@ template <typename WriterType> int MovableObject::WriteTo(WriterType& writer) co
 	writer.NewProperty("IgnoreTerrain", &MovableObject::m_IgnoreTerrain);
 	writer.NewProperty("SimUpdatesBetweenScriptedUpdates", &MovableObject::m_SimUpdatesBetweenScriptedUpdates);
 
-	writer.NewDistinctUnorderedCollection("_ClearCustomNumberValues", &MovableObject::m_NumberValueMap, [&writer](const auto& entry) {
-		writer.NewLine();
-		writer.ObjectStart("AddCustomValue = NumberValue");
+	writer.NewUnorderedCollection("_ClearCustomNumberValues", &MovableObject::m_NumberValueMap, [&writer](const auto& entry) {
+		writer.NewProperty("AddCustomValue");
+		writer.ObjectStart("NumberValue");
 		writer.NewProperty(PropName(entry.first), entry.second);
 		writer.ObjectEnd();
 	});
 
-	writer.NewDistinctUnorderedCollection("_ClearCustomStringValues", &MovableObject::m_StringValueMap, [&writer](const auto& entry) {
-		writer.NewLine();
-		writer.ObjectStart("AddCustomValue = StringValue");
+	writer.NewUnorderedCollection("_ClearCustomStringValues", &MovableObject::m_StringValueMap, [&writer](const auto& entry) {
+		writer.NewProperty("AddCustomValue");
+		writer.ObjectStart("StringValue");
 		writer.NewProperty(PropName(entry.first), entry.second);
 		writer.ObjectEnd();
 	});

@@ -9,7 +9,7 @@ void HashWriter::WriteIdentity() {
 }
 
 HashWriter& HashWriter::operator<<(const Serializable& object) {
-	WriteObject(object, nullptr, false);
+	WriteObject(object);
 	ObjectEnd();
 	return *this;
 }

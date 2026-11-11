@@ -350,11 +350,13 @@ template <typename WriterType> int MOSRotating::WriteTo(WriterType& writer) cons
 	MOSprite::WriteTo(writer);
 
 	// As in development, the atom groups come from what this is a copy of: a copy keeps the atoms it copied rather than generating its own, so they're never what makes it distinct.
-	// They're written only when what this is written against has none to give, as when there's no preset to write against, and they're left out of hashing.
+	// They're written only when what this is written against has none to give, as when there's no preset to write against, and a hash leaves them out.
 	// TODO: AtomGroup's lifecycle needs working out, so that a copy's atoms can be compared and written like any other part.
-	if (const MOSRotating* reference = writer.template Reference<MOSRotating>(); reference && !reference->m_pAtomGroup) {
-		writer.NewOptionalEntityPointerProperty("AtomGroup", &MOSRotating::m_pAtomGroup);
-		writer.NewOptionalEntityPointerProperty("DeepGroup", &MOSRotating::m_pDeepGroup);
+	if constexpr (std::same_as<WriterType, IniWriter>) {
+		if (const MOSRotating* reference = writer.template Reference<MOSRotating>(); reference && !reference->m_pAtomGroup) {
+			writer.NewOptionalEntityPointerProperty("AtomGroup", &MOSRotating::m_pAtomGroup);
+			writer.NewOptionalEntityPointerProperty("DeepGroup", &MOSRotating::m_pDeepGroup);
+		}
 	}
 	writer.NewProperty("DeepCheck", &MOSRotating::m_DeepCheck);
 	writer.NewProperty("OrientToVel", &MOSRotating::m_OrientToVel);

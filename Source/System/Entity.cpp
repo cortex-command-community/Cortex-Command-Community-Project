@@ -161,7 +161,7 @@ namespace RTE {
 			WriteDescription(writer, m_PresetDescription);
 		}
 
-		writer.NewDistinctCollection("_ClearGroups", "AddToGroup", &Entity::m_Groups);
+		writer.NewCollection("_ClearGroups", "AddToGroup", &Entity::m_Groups);
 
 		writer.NewProperty("RandomWeight", &Entity::m_RandomWeight);
 

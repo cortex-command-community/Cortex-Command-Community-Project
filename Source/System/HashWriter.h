@@ -7,7 +7,7 @@
 
 namespace RTE {
 
-	/// Hashes RTE objects by writing them with no reference, so that every property's name and value is mixed in, in the order they're written.
+	/// Hashes RTE objects by writing all of them, so that every property's name and value is mixed in, in the order they're written.
 	/// Two objects hash the same when IniWriter would write them the same, so a part only needs writing when its hash differs from the reference's part.
 	class HashWriter : public PropertyWriter<HashWriter> {
 
@@ -26,17 +26,10 @@ namespace RTE {
 		/// Mixes in the end of an object, so that what follows it isn't taken as part of it.
 		void ObjectEnd() { AddToHash(m_Hash, c_ObjectEndToken); }
 
-		/// Line breaks and dividers are only layout, so they're not hashed.
-		void NewLine(bool = true, int = 1) const {}
-		void NewDivider(bool = true, int = 72) const {}
-
-		/// Mixes in a line of text.
-		/// @param textString The text.
-		void NewLineString(const std::string& textString, bool = true) { AddToHash(m_Hash, Hash(textString)); }
+		using PropertyWriter<HashWriter>::NewProperty;
 
 		/// Mixes in the name of a property, whose value comes next.
 		/// @param propName The name of the property.
-		using PropertyWriter<HashWriter>::NewProperty;
 		void NewProperty(PropName propName) { AddToHash(m_Hash, propName.m_Hash); }
 
 		/// Mixes in that there is a null reference to an object here.
@@ -44,10 +37,6 @@ namespace RTE {
 
 		/// Mixes in which preset an Entity is, and its name.
 		void WriteIdentity();
-
-		/// Mixes in a Serializable held by value. With no reference to compare against, it's hashed the same as any other.
-		/// @param value The Serializable to hash.
-		void WriteInto(const Serializable& value, const Serializable&) { *this << value; }
 
 		/// Mixes in a collection whose order means nothing, so that equal collections hash the same however their items happen to be laid out.
 		/// @param items The collection.

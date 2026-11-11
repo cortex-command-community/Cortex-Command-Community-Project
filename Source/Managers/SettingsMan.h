@@ -16,7 +16,12 @@ namespace RTE {
 
 	public:
 		SerializableClassNameGetter;
-		SerializableOverrideMethods;
+		int ReadProperty(const std::string_view& propName, Reader& reader) override;
+
+		/// The settings are only ever written to their file, which is laid out for a person to read, and never hashed.
+		int Write(IniWriter& writer) const override { return WriteTo(writer); }
+		using Serializable::Write;
+		template <typename WriterType> int WriteTo(WriterType& writer) const;
 
 #pragma region Creation
 		/// Constructor method used to instantiate a SettingsMan object in system memory. Initialize() should be called before using the object.

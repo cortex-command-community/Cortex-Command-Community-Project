@@ -416,4 +416,3 @@ template <typename WriterType> int SettingsMan::WriteTo(WriterType& writer) cons
 	return 0;
 }
 template int SettingsMan::WriteTo(IniWriter& writer) const;
-template int SettingsMan::WriteTo(HashWriter& writer) const;
