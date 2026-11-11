@@ -174,13 +174,13 @@ template <typename WriterType> static void WriteOrbitDirection(WriterType& write
 template <typename WriterType> int SLTerrain::WriteTo(WriterType& writer) const {
 	SceneLayer::WriteTo(writer);
 
-	writer.NewDistinctProperty("BackgroundTexture", &SLTerrain::m_DefaultBGTextureFile);
+	writer.NewProperty("BackgroundTexture", &SLTerrain::m_DefaultBGTextureFile);
 	writer.NewEntityPointerProperty("BGColorLayer", &SLTerrain::m_BGColorLayer);
 	writer.NewEntityPointerProperty("FGColorLayer", &SLTerrain::m_FGColorLayer);
 	writer.NewPointerSequence("_ClearTerrainFrostings", "AddTerrainFrosting", &SLTerrain::m_TerrainFrostings);
 	writer.NewPointerSequence("_ClearTerrainDebris", "AddTerrainDebris", &SLTerrain::m_TerrainDebris);
 	writer.NewPointerSequence("_ClearTerrainObjects", "PlaceTerrainObject", &SLTerrain::m_TerrainObjects);
-	if (writer.IsDistinct(&SLTerrain::m_OrbitDirection)) {
+	if (writer.ShouldWrite(&SLTerrain::m_OrbitDirection)) {
 		WriteOrbitDirection(writer, m_OrbitDirection);
 	}
 

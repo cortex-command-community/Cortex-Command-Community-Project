@@ -42,11 +42,11 @@ template <typename WriterType> int ADSensor::WriteTo(WriterType& writer) const {
 	Serializable::WriteTo(writer);
 
 	if (!m_StartOffset.IsZero())
-		writer.NewPropertyWithValue("StartOffset", m_StartOffset);
+		writer.NewProperty("StartOffset", m_StartOffset);
 	if (!m_SensorRay.IsZero())
-		writer.NewPropertyWithValue("SensorRay", m_SensorRay);
+		writer.NewProperty("SensorRay", m_SensorRay);
 	if (m_Skip != 3) {
-		writer.NewPropertyWithValue("SkipPixels", m_Skip);
+		writer.NewProperty("SkipPixels", m_Skip);
 	}
 
 	return 0;

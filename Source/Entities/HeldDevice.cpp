@@ -207,7 +207,7 @@ template <typename WriterType, typename Type> static void WritePickupableBy(Writ
 	writer.NewProperty("PickupableBy");
 	writer.ObjectStart("PickupableByEntries");
 	for (const std::string& presetName: presetNames) {
-		writer.NewPropertyWithValue("AddPresetNameEntry", presetName);
+		writer.NewProperty("AddPresetNameEntry", presetName);
 	}
 	writer.ObjectEnd();
 }
@@ -215,30 +215,30 @@ template <typename WriterType, typename Type> static void WritePickupableBy(Writ
 template <typename WriterType> int HeldDevice::WriteTo(WriterType& writer) const {
 	Attachable::WriteTo(writer);
 
-	writer.NewDistinctProperty("OneHanded", &HeldDevice::m_OneHanded);
-	writer.NewDistinctProperty("StanceOffset", &HeldDevice::m_StanceOffset);
-	writer.NewDistinctProperty("SharpStanceOffset", &HeldDevice::m_SharpStanceOffset);
-	writer.NewDistinctProperty("Supportable", &HeldDevice::m_Supportable);
-	writer.NewDistinctProperty("SupportOffset", &HeldDevice::m_SupportOffset);
-	writer.NewDistinctProperty("UseSupportOffsetWhileReloading", &HeldDevice::m_UseSupportOffsetWhileReloading);
-	writer.NewDistinctProperty("GripStrengthMultiplier", &HeldDevice::m_GripStrengthMultiplier);
-	writer.NewDistinctProperty("SharpLength", &HeldDevice::m_MaxSharpLength);
-	writer.NewDistinctProperty("Loudness", &HeldDevice::m_Loudness);
-	writer.NewDistinctProperty("GetsHitByMOsWhenHeld", &HeldDevice::m_GetsHitByMOsWhenHeld);
-	writer.NewDistinctProperty("VisualRecoilMultiplier", &HeldDevice::m_VisualRecoilMultiplier);
+	writer.NewProperty("OneHanded", &HeldDevice::m_OneHanded);
+	writer.NewProperty("StanceOffset", &HeldDevice::m_StanceOffset);
+	writer.NewProperty("SharpStanceOffset", &HeldDevice::m_SharpStanceOffset);
+	writer.NewProperty("Supportable", &HeldDevice::m_Supportable);
+	writer.NewProperty("SupportOffset", &HeldDevice::m_SupportOffset);
+	writer.NewProperty("UseSupportOffsetWhileReloading", &HeldDevice::m_UseSupportOffsetWhileReloading);
+	writer.NewProperty("GripStrengthMultiplier", &HeldDevice::m_GripStrengthMultiplier);
+	writer.NewProperty("SharpLength", &HeldDevice::m_MaxSharpLength);
+	writer.NewProperty("Loudness", &HeldDevice::m_Loudness);
+	writer.NewProperty("GetsHitByMOsWhenHeld", &HeldDevice::m_GetsHitByMOsWhenHeld);
+	writer.NewProperty("VisualRecoilMultiplier", &HeldDevice::m_VisualRecoilMultiplier);
 
 	if (m_Activated) {
-		writer.NewPropertyWithValue("_Activated", m_Activated);
-		writer.NewPropertyWithValue("_ActivationTimerElapsedSimTimeMS", m_ActivationTimer.GetElapsedSimTimeMS());
+		writer.NewProperty("_Activated", m_Activated);
+		writer.NewProperty("_ActivationTimerElapsedSimTimeMS", m_ActivationTimer.GetElapsedSimTimeMS());
 	}
 
-	writer.NewDistinctProperty("HeldDeviceType", &HeldDevice::m_HeldDeviceType);
-	writer.NewDistinctProperty("DualWieldable", &HeldDevice::m_DualWieldable);
+	writer.NewProperty("HeldDeviceType", &HeldDevice::m_HeldDeviceType);
+	writer.NewProperty("DualWieldable", &HeldDevice::m_DualWieldable);
 
-	if (m_IsUnPickupable && writer.IsDistinct(&HeldDevice::m_IsUnPickupable)) {
-		writer.NewPropertyWithValue("PickupableBy", "None");
+	if (m_IsUnPickupable && writer.ShouldWrite(&HeldDevice::m_IsUnPickupable)) {
+		writer.NewProperty("PickupableBy", "None");
 	}
-	if (writer.IsDistinct(&HeldDevice::m_PickupableByPresetNames)) {
+	if (writer.ShouldWrite(&HeldDevice::m_PickupableByPresetNames)) {
 		WritePickupableBy(writer, m_PickupableByPresetNames);
 	}
 

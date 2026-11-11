@@ -88,16 +88,16 @@ int AEJetpack::ReadProperty(const std::string_view& propName, Reader& reader) {
 template <typename WriterType> int AEJetpack::WriteTo(WriterType& writer) const {
 	AEmitter::WriteTo(writer);
 
-	writer.NewDistinctProperty("JetpackType", [](const AEJetpack& object) { return std::string(object.m_JetpackType == JetpackType::JumpPack ? "JumpPack" : "Standard"); });
+	writer.NewProperty("JetpackType", [](const AEJetpack& object) { return std::string(object.m_JetpackType == JetpackType::JumpPack ? "JumpPack" : "Standard"); });
 
 	// Convert to seconds
-	writer.NewDistinctProperty("JumpTime", [](const AEJetpack& object) { return object.m_JetTimeTotal / 1000.0f; });
+	writer.NewProperty("JumpTime", [](const AEJetpack& object) { return object.m_JetTimeTotal / 1000.0f; });
 
-	writer.NewDistinctProperty("JumpReplenishRate", &AEJetpack::m_JetReplenishRate);
-	writer.NewDistinctProperty("MinimumFuelRatio", &AEJetpack::m_MinimumFuelRatio);
-	writer.NewDistinctProperty("JumpAngleRange", &AEJetpack::m_JetAngleRange);
-	writer.NewDistinctProperty("CanAdjustAngleWhileFiring", &AEJetpack::m_CanAdjustAngleWhileFiring);
-	writer.NewDistinctProperty("AdjustsThrottleForWeight", &AEJetpack::m_AdjustsThrottleForWeight);
+	writer.NewProperty("JumpReplenishRate", &AEJetpack::m_JetReplenishRate);
+	writer.NewProperty("MinimumFuelRatio", &AEJetpack::m_MinimumFuelRatio);
+	writer.NewProperty("JumpAngleRange", &AEJetpack::m_JetAngleRange);
+	writer.NewProperty("CanAdjustAngleWhileFiring", &AEJetpack::m_CanAdjustAngleWhileFiring);
+	writer.NewProperty("AdjustsThrottleForWeight", &AEJetpack::m_AdjustsThrottleForWeight);
 
 	return 0;
 }

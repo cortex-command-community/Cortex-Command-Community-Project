@@ -677,12 +677,12 @@ int MetagameGUI::ReadProperty(const std::string_view& propName, Reader& reader) 
 template <typename WriterType> int MetagameGUI::WriteTo(WriterType& writer) const {
 	Serializable::WriteTo(writer);
 
-	writer.NewPropertyWithValue("P1BoxPos", Vector(m_apPlayerBox[Players::PlayerOne]->GetXPos(), m_apPlayerBox[Players::PlayerOne]->GetYPos()));
-	writer.NewPropertyWithValue("P2BoxPos", Vector(m_apPlayerBox[Players::PlayerTwo]->GetXPos(), m_apPlayerBox[Players::PlayerTwo]->GetYPos()));
-	writer.NewPropertyWithValue("P3BoxPos", Vector(m_apPlayerBox[Players::PlayerThree]->GetXPos(), m_apPlayerBox[Players::PlayerThree]->GetYPos()));
-	writer.NewPropertyWithValue("P4BoxPos", Vector(m_apPlayerBox[Players::PlayerFour]->GetXPos(), m_apPlayerBox[Players::PlayerFour]->GetYPos()));
+	writer.NewProperty("P1BoxPos", Vector(m_apPlayerBox[Players::PlayerOne]->GetXPos(), m_apPlayerBox[Players::PlayerOne]->GetYPos()));
+	writer.NewProperty("P2BoxPos", Vector(m_apPlayerBox[Players::PlayerTwo]->GetXPos(), m_apPlayerBox[Players::PlayerTwo]->GetYPos()));
+	writer.NewProperty("P3BoxPos", Vector(m_apPlayerBox[Players::PlayerThree]->GetXPos(), m_apPlayerBox[Players::PlayerThree]->GetYPos()));
+	writer.NewProperty("P4BoxPos", Vector(m_apPlayerBox[Players::PlayerFour]->GetXPos(), m_apPlayerBox[Players::PlayerFour]->GetYPos()));
 
-	writer.NewPropertyWithValue("PhaseBoxPos", Vector(m_pPhaseBox->GetXPos(), m_pPhaseBox->GetYPos()));
+	writer.NewProperty("PhaseBoxPos", Vector(m_pPhaseBox->GetXPos(), m_pPhaseBox->GetYPos()));
 
 	return 0;
 }
@@ -1120,13 +1120,13 @@ bool MetagameGUI::SaveGame(const std::string& saveName, const std::string& saveP
 	// Now write out the index file of all MetaSaves so the new save is found on next runtime
 	IniWriter indexWriter((std::string(METASAVEPATH) + "Index.ini").c_str());
 	indexWriter.ObjectStart("DataModule");
-	indexWriter.NewPropertyWithValue("ModuleName", "Metagame Saves");
+	indexWriter.NewProperty("ModuleName", "Metagame Saves");
 	// Get the current list of all MetaSave Preset:s, including the new one we just saved
 	std::list<Entity*> saveList;
 	g_PresetMan.GetAllOfType(saveList, "MetaSave");
 	// Go through the list and add their names to the combo box
 	for (const Entity* saveListEntry: saveList) {
-		indexWriter.NewPropertyWithValue("AddMetaSave", saveListEntry);
+		indexWriter.NewProperty("AddMetaSave", saveListEntry);
 	}
 	indexWriter.ObjectEnd();
 

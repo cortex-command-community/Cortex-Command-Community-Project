@@ -70,33 +70,33 @@ template <typename WriterType> int Gib::WriteTo(WriterType& writer) const {
 	if (m_GibParticle != nullptr)
 		writer.NewPropertyWithPresetReference("GibParticle", m_GibParticle);
 	if (!m_Offset.IsZero())
-		writer.NewPropertyWithValue("Offset", m_Offset);
+		writer.NewProperty("Offset", m_Offset);
 	if (m_Count != 1) {
-		writer.NewPropertyWithValue("Count", m_Count);
+		writer.NewProperty("Count", m_Count);
 	}
 	if (m_Spread != 0.1F) {
-		writer.NewPropertyWithValue("Spread", m_Spread);
+		writer.NewProperty("Spread", m_Spread);
 	}
 	if (GetMinVelocity() != 0.0F) {
-		writer.NewPropertyWithValue("MinVelocity", GetMinVelocity());
+		writer.NewProperty("MinVelocity", GetMinVelocity());
 	}
 	if (GetMaxVelocity() != 0.0F) {
-		writer.NewPropertyWithValue("MaxVelocity", GetMaxVelocity());
+		writer.NewProperty("MaxVelocity", GetMaxVelocity());
 	}
 	if (m_LifeVariation != 0.1F) {
-		writer.NewPropertyWithValue("LifeVariation", m_LifeVariation);
+		writer.NewProperty("LifeVariation", m_LifeVariation);
 	}
 	if (m_InheritsVel != 1.0F) {
-		writer.NewPropertyWithValue("InheritsVel", m_InheritsVel);
+		writer.NewProperty("InheritsVel", m_InheritsVel);
 	}
 	if (m_InheritsAngularVel != 1.0F) {
-		writer.NewPropertyWithValue("InheritsAngularVel", m_InheritsAngularVel);
+		writer.NewProperty("InheritsAngularVel", m_InheritsAngularVel);
 	}
 	if (m_IgnoresTeamHits != false) {
-		writer.NewPropertyWithValue("IgnoresTeamHits", m_IgnoresTeamHits);
+		writer.NewProperty("IgnoresTeamHits", m_IgnoresTeamHits);
 	}
 	if (m_SpreadMode != SpreadMode::SpreadRandom) {
-		writer.NewPropertyWithValue("SpreadMode", m_SpreadMode);
+		writer.NewProperty("SpreadMode", m_SpreadMode);
 	}
 
 	return 0;

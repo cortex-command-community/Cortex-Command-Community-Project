@@ -153,14 +153,14 @@ template <bool TRACK_DRAWINGS, bool STATIC_TEXTURE>
 template <typename WriterType> int SceneLayerImpl<TRACK_DRAWINGS, STATIC_TEXTURE>::WriteTo(WriterType& writer) const {
 	Entity::WriteTo(writer);
 
-	writer.NewDistinctProperty("BitmapFile", &SceneLayerImpl<TRACK_DRAWINGS, STATIC_TEXTURE>::m_BitmapFile);
+	writer.NewProperty("BitmapFile", &SceneLayerImpl<TRACK_DRAWINGS, STATIC_TEXTURE>::m_BitmapFile);
 
-	writer.NewDistinctProperty("WrapX", &SceneLayerImpl<TRACK_DRAWINGS, STATIC_TEXTURE>::m_WrapX);
-	writer.NewDistinctProperty("WrapY", &SceneLayerImpl<TRACK_DRAWINGS, STATIC_TEXTURE>::m_WrapY);
-	writer.NewDistinctProperty("DrawTransparent", &SceneLayerImpl<TRACK_DRAWINGS, STATIC_TEXTURE>::m_DrawMasked);
-	writer.NewDistinctProperty("ScrollRatio", &SceneLayerImpl<TRACK_DRAWINGS, STATIC_TEXTURE>::m_ScrollInfo);
-	writer.NewDistinctProperty("ScaleFactor", &SceneLayerImpl<TRACK_DRAWINGS, STATIC_TEXTURE>::m_ScaleFactor);
-	writer.NewDistinctProperty("OriginPointOffset", &SceneLayerImpl<TRACK_DRAWINGS, STATIC_TEXTURE>::m_OriginOffset);
+	writer.NewProperty("WrapX", &SceneLayerImpl<TRACK_DRAWINGS, STATIC_TEXTURE>::m_WrapX);
+	writer.NewProperty("WrapY", &SceneLayerImpl<TRACK_DRAWINGS, STATIC_TEXTURE>::m_WrapY);
+	writer.NewProperty("DrawTransparent", &SceneLayerImpl<TRACK_DRAWINGS, STATIC_TEXTURE>::m_DrawMasked);
+	writer.NewProperty("ScrollRatio", &SceneLayerImpl<TRACK_DRAWINGS, STATIC_TEXTURE>::m_ScrollInfo);
+	writer.NewProperty("ScaleFactor", &SceneLayerImpl<TRACK_DRAWINGS, STATIC_TEXTURE>::m_ScaleFactor);
+	writer.NewProperty("OriginPointOffset", &SceneLayerImpl<TRACK_DRAWINGS, STATIC_TEXTURE>::m_OriginOffset);
 
 	return 0;
 }

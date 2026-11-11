@@ -36,6 +36,7 @@ namespace RTE {
 
 		/// Mixes in the name of a property, whose value comes next.
 		/// @param propName The name of the property.
+		using PropertyWriter<HashWriter>::NewProperty;
 		void NewProperty(PropName propName) { AddToHash(m_Hash, propName.m_Hash); }
 
 		/// Mixes in that there is a null reference to an object here.

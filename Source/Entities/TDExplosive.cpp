@@ -56,7 +56,7 @@ int TDExplosive::ReadProperty(const std::string_view& propName, Reader& reader) 
 template <typename WriterType> int TDExplosive::WriteTo(WriterType& writer) const {
 	ThrownDevice::WriteTo(writer);
 
-	writer.NewDistinctProperty("IsAnimatedManually", &TDExplosive::m_IsAnimatedManually);
+	writer.NewProperty("IsAnimatedManually", &TDExplosive::m_IsAnimatedManually);
 
 	return 0;
 }

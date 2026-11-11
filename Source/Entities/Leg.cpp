@@ -102,11 +102,11 @@ template <typename WriterType> int Leg::WriteTo(WriterType& writer) const {
 	Attachable::WriteTo(writer);
 
 	writer.NewOptionalEntityPointerProperty("Foot", &Leg::m_Foot);
-	writer.NewDistinctProperty("ContractedOffset", &Leg::m_ContractedOffset);
-	writer.NewDistinctProperty("ExtendedOffset", &Leg::m_ExtendedOffset);
-	writer.NewDistinctProperty("IdleOffset", &Leg::m_IdleOffset);
-	writer.NewDistinctProperty("WillIdle", &Leg::m_WillIdle);
-	writer.NewDistinctProperty("MoveSpeed", &Leg::m_MoveSpeed);
+	writer.NewProperty("ContractedOffset", &Leg::m_ContractedOffset);
+	writer.NewProperty("ExtendedOffset", &Leg::m_ExtendedOffset);
+	writer.NewProperty("IdleOffset", &Leg::m_IdleOffset);
+	writer.NewProperty("WillIdle", &Leg::m_WillIdle);
+	writer.NewProperty("MoveSpeed", &Leg::m_MoveSpeed);
 
 	return 0;
 }

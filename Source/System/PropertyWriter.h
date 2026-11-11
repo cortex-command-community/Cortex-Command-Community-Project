@@ -43,6 +43,9 @@ namespace RTE {
 	template <typename Result, typename Lambda, typename Argument> struct GetterOwner<Result (Lambda::*)(Argument) const> { using Type = std::remove_cvref_t<Argument>; };
 	template <typename Getter> using GetterOwnerType = typename GetterOwner<std::remove_cvref_t<Getter>>::Type;
 
+	/// Whether something given to a PropertyWriter is a getter, a pointer to a member or a method, or a lambda taking the object, rather than a value to write.
+	template <typename Type> concept PropertyGetter = std::is_member_pointer_v<std::remove_cvref_t<Type>> || requires { &std::remove_cvref_t<Type>::operator(); };
+
 	/// Includes every item of a list, for lists that don't leave any out.
 	struct AlwaysIncluded {
 		template <typename Owner, typename Item> bool operator()(const Owner&, const Item&) const { return true; }
@@ -71,7 +74,9 @@ namespace RTE {
 		/// Creates a new line and writes the name of the specified property, followed by its value, whatever the reference's is.
 		/// @param propName The name of the property to be written.
 		/// @param propValue The value of the property.
-		template <typename Type> void NewPropertyWithValue(PropName propName, const Type& propValue) {
+		template <typename Type>
+		requires(!PropertyGetter<Type>)
+		void NewProperty(PropName propName, const Type& propValue) {
 			Self().NewProperty(propName);
 			Self() << propValue;
 		}
@@ -79,7 +84,7 @@ namespace RTE {
 		/// Gets whether a property of the object being written differs from its reference's, for what can't be written by the methods below. Without a reference, everything differs.
 		/// @param getter A pointer to the member, or a lambda taking the object.
 		/// @return Whether the property differs from the reference's.
-		template <typename Getter> bool IsDistinct(Getter&& getter) {
+		template <typename Getter> bool ShouldWrite(Getter&& getter) {
 			using Owner = GetterOwnerType<Getter>;
 			const Owner* reference = Reference<Owner>();
 			return !reference || Differs(std::invoke(getter, Current<Owner>()), std::invoke(getter, *reference));
@@ -88,13 +93,13 @@ namespace RTE {
 		/// Writes a property if it differs from the reference's. A Serializable is written against the reference's, which it'll be read into.
 		/// @param propName The name of the property to be written.
 		/// @param getter A pointer to the member, or a lambda taking the object.
-		template <typename Getter> void NewDistinctProperty(PropName propName, Getter&& getter) {
+		template <PropertyGetter Getter> void NewProperty(PropName propName, Getter&& getter) {
 			using Owner = GetterOwnerType<Getter>;
 			const Owner* reference = Reference<Owner>();
 			const auto& value = std::invoke(getter, Current<Owner>());
 
 			if (!reference) {
-				NewPropertyWithValue(propName, value);
+				NewProperty(propName, value);
 				return;
 			}
 
@@ -132,7 +137,7 @@ namespace RTE {
 				Self().NoObject();
 			} else {
 				Self().ObjectStart(preset->GetClassName());
-				NewPropertyWithValue("CopyOf", preset->GetModuleAndPresetName());
+				NewProperty("CopyOf", preset->GetModuleAndPresetName());
 				Self().ObjectEnd();
 			}
 		}
@@ -148,7 +153,7 @@ namespace RTE {
 
 			if (part != nullptr) {
 				if (!referencePart || HashOf(*part) != HashOf(*referencePart)) {
-					NewPropertyWithValue(propName, *part);
+					NewProperty(propName, *part);
 				}
 			} else if (referencePart) {
 				Self().NewProperty(propName);
@@ -166,7 +171,7 @@ namespace RTE {
 			const auto* referencePart = reference ? std::to_address(std::invoke(getter, *reference)) : nullptr;
 
 			if (!referencePart || HashOf(*part) != HashOf(*referencePart)) {
-				NewPropertyWithValue(propName, *part);
+				NewProperty(propName, *part);
 			}
 		}
 
@@ -175,7 +180,7 @@ namespace RTE {
 		/// @param insertionPhrase The phrase used to push an item to the back of the list.
 		/// @param getter A pointer to the member, or a lambda taking the object, giving the list.
 		template <typename Getter> void NewSequence(PropName clearPhrase, PropName insertionPhrase, Getter&& getter) {
-			WriteSequence(clearPhrase, getter, [](const auto& item) { return HashOf(item); }, [&](const auto& item) { NewPropertyWithValue(insertionPhrase, item); }, AlwaysIncluded());
+			WriteSequence(clearPhrase, getter, [](const auto& item) { return HashOf(item); }, [&](const auto& item) { NewProperty(insertionPhrase, item); }, AlwaysIncluded());
 		}
 
 		/// Writes a list of pointers where order matters, as only what comes after the reference's list if that's all that differs, or else clears the list and writes all of it.
@@ -184,7 +189,7 @@ namespace RTE {
 		/// @param getter A pointer to the member, or a lambda taking the object, giving the list.
 		/// @param isIncluded Whether an item is one to consider at all, given the object the list belongs to and the item.
 		template <typename Getter, typename IsIncluded = AlwaysIncluded> void NewPointerSequence(PropName clearPhrase, PropName insertionPhrase, Getter&& getter, IsIncluded&& isIncluded = {}) {
-			WriteSequence(clearPhrase, getter, [](const auto& item) { return HashOf(*item); }, [&](const auto& item) { NewPropertyWithValue(insertionPhrase, *item); }, isIncluded);
+			WriteSequence(clearPhrase, getter, [](const auto& item) { return HashOf(*item); }, [&](const auto& item) { NewProperty(insertionPhrase, *item); }, isIncluded);
 		}
 
 		/// Writes a list of preset references where order matters, comparing only which preset each is.
@@ -197,7 +202,7 @@ namespace RTE {
 			    [&](const auto& item) {
 				    Self().NewProperty(insertionPhrase);
 				    Self().ObjectStart(item->GetClassName());
-				    NewPropertyWithValue("PresetName", item->GetModuleAndPresetName());
+				    NewProperty("PresetName", item->GetModuleAndPresetName());
 				    Self().ObjectEnd();
 			    },
 			    AlwaysIncluded());
@@ -213,7 +218,7 @@ namespace RTE {
 			    [&](const auto& item) {
 				    Self().NewProperty(insertionPhrase);
 				    Self().ObjectStart(item->GetClassName());
-				    NewPropertyWithValue("CopyOf", item->GetModuleAndPresetName());
+				    NewProperty("CopyOf", item->GetModuleAndPresetName());
 				    Self().ObjectEnd();
 			    },
 			    AlwaysIncluded());
@@ -224,7 +229,7 @@ namespace RTE {
 		/// @param insertionPhrase The phrase used to add an item to the collection.
 		/// @param getter A pointer to the member, or a lambda taking the object, giving the collection.
 		template <typename Getter> void NewDistinctCollection(PropName clearPhrase, PropName insertionPhrase, Getter&& getter) {
-			WriteDistinctCollection(clearPhrase, getter, [&](const auto& item) { NewPropertyWithValue(insertionPhrase, item); }, false);
+			WriteDistinctCollection(clearPhrase, getter, [&](const auto& item) { NewProperty(insertionPhrase, item); }, false);
 		}
 
 		/// If a collection whose order means nothing differs at all from the reference's, clears what was copied from the reference, if it had anything, and writes every item.
@@ -322,7 +327,7 @@ namespace RTE {
 
 			if (!extendsReference) {
 				if (referenceHasItems) {
-					NewPropertyWithValue(clearPhrase, 1);
+					NewProperty(clearPhrase, 1);
 				}
 				itemItr = items.begin();
 			}
@@ -350,7 +355,7 @@ namespace RTE {
 					return;
 				}
 				if (!referenceItems.empty()) {
-					NewPropertyWithValue(clearPhrase, 1);
+					NewProperty(clearPhrase, 1);
 				}
 			}
 

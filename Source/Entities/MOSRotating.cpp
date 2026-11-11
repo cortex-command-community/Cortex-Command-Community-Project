@@ -356,26 +356,26 @@ template <typename WriterType> int MOSRotating::WriteTo(WriterType& writer) cons
 		writer.NewOptionalEntityPointerProperty("AtomGroup", &MOSRotating::m_pAtomGroup);
 		writer.NewOptionalEntityPointerProperty("DeepGroup", &MOSRotating::m_pDeepGroup);
 	}
-	writer.NewDistinctProperty("DeepCheck", &MOSRotating::m_DeepCheck);
-	writer.NewDistinctProperty("OrientToVel", &MOSRotating::m_OrientToVel);
+	writer.NewProperty("DeepCheck", &MOSRotating::m_DeepCheck);
+	writer.NewProperty("OrientToVel", &MOSRotating::m_OrientToVel);
 	writer.NewPointerSequence("_ClearWounds", "AddWound", &MOSRotating::m_Wounds);
 	writer.NewPointerSequence("_ClearAttachables", "AddAttachable", &MOSRotating::m_Attachables, [](const MOSRotating& owner, const Attachable* attachable) {
 		return !owner.AttachableIsHardcoded(attachable);
 	});
 	writer.NewPointerSequence("_ClearGibs", "AddGib", &MOSRotating::m_Gibs);
-	writer.NewDistinctProperty("GibImpulseLimit", &MOSRotating::m_GibImpulseLimit);
-	writer.NewDistinctProperty("GibWoundLimit", &MOSRotating::m_GibWoundLimit);
-	writer.NewDistinctProperty("GibAtEndOfLifetime", &MOSRotating::m_GibAtEndOfLifetime);
+	writer.NewProperty("GibImpulseLimit", &MOSRotating::m_GibImpulseLimit);
+	writer.NewProperty("GibWoundLimit", &MOSRotating::m_GibWoundLimit);
+	writer.NewProperty("GibAtEndOfLifetime", &MOSRotating::m_GibAtEndOfLifetime);
 	writer.NewOptionalEntityPointerProperty("GibSound", &MOSRotating::m_GibSound);
-	writer.NewDistinctProperty("EffectOnGib", &MOSRotating::m_EffectOnGib);
-	writer.NewDistinctProperty("DamageMultiplier", &MOSRotating::m_DamageMultiplier);
-	writer.NewDistinctProperty("_NoSetDamageMultiplier", &MOSRotating::m_NoSetDamageMultiplier);
+	writer.NewProperty("EffectOnGib", &MOSRotating::m_EffectOnGib);
+	writer.NewProperty("DamageMultiplier", &MOSRotating::m_DamageMultiplier);
+	writer.NewProperty("_NoSetDamageMultiplier", &MOSRotating::m_NoSetDamageMultiplier);
 
-	writer.NewDistinctProperty("GibBlastStrength", &MOSRotating::m_GibBlastStrength);
-	writer.NewDistinctProperty("GibScreenShakeAmount", &MOSRotating::m_GibScreenShakeAmount);
-	writer.NewDistinctProperty("WoundCountAffectsImpulseLimitRatio", &MOSRotating::m_WoundCountAffectsImpulseLimitRatio);
-	writer.NewDistinctProperty("DetachAttachablesBeforeGibbingFromWounds", &MOSRotating::m_DetachAttachablesBeforeGibbingFromWounds);
-	writer.NewDistinctProperty("LoudnessOnGib", &MOSRotating::m_LoudnessOnGib);
+	writer.NewProperty("GibBlastStrength", &MOSRotating::m_GibBlastStrength);
+	writer.NewProperty("GibScreenShakeAmount", &MOSRotating::m_GibScreenShakeAmount);
+	writer.NewProperty("WoundCountAffectsImpulseLimitRatio", &MOSRotating::m_WoundCountAffectsImpulseLimitRatio);
+	writer.NewProperty("DetachAttachablesBeforeGibbingFromWounds", &MOSRotating::m_DetachAttachablesBeforeGibbingFromWounds);
+	writer.NewProperty("LoudnessOnGib", &MOSRotating::m_LoudnessOnGib);
 
 	return 0;
 }

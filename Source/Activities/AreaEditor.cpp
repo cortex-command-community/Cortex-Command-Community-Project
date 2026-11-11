@@ -463,7 +463,7 @@ bool AreaEditor::SaveScene(const std::string& saveAsName, bool forceOverwrite) {
 			RTEError::ShowMessageBox("Failed to create Writer to path:\n\n" + sceneSavePath + "\n\nTHE EDITED SCENE PRESET WAS NOT SAVED!!!");
 		} else {
 			// TODO: Check if the ini file already exists, and then ask if overwrite.
-			sceneWriter.NewPropertyWithValue("AddScene", editedScene);
+			sceneWriter.NewProperty("AddScene", editedScene);
 			sceneWriter.EndWrite();
 
 			editedScene->SavePreview(previewSavePath);
@@ -477,7 +477,7 @@ bool AreaEditor::SaveScene(const std::string& saveAsName, bool forceOverwrite) {
 				if (IniWriter scenesFileWriter(scenesFilePath, true); !scenesFileWriter.WriterOK()) {
 					RTEError::ShowMessageBox("Failed to create Writer to path:\n\n" + scenesFilePath + "\n\nThe edited Scene preset was saved but will not be loaded on next game start!\nPlease include the Scene preset manually!");
 				} else {
-					scenesFileWriter.NewPropertyWithValue("IncludeFile", sceneSavePath);
+					scenesFileWriter.NewProperty("IncludeFile", sceneSavePath);
 					scenesFileWriter.EndWrite();
 
 					// Append to the end of the modules' Index.ini to include the newly created Scenes.ini next startup.

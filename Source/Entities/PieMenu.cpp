@@ -222,15 +222,15 @@ int PieMenu::ReadProperty(const std::string_view& propName, Reader& reader) {
 template <typename WriterType> int PieMenu::WriteTo(WriterType& writer) const {
 	Entity::WriteTo(writer);
 
-	writer.NewDistinctProperty("IconSeparatorMode", [](const PieMenu& object) { return static_cast<int>(object.m_IconSeparatorMode); });
+	writer.NewProperty("IconSeparatorMode", [](const PieMenu& object) { return static_cast<int>(object.m_IconSeparatorMode); });
 
-	writer.NewDistinctProperty("FullInnerRadius", &PieMenu::m_FullInnerRadius);
-	writer.NewDistinctProperty("BackgroundThickness", &PieMenu::m_BackgroundThickness);
-	writer.NewDistinctProperty("BackgroundSeparatorSize", &PieMenu::m_BackgroundSeparatorSize);
-	writer.NewDistinctProperty("DrawBackgroundTransparent", &PieMenu::m_DrawBackgroundTransparent);
-	writer.NewDistinctProperty("BackgroundColor", &PieMenu::m_BackgroundColor);
-	writer.NewDistinctProperty("BackgroundBorderColor", &PieMenu::m_BackgroundBorderColor);
-	writer.NewDistinctProperty("SelectedItemBackgroundColor", &PieMenu::m_SelectedItemBackgroundColor);
+	writer.NewProperty("FullInnerRadius", &PieMenu::m_FullInnerRadius);
+	writer.NewProperty("BackgroundThickness", &PieMenu::m_BackgroundThickness);
+	writer.NewProperty("BackgroundSeparatorSize", &PieMenu::m_BackgroundSeparatorSize);
+	writer.NewProperty("DrawBackgroundTransparent", &PieMenu::m_DrawBackgroundTransparent);
+	writer.NewProperty("BackgroundColor", &PieMenu::m_BackgroundColor);
+	writer.NewProperty("BackgroundBorderColor", &PieMenu::m_BackgroundBorderColor);
+	writer.NewProperty("SelectedItemBackgroundColor", &PieMenu::m_SelectedItemBackgroundColor);
 	writer.NewPointerSequence("_ClearPieSlices", "AddPieSlice", &PieMenu::m_CurrentPieSlices, [](const PieMenu& owner, const PieSlice* slice) {
 		return slice->GetOriginalSource() == owner.m_Owner;
 	});

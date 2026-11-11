@@ -93,10 +93,10 @@ template <typename WriterType> int MOPixel::WriteTo(WriterType& writer) const {
 	MovableObject::WriteTo(writer);
 
 	writer.NewEntityPointerProperty("Atom", &MOPixel::m_Atom);
-	writer.NewDistinctProperty("Color", &MOPixel::m_Color);
-	writer.NewDistinctProperty("MinLethalRange", &MOPixel::m_MinLethalRange);
-	writer.NewDistinctProperty("MaxLethalRange", &MOPixel::m_MaxLethalRange);
-	writer.NewDistinctProperty("Staininess", &MOPixel::m_Staininess);
+	writer.NewProperty("Color", &MOPixel::m_Color);
+	writer.NewProperty("MinLethalRange", &MOPixel::m_MinLethalRange);
+	writer.NewProperty("MaxLethalRange", &MOPixel::m_MaxLethalRange);
+	writer.NewProperty("Staininess", &MOPixel::m_Staininess);
 
 	return 0;
 }

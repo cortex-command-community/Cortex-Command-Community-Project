@@ -108,12 +108,12 @@ template <typename WriterType> int Loadout::WriteTo(WriterType& writer) const {
 	auto writePresetName = [&writer](PropName propName, const std::string& className, const std::string& presetName) {
 		writer.NewProperty(propName);
 		writer.ObjectStart(className);
-		writer.NewPropertyWithValue("PresetName", presetName);
+		writer.NewProperty("PresetName", presetName);
 		writer.ObjectEnd();
 	};
 
 	// The form a Loadout reads can't say there's no craft, so a craft the preset has and this doesn't can't be written.
-	if (m_pDeliveryCraft != nullptr && writer.IsDistinct(&Loadout::m_pDeliveryCraft)) {
+	if (m_pDeliveryCraft != nullptr && writer.ShouldWrite(&Loadout::m_pDeliveryCraft)) {
 		writePresetName("DeliveryCraft", m_pDeliveryCraft->GetClassName(), m_pDeliveryCraft->GetModuleAndPresetName());
 	} else if (m_pDeliveryCraft == nullptr && m_MissingDeliveryCraft) {
 		writePresetName("DeliveryCraft", m_MissingDeliveryCraft->ClassName, m_MissingDeliveryCraft->PresetName);
@@ -124,7 +124,7 @@ template <typename WriterType> int Loadout::WriteTo(WriterType& writer) const {
 	} else {
 		// What couldn't be found goes back where it was among what could, so all of the cargo is written.
 		if (const Loadout* reference = writer.template Reference<Loadout>(); reference && (!reference->m_CargoItems.empty() || !reference->m_MissingCargoItems.empty())) {
-			writer.NewPropertyWithValue("_ClearCargoItems", 1);
+			writer.NewProperty("_ClearCargoItems", 1);
 		}
 		std::vector<std::pair<size_t, MissingPreset>>::const_iterator missingItem = m_MissingCargoItems.begin();
 		size_t foundItemCount = 0;

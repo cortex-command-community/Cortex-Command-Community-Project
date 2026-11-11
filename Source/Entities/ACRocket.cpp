@@ -193,12 +193,12 @@ template <typename WriterType> int ACRocket::WriteTo(WriterType& writer) const {
 	writer.NewOptionalEntityPointerProperty("LThruster", &ACRocket::m_pLThruster);
 	writer.NewOptionalEntityPointerProperty("URThruster", &ACRocket::m_pURThruster);
 	writer.NewOptionalEntityPointerProperty("ULThruster", &ACRocket::m_pULThruster);
-	writer.NewDistinctProperty("RaisedGearLimbPath", [](const ACRocket& object) -> const auto& { return object.m_Paths[RIGHT][RAISED]; });
-	writer.NewDistinctProperty("LoweredGearLimbPath", [](const ACRocket& object) -> const auto& { return object.m_Paths[RIGHT][LOWERED]; });
-	writer.NewDistinctProperty("LoweringGearLimbPath", [](const ACRocket& object) -> const auto& { return object.m_Paths[RIGHT][LOWERING]; });
-	writer.NewDistinctProperty("RaisingGearLimbPath", [](const ACRocket& object) -> const auto& { return object.m_Paths[RIGHT][RAISING]; });
+	writer.NewProperty("RaisedGearLimbPath", [](const ACRocket& object) -> const auto& { return object.m_Paths[RIGHT][RAISED]; });
+	writer.NewProperty("LoweredGearLimbPath", [](const ACRocket& object) -> const auto& { return object.m_Paths[RIGHT][LOWERED]; });
+	writer.NewProperty("LoweringGearLimbPath", [](const ACRocket& object) -> const auto& { return object.m_Paths[RIGHT][LOWERING]; });
+	writer.NewProperty("RaisingGearLimbPath", [](const ACRocket& object) -> const auto& { return object.m_Paths[RIGHT][RAISING]; });
 	
-	writer.NewDistinctProperty("MaxGimbalAngle", [](const ACRocket& object) { return object.m_MaxGimbalAngle / (c_PI / 180.0F); });
+	writer.NewProperty("MaxGimbalAngle", [](const ACRocket& object) { return object.m_MaxGimbalAngle / (c_PI / 180.0F); });
 
 	return 0;
 }

@@ -203,15 +203,15 @@ int BunkerAssemblyScheme::ReadProperty(const std::string_view& propName, Reader&
 template <typename WriterType> int BunkerAssemblyScheme::WriteTo(WriterType& writer) const {
 	SceneObject::WriteTo(writer);
 
-	writer.NewDistinctProperty("BitmapFile", &BunkerAssemblyScheme::m_BitmapFile);
+	writer.NewProperty("BitmapFile", &BunkerAssemblyScheme::m_BitmapFile);
 	writer.NewSequence("_ClearChildObjects", "AddChildObject", &BunkerAssemblyScheme::m_ChildObjects);
 
-	writer.NewDistinctProperty("Limit", &BunkerAssemblyScheme::m_Limit);
-	writer.NewDistinctProperty("OneTypePerScene", &BunkerAssemblyScheme::m_IsOneTypePerScene);
-	writer.NewDistinctProperty("MaxDeployments", &BunkerAssemblyScheme::m_MaxDeployments);
+	writer.NewProperty("Limit", &BunkerAssemblyScheme::m_Limit);
+	writer.NewProperty("OneTypePerScene", &BunkerAssemblyScheme::m_IsOneTypePerScene);
+	writer.NewProperty("MaxDeployments", &BunkerAssemblyScheme::m_MaxDeployments);
 
-	writer.NewDistinctProperty("SymmetricScheme", &BunkerAssemblyScheme::m_SymmetricScheme);
-	writer.NewDistinctProperty("AssemblyGroup", &BunkerAssemblyScheme::m_AssemblyGroup);
+	writer.NewProperty("SymmetricScheme", &BunkerAssemblyScheme::m_SymmetricScheme);
+	writer.NewProperty("AssemblyGroup", &BunkerAssemblyScheme::m_AssemblyGroup);
 
 	return 0;
 }

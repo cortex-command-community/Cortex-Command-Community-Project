@@ -69,13 +69,13 @@ template <typename WriterType> int SceneObject::SOPlacer::WriteTo(WriterType& wr
 	if (m_pObjectReference != nullptr)
 		writer.NewPropertyWithPresetReference("PlacedObject", m_pObjectReference);
 	if (!m_Offset.IsZero())
-		writer.NewPropertyWithValue("Offset", m_Offset);
+		writer.NewProperty("Offset", m_Offset);
 	if (m_RotAngle != 0.0F)
-		writer.NewPropertyWithValue("Rotation", Matrix(m_RotAngle));
+		writer.NewProperty("Rotation", Matrix(m_RotAngle));
 	if (m_HFlipped)
-		writer.NewPropertyWithValue("HFlipped", m_HFlipped);
+		writer.NewProperty("HFlipped", m_HFlipped);
 	if (m_Team > Activity::NoTeam)
-		writer.NewPropertyWithValue("Team", m_Team);
+		writer.NewProperty("Team", m_Team);
 
 	return 0;
 }
@@ -181,14 +181,14 @@ int SceneObject::ReadProperty(const std::string_view& propName, Reader& reader) 
 template <typename WriterType> int SceneObject::WriteTo(WriterType& writer) const {
 	Entity::WriteTo(writer);
 
-	writer.NewDistinctProperty("Position", &SceneObject::m_Pos);
-	writer.NewDistinctProperty("GoldValue", &SceneObject::m_OzValue);
-	writer.NewDistinctProperty("Buyable", &SceneObject::m_Buyable);
+	writer.NewProperty("Position", &SceneObject::m_Pos);
+	writer.NewProperty("GoldValue", &SceneObject::m_OzValue);
+	writer.NewProperty("Buyable", &SceneObject::m_Buyable);
 
-	writer.NewDistinctProperty("BuyableMode", [](const SceneObject& object) { return static_cast<int>(object.m_BuyableMode); });
+	writer.NewProperty("BuyableMode", [](const SceneObject& object) { return static_cast<int>(object.m_BuyableMode); });
 
-	writer.NewDistinctProperty("Team", &SceneObject::m_Team);
-	writer.NewDistinctProperty("PlacedByPlayer", &SceneObject::m_PlacedByPlayer);
+	writer.NewProperty("Team", &SceneObject::m_Team);
+	writer.NewProperty("PlacedByPlayer", &SceneObject::m_PlacedByPlayer);
 
 	return 0;
 }

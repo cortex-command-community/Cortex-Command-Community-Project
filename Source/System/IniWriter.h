@@ -95,6 +95,7 @@ namespace RTE {
 
 		/// Creates a new line and writes the name of the property in preparation to writing it's value.
 		/// @param propName The name of the property to be written.
+		using PropertyWriter<IniWriter>::NewProperty;
 		void NewProperty(PropName propName) const {
 			NewLine();
 			*m_Stream << propName.m_Text << " = ";

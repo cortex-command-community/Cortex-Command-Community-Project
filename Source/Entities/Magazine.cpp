@@ -97,18 +97,18 @@ int Magazine::ReadProperty(const std::string_view& propName, Reader& reader) {
 template <typename WriterType> int Magazine::WriteTo(WriterType& writer) const {
 	Attachable::WriteTo(writer);
 
-	writer.NewDistinctProperty("RoundCount", &Magazine::m_RoundCount);
+	writer.NewProperty("RoundCount", &Magazine::m_RoundCount);
 
 	// Special casing due to the special casing on magazine reading
-	if (writer.IsDistinct(&Magazine::m_RoundCount) || writer.IsDistinct(&Magazine::m_FullCapacity)) {
-		writer.NewPropertyWithValue("FullCapacity", m_FullCapacity);
+	if (writer.ShouldWrite(&Magazine::m_RoundCount) || writer.ShouldWrite(&Magazine::m_FullCapacity)) {
+		writer.NewProperty("FullCapacity", m_FullCapacity);
 	}
 
-	writer.NewDistinctProperty("RTTRatio", &Magazine::m_RTTRatio);
+	writer.NewProperty("RTTRatio", &Magazine::m_RTTRatio);
 	writer.NewPresetReferenceProperty("RegularRound", &Magazine::m_pRegularRound);
 	writer.NewPresetReferenceProperty("TracerRound", &Magazine::m_pTracerRound);
-	writer.NewDistinctProperty("Discardable", &Magazine::m_Discardable);
-	writer.NewDistinctProperty("AIBlastRadius", &Magazine::m_AIBlastRadius);
+	writer.NewProperty("Discardable", &Magazine::m_Discardable);
+	writer.NewProperty("AIBlastRadius", &Magazine::m_AIBlastRadius);
 
 	return 0;
 }

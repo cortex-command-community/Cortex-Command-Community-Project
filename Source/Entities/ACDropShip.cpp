@@ -131,11 +131,11 @@ template <typename WriterType> int ACDropShip::WriteTo(WriterType& writer) const
 	writer.NewOptionalEntityPointerProperty("ULThruster", &ACDropShip::m_pULThruster);
 	writer.NewOptionalEntityPointerProperty("RHatchDoor", &ACDropShip::m_pRHatch);
 	writer.NewOptionalEntityPointerProperty("LHatchDoor", &ACDropShip::m_pLHatch);
-	writer.NewDistinctProperty("HatchDoorSwingRange", &ACDropShip::m_HatchSwingRange);
-	writer.NewDistinctProperty("AutoStabilize", &ACDropShip::m_AutoStabilize);
-	writer.NewDistinctProperty("MaxEngineAngle", &ACDropShip::m_MaxEngineAngle);
-	writer.NewDistinctProperty("LateralControlSpeed", &ACDropShip::m_LateralControlSpeed);
-	writer.NewDistinctProperty("HoverHeightModifier", &ACDropShip::m_HoverHeightModifier);
+	writer.NewProperty("HatchDoorSwingRange", &ACDropShip::m_HatchSwingRange);
+	writer.NewProperty("AutoStabilize", &ACDropShip::m_AutoStabilize);
+	writer.NewProperty("MaxEngineAngle", &ACDropShip::m_MaxEngineAngle);
+	writer.NewProperty("LateralControlSpeed", &ACDropShip::m_LateralControlSpeed);
+	writer.NewProperty("HoverHeightModifier", &ACDropShip::m_HoverHeightModifier);
 
 	return 0;
 }

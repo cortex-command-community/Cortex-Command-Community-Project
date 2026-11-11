@@ -470,7 +470,7 @@ bool AssemblyEditor::SaveAssembly(const std::string& saveAsName, bool forceOverw
 			RTEError::ShowMessageBox("Failed to create Writer to path:\n\n" + assemblySavePath + "\n\nTHE EDITED BUNKER ASSEMBLY PRESET WAS NOT SAVED!!!");
 		} else {
 			// TODO: Check if the ini file already exists, and then ask if overwrite.
-			assemblyWriter.NewPropertyWithValue("AddBunkerAssembly", editedAssembly.get());
+			assemblyWriter.NewProperty("AddBunkerAssembly", editedAssembly.get());
 			assemblyWriter.EndWrite();
 
 			m_HasEverBeenSaved = true;
@@ -483,7 +483,7 @@ bool AssemblyEditor::SaveAssembly(const std::string& saveAsName, bool forceOverw
 				if (IniWriter assembliesFileWriter(assembliesFilePath, true); !assembliesFileWriter.WriterOK()) {
 					RTEError::ShowMessageBox("Failed to create Writer to path:\n\n" + assembliesFilePath + "\n\nThe edited Scene preset was saved but will not be loaded on next game start!\nPlease include the Scene preset manually!");
 				} else {
-					assembliesFileWriter.NewPropertyWithValue("IncludeFile", assemblySavePath);
+					assembliesFileWriter.NewProperty("IncludeFile", assemblySavePath);
 					assembliesFileWriter.EndWrite();
 
 					// Append to the end of the modules' Index.ini to include the newly created Scenes.ini next startup.

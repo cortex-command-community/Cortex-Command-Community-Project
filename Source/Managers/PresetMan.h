@@ -168,7 +168,7 @@ namespace RTE {
 		Entity* ReadReflectedPreset(Reader& reader);
 
 		/// Reads an Entity for a property that owns it and must hold one, as ReadReflectedPreset does, and makes sure of its type.
-		/// This is the read for what PropertyWriter::NewEntityPointerProperty, NewPropertyWithValue or a sequence's items write. Anything that doesn't give an Entity of the type asked for, "None" included, is reported as an error.
+		/// This is the read for what PropertyWriter::NewEntityPointerProperty, NewProperty or a sequence's items write. Anything that doesn't give an Entity of the type asked for, "None" included, is reported as an error.
 		/// @param reader The Reader which is about to read the property's value.
 		/// @param propName The name of the property being read, for reporting errors.
 		/// @return The Entity read, or nullptr if it couldn't be read, after reporting that. Ownership IS transferred!

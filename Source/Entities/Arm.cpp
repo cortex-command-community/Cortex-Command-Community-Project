@@ -108,12 +108,12 @@ int Arm::ReadProperty(const std::string_view& propName, Reader& reader) {
 template <typename WriterType> int Arm::WriteTo(WriterType& writer) const {
 	Attachable::WriteTo(writer);
 
-	writer.NewDistinctProperty("MaxLength", &Arm::m_MaxLength);
-	writer.NewDistinctProperty("MoveSpeed", &Arm::m_MoveSpeed);
-	writer.NewDistinctProperty("HandIdleOffset", &Arm::m_HandIdleOffset);
-	writer.NewDistinctProperty("HandSprite", &Arm::m_HandSpriteFile);
-	writer.NewDistinctProperty("GripStrength", &Arm::m_GripStrength);
-	writer.NewDistinctProperty("ThrowStrength", &Arm::m_ThrowStrength);
+	writer.NewProperty("MaxLength", &Arm::m_MaxLength);
+	writer.NewProperty("MoveSpeed", &Arm::m_MoveSpeed);
+	writer.NewProperty("HandIdleOffset", &Arm::m_HandIdleOffset);
+	writer.NewProperty("HandSprite", &Arm::m_HandSpriteFile);
+	writer.NewProperty("GripStrength", &Arm::m_GripStrength);
+	writer.NewProperty("ThrowStrength", &Arm::m_ThrowStrength);
 	writer.NewOptionalEntityPointerProperty("HeldDevice", &Arm::m_HeldDevice);
 
 	return 0;

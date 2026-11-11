@@ -89,10 +89,10 @@ template <typename WriterType> int Scene::Area::WriteTo(WriterType& writer) cons
 	Serializable::WriteTo(writer);
 
 	if (!m_Name.empty())
-		writer.NewPropertyWithValue("Name", m_Name);
+		writer.NewProperty("Name", m_Name);
 
 	for (const Box* box: m_BoxList) {
-		writer.NewPropertyWithValue("AddBox", *box);
+		writer.NewProperty("AddBox", *box);
 	}
 
 	return 0;
@@ -1109,25 +1109,25 @@ template <typename WriterType> int Scene::WriteTo(WriterType& writer) const {
 
 	bool doFullGameSave = !dynamic_cast<EditorActivity*>(g_ActivityMan.GetActivity());
 
-	writer.NewDistinctProperty("LocationOnPlanet", &Scene::m_Location);
-	writer.NewDistinctProperty("MetagamePlayable", &Scene::m_MetagamePlayable);
-	writer.NewDistinctProperty("PreviewBitmapFile", &Scene::m_PreviewBitmapFile);
-	writer.NewDistinctProperty("MetasceneParent", &Scene::m_MetasceneParent);
-	writer.NewDistinctProperty("MetagameInternal", &Scene::m_IsMetagameInternal);
-	writer.NewDistinctProperty("ScriptSave", &Scene::m_IsSavedGameInternal);
-	writer.NewDistinctProperty("Revealed", &Scene::m_Revealed);
-	writer.NewDistinctProperty("OwnedByTeam", &Scene::m_OwnedByTeam);
-	writer.NewDistinctProperty("RoundIncome", &Scene::m_RoundIncome);
+	writer.NewProperty("LocationOnPlanet", &Scene::m_Location);
+	writer.NewProperty("MetagamePlayable", &Scene::m_MetagamePlayable);
+	writer.NewProperty("PreviewBitmapFile", &Scene::m_PreviewBitmapFile);
+	writer.NewProperty("MetasceneParent", &Scene::m_MetasceneParent);
+	writer.NewProperty("MetagameInternal", &Scene::m_IsMetagameInternal);
+	writer.NewProperty("ScriptSave", &Scene::m_IsSavedGameInternal);
+	writer.NewProperty("Revealed", &Scene::m_Revealed);
+	writer.NewProperty("OwnedByTeam", &Scene::m_OwnedByTeam);
+	writer.NewProperty("RoundIncome", &Scene::m_RoundIncome);
 
 	for (int player = Players::PlayerOne; player < Players::MaxPlayerCount; ++player) {
 		std::string playerNumberString = "P" + std::to_string(player + 1);
-		writer.NewDistinctProperty(PropName(playerNumberString + "BuildBudget"), [player](const Scene& object) { return object.m_BuildBudget[player]; });
-		writer.NewDistinctProperty(PropName(playerNumberString + "BuildBudgetRatio"), [player](const Scene& object) { return object.m_BuildBudgetRatio[player]; });
+		writer.NewProperty(PropName(playerNumberString + "BuildBudget"), [player](const Scene& object) { return object.m_BuildBudget[player]; });
+		writer.NewProperty(PropName(playerNumberString + "BuildBudgetRatio"), [player](const Scene& object) { return object.m_BuildBudgetRatio[player]; });
 		writer.NewOptionalEntityPointerProperty(PropName(playerNumberString + "ResidentBrain"), [player](const Scene& object) { return object.m_ResidentBrains[player]; });
 	}
 
-	writer.NewDistinctProperty("AutoDesigned", &Scene::m_AutoDesigned);
-	writer.NewDistinctProperty("TotalInvestment", &Scene::m_TotalInvestment);
+	writer.NewProperty("AutoDesigned", &Scene::m_AutoDesigned);
+	writer.NewProperty("TotalInvestment", &Scene::m_TotalInvestment);
 	writer.NewOptionalEntityPointerProperty("Terrain", &Scene::m_pTerrain);
 	writer.NewPointerSequence("_ClearSceneObjects", "PlaceSceneObject", [](const Scene& object) -> const auto& { return object.m_PlacedObjects[PlacedObjectSets::PLACEONLOAD]; });
 	writer.NewPointerSequence("_ClearBlueprintObjects", "PlaceBlueprintObject", [](const Scene& object) -> const auto& { return object.m_PlacedObjects[PlacedObjectSets::BLUEPRINT]; });
@@ -1136,13 +1136,13 @@ template <typename WriterType> int Scene::WriteTo(WriterType& writer) const {
 
 	for (int team = Activity::TeamOne; team < Activity::MaxTeamCount; ++team) {
 		std::string teamNumberString = std::to_string(team + 1);
-		writer.NewDistinctProperty(PropName("AllUnseenPixelSizeTeam" + teamNumberString), [team](const Scene& object) -> const auto& { return object.m_UnseenPixelSize[team]; });
+		writer.NewProperty(PropName("AllUnseenPixelSizeTeam" + teamNumberString), [team](const Scene& object) -> const auto& { return object.m_UnseenPixelSize[team]; });
 		writer.NewOptionalEntityPointerProperty(PropName("UnseenLayerTeam" + teamNumberString), [team](const Scene& object) { return object.m_apUnseenLayer[team]; });
-		writer.NewDistinctProperty(PropName("ScanScheduledTeam" + teamNumberString), [team](const Scene& object) { return object.m_ScanScheduled[team]; });
+		writer.NewProperty(PropName("ScanScheduledTeam" + teamNumberString), [team](const Scene& object) { return object.m_ScanScheduled[team]; });
 	}
 
 	writer.NewPointerSequence("_ClearAreas", "AddArea", &Scene::m_AreaList);
-	writer.NewDistinctProperty("GlobalAcceleration", &Scene::m_GlobalAcc);
+	writer.NewProperty("GlobalAcceleration", &Scene::m_GlobalAcc);
 
 	return 0;
 }

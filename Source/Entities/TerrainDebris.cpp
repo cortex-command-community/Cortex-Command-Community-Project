@@ -93,20 +93,20 @@ int TerrainDebris::ReadProperty(const std::string_view& propName, Reader& reader
 template <typename WriterType> int TerrainDebris::WriteTo(WriterType& writer) const {
 	Entity::WriteTo(writer);
 
-	writer.NewDistinctProperty("DebrisFile", &TerrainDebris::m_DebrisFile);
-	writer.NewDistinctProperty("DebrisPieceCount", &TerrainDebris::m_BitmapCount);
-	writer.NewDistinctProperty("DebrisMaterial", &TerrainDebris::m_Material);
-	writer.NewDistinctProperty("TargetMaterial", &TerrainDebris::m_TargetMaterial);
-	writer.NewDistinctProperty("DebrisPlacementMode", &TerrainDebris::m_DebrisPlacementMode);
-	writer.NewDistinctProperty("OnlyBuried", &TerrainDebris::m_OnlyBuried);
-	writer.NewDistinctProperty("MinDepth", &TerrainDebris::m_MinDepth);
-	writer.NewDistinctProperty("MaxDepth", &TerrainDebris::m_MaxDepth);
-	writer.NewDistinctProperty("MinRotation", &TerrainDebris::m_MinRotation);
-	writer.NewDistinctProperty("MaxRotation", &TerrainDebris::m_MaxRotation);
-	writer.NewDistinctProperty("CanHFlip", &TerrainDebris::m_CanHFlip);
-	writer.NewDistinctProperty("CanVFlip", &TerrainDebris::m_CanVFlip);
-	writer.NewDistinctProperty("FlipChance", &TerrainDebris::m_FlipChance);
-	writer.NewDistinctProperty("DensityPerMeter", &TerrainDebris::m_Density);
+	writer.NewProperty("DebrisFile", &TerrainDebris::m_DebrisFile);
+	writer.NewProperty("DebrisPieceCount", &TerrainDebris::m_BitmapCount);
+	writer.NewProperty("DebrisMaterial", &TerrainDebris::m_Material);
+	writer.NewProperty("TargetMaterial", &TerrainDebris::m_TargetMaterial);
+	writer.NewProperty("DebrisPlacementMode", &TerrainDebris::m_DebrisPlacementMode);
+	writer.NewProperty("OnlyBuried", &TerrainDebris::m_OnlyBuried);
+	writer.NewProperty("MinDepth", &TerrainDebris::m_MinDepth);
+	writer.NewProperty("MaxDepth", &TerrainDebris::m_MaxDepth);
+	writer.NewProperty("MinRotation", &TerrainDebris::m_MinRotation);
+	writer.NewProperty("MaxRotation", &TerrainDebris::m_MaxRotation);
+	writer.NewProperty("CanHFlip", &TerrainDebris::m_CanHFlip);
+	writer.NewProperty("CanVFlip", &TerrainDebris::m_CanVFlip);
+	writer.NewProperty("FlipChance", &TerrainDebris::m_FlipChance);
+	writer.NewProperty("DensityPerMeter", &TerrainDebris::m_Density);
 
 	return 0;
 }

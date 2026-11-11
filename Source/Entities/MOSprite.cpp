@@ -209,22 +209,22 @@ std::string MOSprite::GetExitWoundPresetName() const {
 template <typename WriterType> int MOSprite::WriteTo(WriterType& writer) const {
 	MovableObject::WriteTo(writer);
 
-	writer.NewDistinctProperty("SpriteFile", &MOSprite::m_SpriteFile);
-	writer.NewDistinctProperty("FrameCount", &MOSprite::m_FrameCount);
-	writer.NewDistinctProperty("SpriteOffset", &MOSprite::m_SpriteOffset);
-	writer.NewDistinctProperty("SpriteAnimMode", &MOSprite::m_SpriteAnimMode);
-	writer.NewDistinctProperty("SpriteAnimDuration", &MOSprite::m_SpriteAnimDuration);
-	writer.NewDistinctProperty("HFlipped", &MOSprite::m_HFlipped);
-	writer.NewDistinctProperty("Rotation", &MOSprite::m_Rotation);
-	writer.NewDistinctProperty("AngularVel", &MOSprite::m_AngularVel);
-	writer.NewDistinctProperty("SettleMaterialDisabled", &MOSprite::m_SettleMaterialDisabled);
+	writer.NewProperty("SpriteFile", &MOSprite::m_SpriteFile);
+	writer.NewProperty("FrameCount", &MOSprite::m_FrameCount);
+	writer.NewProperty("SpriteOffset", &MOSprite::m_SpriteOffset);
+	writer.NewProperty("SpriteAnimMode", &MOSprite::m_SpriteAnimMode);
+	writer.NewProperty("SpriteAnimDuration", &MOSprite::m_SpriteAnimDuration);
+	writer.NewProperty("HFlipped", &MOSprite::m_HFlipped);
+	writer.NewProperty("Rotation", &MOSprite::m_Rotation);
+	writer.NewProperty("AngularVel", &MOSprite::m_AngularVel);
+	writer.NewProperty("SettleMaterialDisabled", &MOSprite::m_SettleMaterialDisabled);
 	writer.NewPresetReferenceProperty("EntryWound", &MOSprite::m_pEntryWound);
 	writer.NewPresetReferenceProperty("ExitWound", &MOSprite::m_pExitWound);
 
-	writer.NewDistinctProperty("ForcedHFlip", &MOSprite::m_ForcedHFlip);
+	writer.NewProperty("ForcedHFlip", &MOSprite::m_ForcedHFlip);
 
-	if (writer.IsDistinct([](const MOSprite& object) { return object.m_IconFile.GetDataPath(); })) {
-		writer.NewPropertyWithValue("IconFile", m_IconFile);
+	if (writer.ShouldWrite([](const MOSprite& object) { return object.m_IconFile.GetDataPath(); })) {
+		writer.NewProperty("IconFile", m_IconFile);
 	}
 
 	return 0;

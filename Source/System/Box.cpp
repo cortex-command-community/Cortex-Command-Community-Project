@@ -61,12 +61,12 @@ template <typename WriterType> int Box::WriteTo(WriterType& writer) const {
 	Serializable::WriteTo(writer);
 
 	if (!m_Corner.IsZero())
-		writer.NewPropertyWithValue("Corner", m_Corner);
+		writer.NewProperty("Corner", m_Corner);
 	if (m_Width != 0.0F) {
-		writer.NewPropertyWithValue("Width", m_Width);
+		writer.NewProperty("Width", m_Width);
 	}
 	if (m_Height != 0.0F) {
-		writer.NewPropertyWithValue("Height", m_Height);
+		writer.NewProperty("Height", m_Height);
 	}
 
 	return 0;

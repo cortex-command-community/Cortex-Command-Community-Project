@@ -307,14 +307,14 @@ int AHuman::ReadProperty(const std::string_view& propName, Reader& reader) {
 template <typename WriterType> int AHuman::WriteTo(WriterType& writer) const {
 	Actor::WriteTo(writer);
 
-	writer.NewDistinctProperty("ThrowPrepTime", &AHuman::m_ThrowPrepTime);
+	writer.NewProperty("ThrowPrepTime", &AHuman::m_ThrowPrepTime);
 	writer.NewOptionalEntityPointerProperty("Head", &AHuman::m_pHead);
-	writer.NewDistinctProperty("LookToAimRatio", &AHuman::m_LookToAimRatio);
+	writer.NewProperty("LookToAimRatio", &AHuman::m_LookToAimRatio);
 	writer.NewOptionalEntityPointerProperty("Jetpack", &AHuman::m_pJetpack);
-	writer.NewDistinctProperty("FGArmFlailScalar", &AHuman::m_FGArmFlailScalar);
-	writer.NewDistinctProperty("BGArmFlailScalar", &AHuman::m_BGArmFlailScalar);
-	writer.NewDistinctProperty("ArmSwingRate", &AHuman::m_ArmSwingRate);
-	writer.NewDistinctProperty("DeviceArmSwayRate", &AHuman::m_DeviceArmSwayRate);
+	writer.NewProperty("FGArmFlailScalar", &AHuman::m_FGArmFlailScalar);
+	writer.NewProperty("BGArmFlailScalar", &AHuman::m_BGArmFlailScalar);
+	writer.NewProperty("ArmSwingRate", &AHuman::m_ArmSwingRate);
+	writer.NewProperty("DeviceArmSwayRate", &AHuman::m_DeviceArmSwayRate);
 	writer.NewOptionalEntityPointerProperty("FGArm", &AHuman::m_pFGArm);
 	writer.NewOptionalEntityPointerProperty("BGArm", &AHuman::m_pBGArm);
 	writer.NewOptionalEntityPointerProperty("FGLeg", &AHuman::m_pFGLeg);
@@ -322,24 +322,24 @@ template <typename WriterType> int AHuman::WriteTo(WriterType& writer) const {
 	writer.NewOptionalEntityPointerProperty("HandGroup", &AHuman::m_pFGHandGroup);
 	writer.NewOptionalEntityPointerProperty("FGFootGroup", &AHuman::m_pFGFootGroup);
 	writer.NewOptionalEntityPointerProperty("BGFootGroup", &AHuman::m_pBGFootGroup);
-	writer.NewDistinctProperty("MaxWalkPathCrouchShift", &AHuman::m_MaxWalkPathCrouchShift);
+	writer.NewProperty("MaxWalkPathCrouchShift", &AHuman::m_MaxWalkPathCrouchShift);
 	writer.NewOptionalEntityPointerProperty("StrideSound", &AHuman::m_StrideSound);
-	writer.NewDistinctProperty("StandLimbPathFG", [](const AHuman& object) -> const auto& { return object.m_Paths[FGROUND][STAND]; });
-	writer.NewDistinctProperty("StandLimbPathBG", [](const AHuman& object) -> const auto& { return object.m_Paths[BGROUND][STAND]; });
-	writer.NewDistinctProperty("WalkLimbPath", [](const AHuman& object) -> const auto& { return object.m_Paths[FGROUND][WALK]; });
-	writer.NewDistinctProperty("RunLimbPath", [](const AHuman& object) -> const auto& { return object.m_Paths[FGROUND][RUN]; });
-	writer.NewDistinctProperty("CrouchLimbPath", [](const AHuman& object) -> const auto& { return object.m_Paths[FGROUND][PRONE]; });
-	writer.NewDistinctProperty("CrouchLimbPathBG", [](const AHuman& object) -> const auto& { return object.m_Paths[BGROUND][PRONE]; });
-	writer.NewDistinctProperty("CrawlLimbPath", [](const AHuman& object) -> const auto& { return object.m_Paths[FGROUND][CRAWL]; });
-	writer.NewDistinctProperty("ArmCrawlLimbPath", [](const AHuman& object) -> const auto& { return object.m_Paths[FGROUND][ARMCRAWL]; });
-	writer.NewDistinctProperty("ClimbLimbPath", [](const AHuman& object) -> const auto& { return object.m_Paths[FGROUND][CLIMB]; });
-	writer.NewDistinctProperty("JumpLimbPath", [](const AHuman& object) -> const auto& { return object.m_Paths[FGROUND][JUMP]; });
-	writer.NewDistinctProperty("DislodgeLimbPath", [](const AHuman& object) -> const auto& { return object.m_Paths[FGROUND][DISLODGE]; });
-	writer.NewDistinctProperty("StandRotAngleTarget", [](const AHuman& object) -> const auto& { return object.m_RotAngleTargets[STAND]; });
-	writer.NewDistinctProperty("WalkRotAngleTarget", [](const AHuman& object) -> const auto& { return object.m_RotAngleTargets[WALK]; });
-	writer.NewDistinctProperty("RunRotAngleTarget", [](const AHuman& object) -> const auto& { return object.m_RotAngleTargets[RUN]; });
-	writer.NewDistinctProperty("CrouchRotAngleTarget", [](const AHuman& object) -> const auto& { return object.m_RotAngleTargets[PRONE]; });
-	writer.NewDistinctProperty("JumpRotAngleTarget", [](const AHuman& object) -> const auto& { return object.m_RotAngleTargets[JUMP]; });
+	writer.NewProperty("StandLimbPathFG", [](const AHuman& object) -> const auto& { return object.m_Paths[FGROUND][STAND]; });
+	writer.NewProperty("StandLimbPathBG", [](const AHuman& object) -> const auto& { return object.m_Paths[BGROUND][STAND]; });
+	writer.NewProperty("WalkLimbPath", [](const AHuman& object) -> const auto& { return object.m_Paths[FGROUND][WALK]; });
+	writer.NewProperty("RunLimbPath", [](const AHuman& object) -> const auto& { return object.m_Paths[FGROUND][RUN]; });
+	writer.NewProperty("CrouchLimbPath", [](const AHuman& object) -> const auto& { return object.m_Paths[FGROUND][PRONE]; });
+	writer.NewProperty("CrouchLimbPathBG", [](const AHuman& object) -> const auto& { return object.m_Paths[BGROUND][PRONE]; });
+	writer.NewProperty("CrawlLimbPath", [](const AHuman& object) -> const auto& { return object.m_Paths[FGROUND][CRAWL]; });
+	writer.NewProperty("ArmCrawlLimbPath", [](const AHuman& object) -> const auto& { return object.m_Paths[FGROUND][ARMCRAWL]; });
+	writer.NewProperty("ClimbLimbPath", [](const AHuman& object) -> const auto& { return object.m_Paths[FGROUND][CLIMB]; });
+	writer.NewProperty("JumpLimbPath", [](const AHuman& object) -> const auto& { return object.m_Paths[FGROUND][JUMP]; });
+	writer.NewProperty("DislodgeLimbPath", [](const AHuman& object) -> const auto& { return object.m_Paths[FGROUND][DISLODGE]; });
+	writer.NewProperty("StandRotAngleTarget", [](const AHuman& object) -> const auto& { return object.m_RotAngleTargets[STAND]; });
+	writer.NewProperty("WalkRotAngleTarget", [](const AHuman& object) -> const auto& { return object.m_RotAngleTargets[WALK]; });
+	writer.NewProperty("RunRotAngleTarget", [](const AHuman& object) -> const auto& { return object.m_RotAngleTargets[RUN]; });
+	writer.NewProperty("CrouchRotAngleTarget", [](const AHuman& object) -> const auto& { return object.m_RotAngleTargets[PRONE]; });
+	writer.NewProperty("JumpRotAngleTarget", [](const AHuman& object) -> const auto& { return object.m_RotAngleTargets[JUMP]; });
 
 	return 0;
 }

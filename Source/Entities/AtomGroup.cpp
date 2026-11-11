@@ -183,22 +183,22 @@ template <typename WriterType> int AtomGroup::WriteTo(WriterType& writer) const 
 	Entity::WriteTo(writer);
 
 	writer.NewPresetReferenceProperty("Material", &AtomGroup::m_Material);
-	writer.NewDistinctProperty("AutoGenerate", &AtomGroup::m_AutoGenerate);
+	writer.NewProperty("AutoGenerate", &AtomGroup::m_AutoGenerate);
 
 	// Only write out Atoms if they were manually specified
 	if (!m_AutoGenerate) {
 		// An Attachable's atoms are its own, and it adds them again when it's loaded. A reference that generates its atoms has none of its own to compare against.
 		writer.NewPointerSequence("_ClearAtoms", "AddAtom", &AtomGroup::m_Atoms, [](const AtomGroup& owner, const Atom* atom) { return !owner.m_AutoGenerate && atom->GetSubID() == 0; });
 	} else {
-		writer.NewDistinctProperty("Resolution", &AtomGroup::m_Resolution);
-		writer.NewDistinctProperty("Depth", &AtomGroup::m_Depth);
+		writer.NewProperty("Resolution", &AtomGroup::m_Resolution);
+		writer.NewProperty("Depth", &AtomGroup::m_Depth);
 	}
 
-	writer.NewDistinctProperty("JointOffset", &AtomGroup::m_JointOffset);
+	writer.NewProperty("JointOffset", &AtomGroup::m_JointOffset);
 
-	writer.NewDistinctProperty("AreaDistributionType", [](const AtomGroup& object) { return static_cast<std::underlying_type_t<AreaDistributionType>>(object.m_AreaDistributionType); });
+	writer.NewProperty("AreaDistributionType", [](const AtomGroup& object) { return static_cast<std::underlying_type_t<AreaDistributionType>>(object.m_AreaDistributionType); });
 
-	writer.NewDistinctProperty("AreaDistributionSurfaceAreaMultiplier", &AtomGroup::m_AreaDistributionSurfaceAreaMultiplier);
+	writer.NewProperty("AreaDistributionSurfaceAreaMultiplier", &AtomGroup::m_AreaDistributionSurfaceAreaMultiplier);
 
 	return 0;
 }

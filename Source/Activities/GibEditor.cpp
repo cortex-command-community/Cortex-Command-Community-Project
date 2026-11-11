@@ -591,7 +591,7 @@ bool GibEditor::SaveObject(const std::string& saveAsName, bool forceOverwrite) {
 				objectWriter.NewProperty(PropName(addObjectType));
 				objectWriter.WriteAs<Entity>(*m_pEditedObject);
 				for (const Gib* gib: *m_pEditedObject->GetGibList()) {
-					objectWriter.NewPropertyWithValue("AddGib", *gib);
+					objectWriter.NewProperty("AddGib", *gib);
 				}
 				objectWriter.ObjectEnd();
 				objectWriter.EndWrite();

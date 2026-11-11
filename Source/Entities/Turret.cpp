@@ -65,7 +65,7 @@ template <typename WriterType> int Turret::WriteTo(WriterType& writer) const {
 	Attachable::WriteTo(writer);
 
 	writer.NewPointerSequence("_ClearMountedDevices", "AddMountedDevice", &Turret::m_MountedDevices);
-	writer.NewDistinctProperty("MountedDeviceRotationOffset", &Turret::m_MountedDeviceRotationOffset);
+	writer.NewProperty("MountedDeviceRotationOffset", &Turret::m_MountedDeviceRotationOffset);
 
 	return 0;
 }

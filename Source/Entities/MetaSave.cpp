@@ -68,11 +68,11 @@ int MetaSave::ReadProperty(const std::string_view& propName, Reader& reader) {
 template <typename WriterType> int MetaSave::WriteTo(WriterType& writer) const {
 	Entity::WriteTo(writer);
 
-	writer.NewDistinctProperty("SavePath", &MetaSave::m_SavePath);
-	writer.NewDistinctProperty("PlayerCount", &MetaSave::m_PlayerCount);
-	writer.NewDistinctProperty("Difficulty", &MetaSave::m_Difficulty);
-	writer.NewDistinctProperty("RoundCount", &MetaSave::m_RoundCount);
-	writer.NewDistinctProperty("SiteCount", &MetaSave::m_SiteCount);
+	writer.NewProperty("SavePath", &MetaSave::m_SavePath);
+	writer.NewProperty("PlayerCount", &MetaSave::m_PlayerCount);
+	writer.NewProperty("Difficulty", &MetaSave::m_Difficulty);
+	writer.NewProperty("RoundCount", &MetaSave::m_RoundCount);
+	writer.NewProperty("SiteCount", &MetaSave::m_SiteCount);
 
 	return 0;
 }

@@ -83,9 +83,9 @@ template <typename WriterType> int ContentFile::WriteTo(WriterType& writer) cons
 	Serializable::WriteTo(writer);
 
 	if (!m_DataPath.empty()) {
-		writer.NewPropertyWithValue("FilePath", m_DataPath);
+		writer.NewProperty("FilePath", m_DataPath);
 	}
-	writer.NewPropertyWithValue("IsMemoryPNG", m_IsMemoryPNG);
+	writer.NewProperty("IsMemoryPNG", m_IsMemoryPNG);
 
 	return 0;
 }

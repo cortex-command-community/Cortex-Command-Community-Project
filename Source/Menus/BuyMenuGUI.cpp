@@ -455,15 +455,15 @@ bool BuyMenuGUI::SaveAllLoadoutsToFile() {
 	std::vector<std::pair<size_t, Loadout>>::const_iterator unavailable = m_UnavailableLoadouts.begin();
 	for (size_t i = 0; i < m_Loadouts.size(); ++i) {
 		for (; unavailable != m_UnavailableLoadouts.end() && unavailable->first <= i; ++unavailable) {
-			loadoutFile.NewPropertyWithValue("AddLoadout", unavailable->second);
+			loadoutFile.NewProperty("AddLoadout", unavailable->second);
 		}
 		// Don't write out preset references, they'll be read first from PresetMan on load anyway
 		if (m_Loadouts[i].GetPresetName() == "None") {
-			loadoutFile.NewPropertyWithValue("AddLoadout", m_Loadouts[i]);
+			loadoutFile.NewProperty("AddLoadout", m_Loadouts[i]);
 		}
 	}
 	for (; unavailable != m_UnavailableLoadouts.end(); ++unavailable) {
-		loadoutFile.NewPropertyWithValue("AddLoadout", unavailable->second);
+		loadoutFile.NewProperty("AddLoadout", unavailable->second);
 	}
 
 	return true;

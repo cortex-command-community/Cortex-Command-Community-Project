@@ -69,9 +69,9 @@ int GlobalScript::ReadProperty(const std::string_view& propName, Reader& reader)
 template <typename WriterType> int GlobalScript::WriteTo(WriterType& writer) const {
 	Entity::WriteTo(writer);
 
-	writer.NewDistinctProperty("ScriptPath", &GlobalScript::m_ScriptPath);
-	writer.NewDistinctProperty("LuaClassName", &GlobalScript::m_LuaClassName);
-	writer.NewDistinctProperty("LateUpdate", &GlobalScript::m_LateUpdate);
+	writer.NewProperty("ScriptPath", &GlobalScript::m_ScriptPath);
+	writer.NewProperty("LuaClassName", &GlobalScript::m_LuaClassName);
+	writer.NewProperty("LateUpdate", &GlobalScript::m_LateUpdate);
 	writer.NewPointerSequence("_ClearPieSlices", "AddPieSlice", &GlobalScript::m_PieSlicesToAdd);
 
 	return 0;

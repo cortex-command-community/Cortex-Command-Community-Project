@@ -93,14 +93,14 @@ void IniWriter::WriteIdentity() {
 	const Entity& entity = Current<Entity>();
 
 	if (IsWrittenAsCopy()) {
-		NewPropertyWithValue("CopyOf", Reference<Entity>()->GetModuleAndPresetName());
+		NewProperty("CopyOf", Reference<Entity>()->GetModuleAndPresetName());
 	}
 
 	// If our preset name differs from the reference's, somehow, we may state the distinction.
 	if (entity.IsOriginalPreset()) {
-		NewPropertyWithValue("PresetName", entity.GetPresetName());
+		NewProperty("PresetName", entity.GetPresetName());
 	} else {
-		NewDistinctProperty("InstanceName", [](const Entity& entity) { return entity.GetPresetName(); });
+		NewProperty("InstanceName", [](const Entity& entity) { return entity.GetPresetName(); });
 	}
 }
 

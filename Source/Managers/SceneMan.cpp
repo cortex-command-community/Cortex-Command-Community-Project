@@ -271,7 +271,7 @@ template <typename WriterType> int SceneMan::WriteTo(WriterType& writer) const {
 	Serializable::WriteTo(writer);
 
 	for (int i = 0; i < m_MaterialCount; ++i) {
-		writer.NewPropertyWithValue("AddMaterial", *(m_apMatPalette.at(i)));
+		writer.NewProperty("AddMaterial", *(m_apMatPalette.at(i)));
 	}
 
 	return 0;

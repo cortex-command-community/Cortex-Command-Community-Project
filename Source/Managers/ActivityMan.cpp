@@ -142,7 +142,7 @@ bool ActivityMan::SaveCurrentGame(const std::string& fileName) {
 
 	// Block the main thread for a bit to let the Writer access the relevant data.
 	std::unique_ptr<IniWriter> writer(std::make_unique<IniWriter>(std::move(iniStream)));
-	writer->NewPropertyWithValue("Activity", activity);
+	writer->NewProperty("Activity", activity);
 
 	// Pull all stuff from MovableMan into the Scene for saving, so existing Actors/ADoors are saved, without transferring ownership, so the game can continue.
 	// This is done after the activity is saved, in case the activity wants to add anything to the scene while saving.
@@ -154,18 +154,18 @@ bool ActivityMan::SaveCurrentGame(const std::string& fileName) {
 		}
 	}
 
-	writer->NewPropertyWithValue("OriginalScenePresetName", scene->GetPresetName());
-	writer->NewPropertyWithValue("PlaceObjectsIfSceneIsRestarted", g_SceneMan.GetPlaceObjectsOnLoad());
-	writer->NewPropertyWithValue("PlaceUnitsIfSceneIsRestarted", g_SceneMan.GetPlaceUnitsOnLoad());
+	writer->NewProperty("OriginalScenePresetName", scene->GetPresetName());
+	writer->NewProperty("PlaceObjectsIfSceneIsRestarted", g_SceneMan.GetPlaceObjectsOnLoad());
+	writer->NewProperty("PlaceUnitsIfSceneIsRestarted", g_SceneMan.GetPlaceUnitsOnLoad());
 	writer->NewLine();
 	writer->NewLine();
-	writer->NewPropertyWithValue("Scene", *modifiableScene.get());
+	writer->NewProperty("Scene", *modifiableScene.get());
 
 	// Save a small little file with index info (activity and original scene name) so we can display info in the samegame menu without needing to decompress and read through the entire zip
 	std::unique_ptr<std::stringstream> indexStream = std::make_unique<std::stringstream>();
 	IniWriter* indexWriter = new IniWriter(std::move(indexStream));
-	indexWriter->NewPropertyWithValue("ActivityName", activity->GetPresetName());
-	indexWriter->NewPropertyWithValue("OriginalScenePresetName", scene->GetPresetName());
+	indexWriter->NewProperty("ActivityName", activity->GetPresetName());
+	indexWriter->NewProperty("OriginalScenePresetName", scene->GetPresetName());
 
 	auto saveWriterData = [fileName, sceneLayerInfos, indexWriter](IniWriter* mainWriter) {
 		// Create zip sav file

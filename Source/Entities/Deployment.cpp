@@ -96,12 +96,12 @@ int Deployment::ReadProperty(const std::string_view& propName, Reader& reader) {
 template <typename WriterType> int Deployment::WriteTo(WriterType& writer) const {
 	SceneObject::WriteTo(writer);
 
-	writer.NewDistinctProperty("LoadoutName", &Deployment::m_LoadoutName);
-	writer.NewDistinctProperty("Icon", &Deployment::m_Icon);
-	writer.NewDistinctProperty("SpawnRadius", &Deployment::m_SpawnRadius);
-	writer.NewDistinctProperty("WalkRadius", &Deployment::m_WalkRadius);
-	writer.NewDistinctProperty("HFlipped", &Deployment::m_HFlipped);
-	writer.NewDistinctProperty("ID", &Deployment::m_ID);
+	writer.NewProperty("LoadoutName", &Deployment::m_LoadoutName);
+	writer.NewProperty("Icon", &Deployment::m_Icon);
+	writer.NewProperty("SpawnRadius", &Deployment::m_SpawnRadius);
+	writer.NewProperty("WalkRadius", &Deployment::m_WalkRadius);
+	writer.NewProperty("HFlipped", &Deployment::m_HFlipped);
+	writer.NewProperty("ID", &Deployment::m_ID);
 
 	return 0;
 }

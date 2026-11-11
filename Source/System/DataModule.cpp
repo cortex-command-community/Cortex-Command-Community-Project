@@ -224,22 +224,22 @@ int DataModule::ReadProperty(const std::string_view& propName, Reader& reader) {
 template <typename WriterType> int DataModule::WriteTo(WriterType& writer) const {
 	Serializable::WriteTo(writer);
 
-	writer.NewPropertyWithValue("ModuleName", m_FriendlyName);
+	writer.NewProperty("ModuleName", m_FriendlyName);
 
 	if (!m_IsUserdata) {
-		writer.NewPropertyWithValue("Author", m_Author);
-		writer.NewPropertyWithValue("Description", m_Description);
-		writer.NewPropertyWithValue("IsFaction", m_IsFaction);
-		writer.NewPropertyWithValue("SupportedGameVersion", m_SupportedGameVersion->str());
-		writer.NewPropertyWithValue("Version", m_Version);
-		writer.NewPropertyWithValue("IconFile", m_IconFile);
+		writer.NewProperty("Author", m_Author);
+		writer.NewProperty("Description", m_Description);
+		writer.NewProperty("IsFaction", m_IsFaction);
+		writer.NewProperty("SupportedGameVersion", m_SupportedGameVersion->str());
+		writer.NewProperty("Version", m_Version);
+		writer.NewProperty("IconFile", m_IconFile);
 
 		// TODO: Write out all the different entity instances, each having their own relative location within the data module stored
 		// Will need the writer to be able to open different files and append to them as needed, probably done in NewEntity()
 		// writer.NewEntity()
 	} else {
-		writer.NewPropertyWithValue("ScanFolderContents", m_ScanFolderContents);
-		writer.NewPropertyWithValue("IgnoreMissingItems", m_IgnoreMissingItems);
+		writer.NewProperty("ScanFolderContents", m_ScanFolderContents);
+		writer.NewProperty("IgnoreMissingItems", m_IgnoreMissingItems);
 	}
 
 	return 0;

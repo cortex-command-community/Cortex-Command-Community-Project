@@ -177,33 +177,33 @@ int Attachable::ReadProperty(const std::string_view& propName, Reader& reader) {
 template <typename WriterType> int Attachable::WriteTo(WriterType& writer) const {
 	MOSRotating::WriteTo(writer);
 
-	writer.NewDistinctProperty("ParentOffset", &Attachable::m_ParentOffset);
-	writer.NewDistinctProperty("DrawAfterParent", &Attachable::m_DrawAfterParent);
-	writer.NewDistinctProperty("DeleteWhenRemovedFromParent", &Attachable::m_DeleteWhenRemovedFromParent);
-	writer.NewDistinctProperty("GibWhenRemovedFromParent", &Attachable::m_GibWhenRemovedFromParent);
-	writer.NewDistinctProperty("ApplyTransferredForcesAtOffset", &Attachable::m_ApplyTransferredForcesAtOffset);
-	writer.NewDistinctProperty("JointStrength", &Attachable::m_JointStrength);
-	writer.NewDistinctProperty("JointStiffness", &Attachable::m_JointStiffness);
-	writer.NewDistinctProperty("JointOffset", &Attachable::m_JointOffset);
+	writer.NewProperty("ParentOffset", &Attachable::m_ParentOffset);
+	writer.NewProperty("DrawAfterParent", &Attachable::m_DrawAfterParent);
+	writer.NewProperty("DeleteWhenRemovedFromParent", &Attachable::m_DeleteWhenRemovedFromParent);
+	writer.NewProperty("GibWhenRemovedFromParent", &Attachable::m_GibWhenRemovedFromParent);
+	writer.NewProperty("ApplyTransferredForcesAtOffset", &Attachable::m_ApplyTransferredForcesAtOffset);
+	writer.NewProperty("JointStrength", &Attachable::m_JointStrength);
+	writer.NewProperty("JointStiffness", &Attachable::m_JointStiffness);
+	writer.NewProperty("JointOffset", &Attachable::m_JointOffset);
 	writer.NewPresetReferenceProperty("BreakWound", &Attachable::m_BreakWound);
 	writer.NewPresetReferenceProperty("ParentBreakWound", &Attachable::m_ParentBreakWound);
 
-	writer.NewDistinctProperty("InheritsHFlipped", [](const Attachable& object) { return ((object.m_InheritsHFlipped == 0 || object.m_InheritsHFlipped == 1) ? object.m_InheritsHFlipped : 2); });
+	writer.NewProperty("InheritsHFlipped", [](const Attachable& object) { return ((object.m_InheritsHFlipped == 0 || object.m_InheritsHFlipped == 1) ? object.m_InheritsHFlipped : 2); });
 
-	writer.NewDistinctProperty("InheritsRotAngle", &Attachable::m_InheritsRotAngle);
-	writer.NewDistinctProperty("InheritedRotAngleOffset", &Attachable::m_InheritedRotAngleOffset);
-	writer.NewDistinctProperty("InheritsFrame", &Attachable::m_InheritsFrame);
-	writer.NewDistinctProperty("MountedRotAngleOffset", &Attachable::m_MountedRotAngleOffset);
-	writer.NewDistinctProperty("InheritsVelWhenDetached", &Attachable::m_InheritsVelWhenDetached);
-	writer.NewDistinctProperty("InheritsAngularVelWhenDetached", &Attachable::m_InheritsAngularVelWhenDetached);
-	writer.NewDistinctProperty("CollidesWithTerrainWhileAttached", &Attachable::m_CollidesWithTerrainWhileAttached);
-	writer.NewDistinctProperty("IgnoresParticlesWhileAttached", &Attachable::m_IgnoresParticlesWhileAttached);
+	writer.NewProperty("InheritsRotAngle", &Attachable::m_InheritsRotAngle);
+	writer.NewProperty("InheritedRotAngleOffset", &Attachable::m_InheritedRotAngleOffset);
+	writer.NewProperty("InheritsFrame", &Attachable::m_InheritsFrame);
+	writer.NewProperty("MountedRotAngleOffset", &Attachable::m_MountedRotAngleOffset);
+	writer.NewProperty("InheritsVelWhenDetached", &Attachable::m_InheritsVelWhenDetached);
+	writer.NewProperty("InheritsAngularVelWhenDetached", &Attachable::m_InheritsAngularVelWhenDetached);
+	writer.NewProperty("CollidesWithTerrainWhileAttached", &Attachable::m_CollidesWithTerrainWhileAttached);
+	writer.NewProperty("IgnoresParticlesWhileAttached", &Attachable::m_IgnoresParticlesWhileAttached);
 	writer.NewPointerSequence("_ClearPieSlices", "AddPieSlice", &Attachable::m_PieSlices);
 
-	writer.NewDistinctProperty("GibWithParentChance", &Attachable::m_GibWithParentChance);
-	writer.NewDistinctProperty("ParentGibBlastStrengthMultiplier", &Attachable::m_ParentGibBlastStrengthMultiplier);
+	writer.NewProperty("GibWithParentChance", &Attachable::m_GibWithParentChance);
+	writer.NewProperty("ParentGibBlastStrengthMultiplier", &Attachable::m_ParentGibBlastStrengthMultiplier);
 
-	writer.NewDistinctProperty("InheritedRotAngleDegOffset", [](const Attachable& object) { return RadiansToDegrees(object.m_InheritedRotAngleOffset); });
+	writer.NewProperty("InheritedRotAngleDegOffset", [](const Attachable& object) { return RadiansToDegrees(object.m_InheritedRotAngleOffset); });
 
 	return 0;
 }

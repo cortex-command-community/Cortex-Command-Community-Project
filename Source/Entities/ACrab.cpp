@@ -335,15 +335,15 @@ template <typename WriterType> int ACrab::WriteTo(WriterType& writer) const {
 	writer.NewOptionalEntityPointerProperty("RFGFootGroup", &ACrab::m_pRFGFootGroup);
 	writer.NewOptionalEntityPointerProperty("RBGFootGroup", &ACrab::m_pRBGFootGroup);
 	writer.NewOptionalEntityPointerProperty("StrideSound", &ACrab::m_StrideSound);
-	writer.NewDistinctProperty("LStandLimbPath", [](const ACrab& object) -> const auto& { return object.m_Paths[LEFTSIDE][FGROUND][STAND]; });
-	writer.NewDistinctProperty("LWalkLimbPath", [](const ACrab& object) -> const auto& { return object.m_Paths[LEFTSIDE][FGROUND][WALK]; });
-	writer.NewDistinctProperty("LDislodgeLimbPath", [](const ACrab& object) -> const auto& { return object.m_Paths[LEFTSIDE][FGROUND][DISLODGE]; });
-	writer.NewDistinctProperty("RStandLimbPath", [](const ACrab& object) -> const auto& { return object.m_Paths[RIGHTSIDE][FGROUND][STAND]; });
-	writer.NewDistinctProperty("RWalkLimbPath", [](const ACrab& object) -> const auto& { return object.m_Paths[RIGHTSIDE][FGROUND][WALK]; });
-	writer.NewDistinctProperty("RDislodgeLimbPath", [](const ACrab& object) -> const auto& { return object.m_Paths[RIGHTSIDE][FGROUND][DISLODGE]; });
-	writer.NewDistinctProperty("AimRangeUpperLimit", &ACrab::m_AimRangeUpperLimit);
-	writer.NewDistinctProperty("AimRangeLowerLimit", &ACrab::m_AimRangeLowerLimit);
-	writer.NewDistinctProperty("LockMouseAimInput", &ACrab::m_LockMouseAimInput);
+	writer.NewProperty("LStandLimbPath", [](const ACrab& object) -> const auto& { return object.m_Paths[LEFTSIDE][FGROUND][STAND]; });
+	writer.NewProperty("LWalkLimbPath", [](const ACrab& object) -> const auto& { return object.m_Paths[LEFTSIDE][FGROUND][WALK]; });
+	writer.NewProperty("LDislodgeLimbPath", [](const ACrab& object) -> const auto& { return object.m_Paths[LEFTSIDE][FGROUND][DISLODGE]; });
+	writer.NewProperty("RStandLimbPath", [](const ACrab& object) -> const auto& { return object.m_Paths[RIGHTSIDE][FGROUND][STAND]; });
+	writer.NewProperty("RWalkLimbPath", [](const ACrab& object) -> const auto& { return object.m_Paths[RIGHTSIDE][FGROUND][WALK]; });
+	writer.NewProperty("RDislodgeLimbPath", [](const ACrab& object) -> const auto& { return object.m_Paths[RIGHTSIDE][FGROUND][DISLODGE]; });
+	writer.NewProperty("AimRangeUpperLimit", &ACrab::m_AimRangeUpperLimit);
+	writer.NewProperty("AimRangeLowerLimit", &ACrab::m_AimRangeLowerLimit);
+	writer.NewProperty("LockMouseAimInput", &ACrab::m_LockMouseAimInput);
 
 	return 0;
 }

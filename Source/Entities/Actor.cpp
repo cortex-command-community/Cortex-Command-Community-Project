@@ -403,56 +403,56 @@ template <typename WriterType> void Actor::WriteAIWaypoints(WriterType& writer) 
 	}
 
 	if (g_MovableMan.ValidMO(m_pMOMoveTarget)) {
-		writer.NewPropertyWithValue("AddAISceneWaypoint", m_pMOMoveTarget->GetPos());
+		writer.NewProperty("AddAISceneWaypoint", m_pMOMoveTarget->GetPos());
 	} else if (!m_MovePath.empty() || m_PathRequest) {
-		writer.NewPropertyWithValue("AddAISceneWaypoint", GetMovePathEnd());
+		writer.NewProperty("AddAISceneWaypoint", GetMovePathEnd());
 	}
 
 	for (const auto& [waypointPosition, waypointObject]: m_Waypoints) {
-		writer.NewPropertyWithValue("AddAISceneWaypoint", g_MovableMan.ValidMO(waypointObject) ? waypointObject->GetPos() : waypointPosition);
+		writer.NewProperty("AddAISceneWaypoint", g_MovableMan.ValidMO(waypointObject) ? waypointObject->GetPos() : waypointPosition);
 	}
 }
 
 template <typename WriterType> int Actor::WriteTo(WriterType& writer) const {
 	MOSRotating::WriteTo(writer);
 
-	writer.NewDistinctProperty("PlayerControllable", &Actor::m_PlayerControllable);
+	writer.NewProperty("PlayerControllable", &Actor::m_PlayerControllable);
 	writer.NewOptionalEntityPointerProperty("BodyHitSound", &Actor::m_BodyHitSound);
 	writer.NewOptionalEntityPointerProperty("AlarmSound", &Actor::m_AlarmSound);
 	writer.NewOptionalEntityPointerProperty("PainSound", &Actor::m_PainSound);
 	writer.NewOptionalEntityPointerProperty("DeathSound", &Actor::m_DeathSound);
 	writer.NewOptionalEntityPointerProperty("DeviceSwitchSound", &Actor::m_DeviceSwitchSound);
-	writer.NewDistinctProperty("Status", &Actor::m_Status);
-	writer.NewDistinctProperty("Health", &Actor::m_Health);
-	writer.NewDistinctProperty("MaxHealth", &Actor::m_MaxHealth);
-	writer.NewDistinctProperty("DeploymentID", &Actor::m_DeploymentID);
-	writer.NewDistinctProperty("ImpulseDamageThreshold", &Actor::m_TravelImpulseDamage);
-	writer.NewDistinctProperty("StableVelocityThreshold", &Actor::m_StableVel);
-	writer.NewDistinctProperty("StableRecoveryDelay", &Actor::m_StableRecoverDelay);
-	writer.NewDistinctProperty("CanRun", &Actor::m_CanRun);
-	writer.NewDistinctProperty("CrouchWalkSpeedMultiplier", &Actor::m_CrouchWalkSpeedMultiplier);
-	writer.NewDistinctProperty("GoldCarried", &Actor::m_GoldCarried);
-	writer.NewDistinctProperty("AimAngle", &Actor::m_AimAngle);
-	writer.NewDistinctProperty("AimRange", &Actor::m_AimRange);
-	writer.NewDistinctProperty("AimDistance", &Actor::m_AimDistance);
-	writer.NewDistinctProperty("SharpAimDelay", &Actor::m_SharpAimDelay);
-	writer.NewDistinctProperty("SightDistance", &Actor::m_SightDistance);
-	writer.NewDistinctProperty("Perceptiveness", &Actor::m_Perceptiveness);
-	writer.NewDistinctProperty("PainThreshold", &Actor::m_PainThreshold);
-	writer.NewDistinctProperty("CanRevealUnseen", &Actor::m_CanRevealUnseen);
-	writer.NewDistinctProperty("CharHeight", &Actor::m_CharHeight);
-	writer.NewDistinctProperty("HolsterOffset", &Actor::m_HolsterOffset);
-	writer.NewDistinctProperty("ReloadOffset", &Actor::m_ReloadOffset);
+	writer.NewProperty("Status", &Actor::m_Status);
+	writer.NewProperty("Health", &Actor::m_Health);
+	writer.NewProperty("MaxHealth", &Actor::m_MaxHealth);
+	writer.NewProperty("DeploymentID", &Actor::m_DeploymentID);
+	writer.NewProperty("ImpulseDamageThreshold", &Actor::m_TravelImpulseDamage);
+	writer.NewProperty("StableVelocityThreshold", &Actor::m_StableVel);
+	writer.NewProperty("StableRecoveryDelay", &Actor::m_StableRecoverDelay);
+	writer.NewProperty("CanRun", &Actor::m_CanRun);
+	writer.NewProperty("CrouchWalkSpeedMultiplier", &Actor::m_CrouchWalkSpeedMultiplier);
+	writer.NewProperty("GoldCarried", &Actor::m_GoldCarried);
+	writer.NewProperty("AimAngle", &Actor::m_AimAngle);
+	writer.NewProperty("AimRange", &Actor::m_AimRange);
+	writer.NewProperty("AimDistance", &Actor::m_AimDistance);
+	writer.NewProperty("SharpAimDelay", &Actor::m_SharpAimDelay);
+	writer.NewProperty("SightDistance", &Actor::m_SightDistance);
+	writer.NewProperty("Perceptiveness", &Actor::m_Perceptiveness);
+	writer.NewProperty("PainThreshold", &Actor::m_PainThreshold);
+	writer.NewProperty("CanRevealUnseen", &Actor::m_CanRevealUnseen);
+	writer.NewProperty("CharHeight", &Actor::m_CharHeight);
+	writer.NewProperty("HolsterOffset", &Actor::m_HolsterOffset);
+	writer.NewProperty("ReloadOffset", &Actor::m_ReloadOffset);
 	writer.NewPointerSequence("_ClearInventory", "AddInventory", &Actor::m_Inventory);
-	writer.NewDistinctProperty("MaxInventoryMass", &Actor::m_MaxInventoryMass);
-	writer.NewDistinctProperty("AIMode", &Actor::GetAIModeToWrite);
+	writer.NewProperty("MaxInventoryMass", &Actor::m_MaxInventoryMass);
+	writer.NewProperty("AIMode", &Actor::GetAIModeToWrite);
 	WriteAIWaypoints(writer);
 	writer.NewOptionalEntityPointerProperty("PieMenu", &Actor::m_PieMenu);
-	writer.NewDistinctProperty("Organic", &Actor::m_Organic);
-	writer.NewDistinctProperty("Mechanical", &Actor::m_Mechanical);
-	writer.NewDistinctProperty("AIBaseDigStrength", &Actor::m_AIBaseDigStrength);
+	writer.NewProperty("Organic", &Actor::m_Organic);
+	writer.NewProperty("Mechanical", &Actor::m_Mechanical);
+	writer.NewProperty("AIBaseDigStrength", &Actor::m_AIBaseDigStrength);
 
-	writer.NewDistinctProperty("PassengerSlots", &Actor::m_PassengerSlots);
+	writer.NewProperty("PassengerSlots", &Actor::m_PassengerSlots);
 
 	return 0;
 }

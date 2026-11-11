@@ -62,8 +62,8 @@ int Icon::ReadProperty(const std::string_view& propName, Reader& reader) {
 template <typename WriterType> int Icon::WriteTo(WriterType& writer) const {
 	Entity::WriteTo(writer);
 
-	writer.NewDistinctProperty("BitmapFile", &Icon::m_BitmapFile);
-	writer.NewDistinctProperty("FrameCount", &Icon::m_FrameCount);
+	writer.NewProperty("BitmapFile", &Icon::m_BitmapFile);
+	writer.NewProperty("FrameCount", &Icon::m_FrameCount);
 
 	return 0;
 }

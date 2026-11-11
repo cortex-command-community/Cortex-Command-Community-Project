@@ -169,18 +169,18 @@ template <typename WriterType> int Atom::WriteTo(WriterType& writer) const {
 	Serializable::WriteTo(writer);
 
 	if (!m_Offset.IsZero())
-		writer.NewPropertyWithValue("Offset", m_Offset);
+		writer.NewProperty("Offset", m_Offset);
 	if (!m_OriginalOffset.IsZero())
-		writer.NewPropertyWithValue("OriginalOffset", m_OriginalOffset);
+		writer.NewProperty("OriginalOffset", m_OriginalOffset);
 	if (m_Material != nullptr)
-		writer.NewPropertyWithValue("Material", m_Material);
+		writer.NewProperty("Material", m_Material);
 	if (m_TrailColor.GetR() != 0 || m_TrailColor.GetG() != 0 || m_TrailColor.GetB() != 0)
-		writer.NewPropertyWithValue("TrailColor", m_TrailColor);
+		writer.NewProperty("TrailColor", m_TrailColor);
 	if (m_TrailLength != 0) {
-		writer.NewPropertyWithValue("TrailLength", m_TrailLength);
+		writer.NewProperty("TrailLength", m_TrailLength);
 	}
 	if (m_TrailLengthVariation != 0.0F) {
-		writer.NewPropertyWithValue("TrailLengthVariation", m_TrailLengthVariation);
+		writer.NewProperty("TrailLengthVariation", m_TrailLengthVariation);
 	}
 
 	return 0;

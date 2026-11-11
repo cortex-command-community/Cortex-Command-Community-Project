@@ -197,15 +197,15 @@ Vector LimbPath::ToWorldSpace(const Vector& position) const {
 template <typename WriterType> int LimbPath::WriteTo(WriterType& writer) const {
 	Entity::WriteTo(writer);
 
-	writer.NewDistinctProperty("StartOffset", &LimbPath::m_Start);
-	writer.NewDistinctProperty("StartSegCount", &LimbPath::m_StartSegCount);
+	writer.NewProperty("StartOffset", &LimbPath::m_Start);
+	writer.NewProperty("StartSegCount", &LimbPath::m_StartSegCount);
 	writer.NewSequence("_ClearSegments", "AddSegment", &LimbPath::m_Segments);
-	writer.NewDistinctProperty("EndSegCount", &LimbPath::m_FootCollisionsDisabledSegment);
-	writer.NewDistinctProperty("SegmentEndedThreshold", &LimbPath::m_SegmentEndedThreshold);
-	writer.NewDistinctProperty("TravelSpeed", &LimbPath::m_TravelSpeed);
-	writer.NewDistinctProperty("BaseTravelSpeedMultiplier", &LimbPath::m_BaseTravelSpeedMultiplier);
-	writer.NewDistinctProperty("BaseScaleMultiplier", &LimbPath::m_BaseScaleMultiplier);
-	writer.NewDistinctProperty("PushForce", &LimbPath::m_PushForce);
+	writer.NewProperty("EndSegCount", &LimbPath::m_FootCollisionsDisabledSegment);
+	writer.NewProperty("SegmentEndedThreshold", &LimbPath::m_SegmentEndedThreshold);
+	writer.NewProperty("TravelSpeed", &LimbPath::m_TravelSpeed);
+	writer.NewProperty("BaseTravelSpeedMultiplier", &LimbPath::m_BaseTravelSpeedMultiplier);
+	writer.NewProperty("BaseScaleMultiplier", &LimbPath::m_BaseScaleMultiplier);
+	writer.NewProperty("PushForce", &LimbPath::m_PushForce);
 
 	return 0;
 }

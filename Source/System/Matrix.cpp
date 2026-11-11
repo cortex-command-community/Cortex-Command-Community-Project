@@ -69,7 +69,7 @@ int Matrix::ReadProperty(const std::string_view& propName, Reader& reader) {
 template <typename WriterType> int Matrix::WriteTo(WriterType& writer) const {
 	Serializable::WriteTo(writer);
 
-	writer.NewPropertyWithValue("AngleRadians", m_Rotation);
+	writer.NewProperty("AngleRadians", m_Rotation);
 
 	return 0;
 }

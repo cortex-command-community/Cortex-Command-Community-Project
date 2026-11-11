@@ -39,8 +39,8 @@ int Shader::ReadProperty(const std::string_view& propName, Reader& reader) {
 template <typename WriterType> int Shader::WriteTo(WriterType& writer) const {
 	Entity::WriteTo(writer);
 
-	writer.NewDistinctProperty("VertexShader", &Shader::m_VertexPath);
-	writer.NewDistinctProperty("FragmentShader", &Shader::m_FragmentPath);
+	writer.NewProperty("VertexShader", &Shader::m_VertexPath);
+	writer.NewProperty("FragmentShader", &Shader::m_FragmentPath);
 
 	return 0;
 }

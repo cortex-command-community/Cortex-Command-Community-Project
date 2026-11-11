@@ -247,19 +247,19 @@ int MetaMan::ReadProperty(const std::string_view& propName, Reader& reader) {
 template <typename WriterType> int MetaMan::WriteTo(WriterType& writer) const {
 	Serializable::WriteTo(writer);
 
-	writer.NewPropertyWithValue("GameState", m_GameState);
-	writer.NewPropertyWithValue("GameName", m_GameName);
-	writer.NewPropertyWithValue("Difficulty", m_Difficulty);
-	writer.NewPropertyWithValue("Team1AISkill", m_TeamAISkill[Activity::TeamOne]);
-	writer.NewPropertyWithValue("Team2AISkill", m_TeamAISkill[Activity::TeamTwo]);
-	writer.NewPropertyWithValue("Team3AISkill", m_TeamAISkill[Activity::TeamThree]);
-	writer.NewPropertyWithValue("Team4AISkill", m_TeamAISkill[Activity::TeamFour]);
+	writer.NewProperty("GameState", m_GameState);
+	writer.NewProperty("GameName", m_GameName);
+	writer.NewProperty("Difficulty", m_Difficulty);
+	writer.NewProperty("Team1AISkill", m_TeamAISkill[Activity::TeamOne]);
+	writer.NewProperty("Team2AISkill", m_TeamAISkill[Activity::TeamTwo]);
+	writer.NewProperty("Team3AISkill", m_TeamAISkill[Activity::TeamThree]);
+	writer.NewProperty("Team4AISkill", m_TeamAISkill[Activity::TeamFour]);
 
 	for (const MetaPlayer* metaPlayer: m_Players) {
-		writer.NewPropertyWithValue("AddPlayer", *metaPlayer);
+		writer.NewProperty("AddPlayer", *metaPlayer);
 	}
 
-	writer.NewPropertyWithValue("TeamCount", m_TeamCount);
+	writer.NewProperty("TeamCount", m_TeamCount);
 
 	if (m_TeamCount >= 1) {
 		writer.NewPropertyWithPresetReference("Team1Icon", &m_TeamIcons[Activity::TeamOne]);
@@ -274,25 +274,25 @@ template <typename WriterType> int MetaMan::WriteTo(WriterType& writer) const {
 		writer.NewPropertyWithPresetReference("Team4Icon", &m_TeamIcons[Activity::TeamFour]);
 	}
 
-	writer.NewPropertyWithValue("CurrentRound", m_CurrentRound);
+	writer.NewProperty("CurrentRound", m_CurrentRound);
 
 	for (const Scene* metaScene: m_Scenes) {
 		// Save the scene data to a good unique prefix for the Scene's layers' bitmap files as they are saved
 		// This should be handled separately from any .ini writing
 		//(*sItr)->SaveData(writer.GetFolderPath() + m_GameName + " - " + (*sItr)->GetPresetName(), false);
-		writer.NewPropertyWithValue("AddScene", metaScene);
+		writer.NewProperty("AddScene", metaScene);
 	}
 
-	writer.NewPropertyWithValue("RevealedScenes", m_RevealedScenes);
-	writer.NewPropertyWithValue("RevealRate", m_RevealRate);
-	writer.NewPropertyWithValue("RevealExtra", m_RevealExtra);
+	writer.NewProperty("RevealedScenes", m_RevealedScenes);
+	writer.NewProperty("RevealRate", m_RevealRate);
+	writer.NewProperty("RevealExtra", m_RevealExtra);
 
 	for (const GAScripted* metaOffensive: m_RoundOffensives) {
-		writer.NewPropertyWithValue("AddOffensive", metaOffensive);
+		writer.NewProperty("AddOffensive", metaOffensive);
 	}
 
-	writer.NewPropertyWithValue("CurrentOffensive", m_CurrentOffensive);
-	writer.NewPropertyWithValue("MetaGUI", m_pMetaGUI);
+	writer.NewProperty("CurrentOffensive", m_CurrentOffensive);
+	writer.NewProperty("MetaGUI", m_pMetaGUI);
 
 	return 0;
 }

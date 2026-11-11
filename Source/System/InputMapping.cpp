@@ -47,20 +47,20 @@ template <typename WriterType> int InputMapping::WriteTo(WriterType& writer) con
 	Serializable::WriteTo(writer);
 
 	if (m_JoyButtonMap < 0 || !m_DirectionMapped) {
-		writer.NewPropertyWithValue("KeyMap", m_KeyMap);
+		writer.NewProperty("KeyMap", m_KeyMap);
 	}
 
 	if (m_MouseButtonMap >= 0) {
-		writer.NewPropertyWithValue("MouseButtonMap", m_MouseButtonMap);
+		writer.NewProperty("MouseButtonMap", m_MouseButtonMap);
 	}
 
 	if (m_JoyButtonMap >= 0) {
-		writer.NewPropertyWithValue("JoyButtonMap", m_JoyButtonMap);
+		writer.NewProperty("JoyButtonMap", m_JoyButtonMap);
 	}
 
 	if (m_DirectionMapped) {
-		writer.NewPropertyWithValue("AxisMap", m_AxisMap);
-		writer.NewPropertyWithValue("DirectionMap", m_DirectionMap);
+		writer.NewProperty("AxisMap", m_AxisMap);
+		writer.NewProperty("DirectionMap", m_DirectionMap);
 	}
 
 	return 0;

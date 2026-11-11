@@ -111,14 +111,14 @@ template <typename WriterType> int DynamicSongSection::WriteTo(WriterType& write
 	Entity::WriteTo(writer);
 
 	writer.NewSequence("_ClearTransitionSoundContainers", "AddTransitionSoundContainer", &DynamicSongSection::m_TransitionSoundContainers);
-	writer.NewDistinctProperty("LastTransitionSoundContainerIndex", &DynamicSongSection::m_LastTransitionSoundContainerIndex);
+	writer.NewProperty("LastTransitionSoundContainerIndex", &DynamicSongSection::m_LastTransitionSoundContainerIndex);
 	writer.NewSequence("_ClearSoundContainers", "AddSoundContainer", &DynamicSongSection::m_SoundContainers);
-	writer.NewDistinctProperty("LastSoundContainerIndex", &DynamicSongSection::m_LastSoundContainerIndex);
-	if (writer.IsDistinct(&DynamicSongSection::m_SoundContainerSelectionCycleMode)) {
+	writer.NewProperty("LastSoundContainerIndex", &DynamicSongSection::m_LastSoundContainerIndex);
+	if (writer.ShouldWrite(&DynamicSongSection::m_SoundContainerSelectionCycleMode)) {
 		writer.NewProperty("SoundContainerSelectionCycleMode");
 		SaveSoundContainerSelectionCycleMode(writer, m_SoundContainerSelectionCycleMode);
 	}
-	writer.NewDistinctProperty("SectionType", &DynamicSongSection::m_SectionType);
+	writer.NewProperty("SectionType", &DynamicSongSection::m_SectionType);
 
 	return 0;
 }
@@ -268,7 +268,7 @@ int DynamicSong::ReadProperty(const std::string_view& propName, Reader& reader) 
 template <typename WriterType> int DynamicSong::WriteTo(WriterType& writer) const {
 	Entity::WriteTo(writer);
 
-	writer.NewDistinctProperty("DefaultSongSection", &DynamicSong::m_DefaultSongSection);
+	writer.NewProperty("DefaultSongSection", &DynamicSong::m_DefaultSongSection);
 	writer.NewSequence("_ClearSongSections", "AddSongSection", &DynamicSong::m_SongSections);
 
 	return 0;

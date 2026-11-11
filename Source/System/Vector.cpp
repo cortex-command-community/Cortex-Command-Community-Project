@@ -18,8 +18,8 @@ int Vector::ReadProperty(const std::string_view& propName, Reader& reader) {
 template <typename WriterType> int Vector::WriteTo(WriterType& writer) const {
 	Serializable::WriteTo(writer);
 
-	writer.NewPropertyWithValue("X", m_X);
-	writer.NewPropertyWithValue("Y", m_Y);
+	writer.NewProperty("X", m_X);
+	writer.NewProperty("Y", m_Y);
 
 	return 0;
 }

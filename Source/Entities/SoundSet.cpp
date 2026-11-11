@@ -66,23 +66,23 @@ template <typename WriterType> int SoundSet::WriteTo(WriterType& writer) const {
 		writer.NewProperty("AddSound");
 		writer.ObjectStart("ContentFile");
 
-		writer.NewPropertyWithValue("FilePath", soundData.SoundFile.GetDataPath());
+		writer.NewProperty("FilePath", soundData.SoundFile.GetDataPath());
 
 		if (!soundData.Offset.IsZero())
-			writer.NewPropertyWithValue("Offset", soundData.Offset);
+			writer.NewProperty("Offset", soundData.Offset);
 
 		if (soundData.MinimumAudibleDistance != 0.0F) {
-			writer.NewPropertyWithValue("MinimumAudibleDistance", soundData.MinimumAudibleDistance);
+			writer.NewProperty("MinimumAudibleDistance", soundData.MinimumAudibleDistance);
 		}
 		if (soundData.AttenuationStartDistance != -1.0F) {
-			writer.NewPropertyWithValue("AttenuationStartDistance", soundData.AttenuationStartDistance);
+			writer.NewProperty("AttenuationStartDistance", soundData.AttenuationStartDistance);
 		}
 
 		writer.ObjectEnd();
 	}
 
 	for (const SoundSet* subSoundSet: m_SubSoundSets) {
-		writer.NewPropertyWithValue("AddSoundSet", *subSoundSet);
+		writer.NewProperty("AddSoundSet", *subSoundSet);
 	}
 
 	return 0;

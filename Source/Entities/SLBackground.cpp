@@ -121,15 +121,15 @@ int SLBackground::ReadProperty(const std::string_view& propName, Reader& reader)
 template <typename WriterType> int SLBackground::WriteTo(WriterType& writer) const {
 	StaticSceneLayer::WriteTo(writer);
 
-	writer.NewDistinctProperty("FrameCount", &SLBackground::m_FrameCount);
-	writer.NewDistinctProperty("SpriteAnimMode", &SLBackground::m_SpriteAnimMode);
-	writer.NewDistinctProperty("SpriteAnimDuration", &SLBackground::m_SpriteAnimDuration);
-	writer.NewDistinctProperty("IsAnimatedManually", &SLBackground::m_IsAnimatedManually);
-	writer.NewDistinctProperty("AutoScrollStepInterval", &SLBackground::m_AutoScrollStepInterval);
-	writer.NewDistinctProperty("AutoScrollStep", &SLBackground::m_AutoScrollStep);
-	writer.NewDistinctProperty("IgnoreAutoScaling", &SLBackground::m_IgnoreAutoScale);
-	writer.NewDistinctProperty("CanAutoScrollX", &SLBackground::m_CanAutoScrollX);
-	writer.NewDistinctProperty("CanAutoScrollY", &SLBackground::m_CanAutoScrollY);
+	writer.NewProperty("FrameCount", &SLBackground::m_FrameCount);
+	writer.NewProperty("SpriteAnimMode", &SLBackground::m_SpriteAnimMode);
+	writer.NewProperty("SpriteAnimDuration", &SLBackground::m_SpriteAnimDuration);
+	writer.NewProperty("IsAnimatedManually", &SLBackground::m_IsAnimatedManually);
+	writer.NewProperty("AutoScrollStepInterval", &SLBackground::m_AutoScrollStepInterval);
+	writer.NewProperty("AutoScrollStep", &SLBackground::m_AutoScrollStep);
+	writer.NewProperty("IgnoreAutoScaling", &SLBackground::m_IgnoreAutoScale);
+	writer.NewProperty("CanAutoScrollX", &SLBackground::m_CanAutoScrollX);
+	writer.NewProperty("CanAutoScrollY", &SLBackground::m_CanAutoScrollY);
 
 	return 0;
 }

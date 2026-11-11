@@ -23,11 +23,11 @@ template <typename WriterType> int GenericSavedData::WriteTo(WriterType& writer)
 	Serializable::WriteTo(writer);
 
 	if (!m_SavedEncodedStrings.m_Data.empty())
-		writer.NewPropertyWithValue("EncodedStringValues", m_SavedEncodedStrings);
+		writer.NewProperty("EncodedStringValues", m_SavedEncodedStrings);
 	if (!m_SavedStrings.m_Data.empty())
-		writer.NewPropertyWithValue("StringValues", m_SavedStrings);
+		writer.NewProperty("StringValues", m_SavedStrings);
 	if (!m_SavedNumbers.m_Data.empty())
-		writer.NewPropertyWithValue("NumberValues", m_SavedNumbers);
+		writer.NewProperty("NumberValues", m_SavedNumbers);
 
 	return 0;
 }
@@ -88,7 +88,7 @@ template <typename WriterType> int GenericSavedData::GenericSavedEncodedStrings:
 	writer.WriteUnordered(m_Data, [&writer](const auto& entry) {
 		// Need to encode as URL, so it avoids = character
 		if (!entry.second.empty()) {
-			writer.NewPropertyWithValue(PropName(entry.first), base64_encode(entry.second, true));
+			writer.NewProperty(PropName(entry.first), base64_encode(entry.second, true));
 		}
 	});
 	return 0;
@@ -106,7 +106,7 @@ template <typename WriterType> int GenericSavedData::GenericSavedStrings::WriteT
 
 	writer.WriteUnordered(m_Data, [&writer](const auto& entry) {
 		if (!entry.second.empty()) {
-			writer.NewPropertyWithValue(PropName(entry.first), entry.second);
+			writer.NewProperty(PropName(entry.first), entry.second);
 		}
 	});
 	return 0;
@@ -124,7 +124,7 @@ int GenericSavedData::GenericSavedNumbers::ReadProperty(const std::string_view& 
 template <typename WriterType> int GenericSavedData::GenericSavedNumbers::WriteTo(WriterType& writer) const {
 	Serializable::WriteTo(writer);
 
-	writer.WriteUnordered(m_Data, [&writer](const auto& entry) { writer.NewPropertyWithValue(PropName(entry.first), entry.second); });
+	writer.WriteUnordered(m_Data, [&writer](const auto& entry) { writer.NewProperty(PropName(entry.first), entry.second); });
 
 	return 0;
 }

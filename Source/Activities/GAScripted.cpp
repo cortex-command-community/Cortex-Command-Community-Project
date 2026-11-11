@@ -121,8 +121,8 @@ int GAScripted::ReadProperty(const std::string_view& propName, Reader& reader) {
 template <typename WriterType> int GAScripted::WriteTo(WriterType& writer) const {
 	GameActivity::WriteTo(writer);
 
-	writer.NewDistinctProperty("ScriptPath", &GAScripted::m_ScriptPath);
-	writer.NewDistinctProperty("LuaClassName", &GAScripted::m_LuaClassName);
+	writer.NewProperty("ScriptPath", &GAScripted::m_ScriptPath);
+	writer.NewProperty("LuaClassName", &GAScripted::m_LuaClassName);
 	writer.NewPointerSequence("_ClearPieSlices", "AddPieSlice", &GAScripted::m_PieSlicesToAdd);
 
 	writer.NewDistinctCollection("_ClearRequiredAreas", "AddRequiredArea", &GAScripted::m_RequiredAreas);

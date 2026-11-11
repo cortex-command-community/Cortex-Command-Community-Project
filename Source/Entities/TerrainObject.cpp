@@ -101,10 +101,10 @@ int TerrainObject::ReadProperty(const std::string_view& propName, Reader& reader
 template <typename WriterType> int TerrainObject::WriteTo(WriterType& writer) const {
 	SceneObject::WriteTo(writer);
 
-	writer.NewDistinctProperty("FGColorFile", &TerrainObject::m_FGColorFile);
-	writer.NewDistinctProperty("BGColorFile", &TerrainObject::m_BGColorFile);
-	writer.NewDistinctProperty("MaterialFile", &TerrainObject::m_MaterialFile);
-	writer.NewDistinctProperty("BitmapOffset", &TerrainObject::m_BitmapOffset);
+	writer.NewProperty("FGColorFile", &TerrainObject::m_FGColorFile);
+	writer.NewProperty("BGColorFile", &TerrainObject::m_BGColorFile);
+	writer.NewProperty("MaterialFile", &TerrainObject::m_MaterialFile);
+	writer.NewProperty("BitmapOffset", &TerrainObject::m_BitmapOffset);
 	writer.NewSequence("_ClearChildObjects", "AddChildObject", &TerrainObject::m_ChildObjects);
 
 	return 0;

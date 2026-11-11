@@ -79,17 +79,17 @@ template <typename WriterType> int ACraft::Exit::WriteTo(WriterType& writer) con
 	Serializable::WriteTo(writer);
 
 	if (!m_Offset.IsZero())
-		writer.NewPropertyWithValue("Offset", m_Offset);
+		writer.NewProperty("Offset", m_Offset);
 	if (!m_Velocity.IsZero())
-		writer.NewPropertyWithValue("Velocity", m_Velocity);
+		writer.NewProperty("Velocity", m_Velocity);
 	if (m_VelSpread != 0.2F) {
-		writer.NewPropertyWithValue("VelocitySpread", m_VelSpread);
+		writer.NewProperty("VelocitySpread", m_VelSpread);
 	}
 	if (m_Radius != 10.0F) {
-		writer.NewPropertyWithValue("Radius", m_Radius);
+		writer.NewProperty("Radius", m_Radius);
 	}
 	if (m_Range != 35.0F) {
-		writer.NewPropertyWithValue("Range", m_Range);
+		writer.NewProperty("Range", m_Range);
 	}
 
 	return 0;
@@ -311,14 +311,14 @@ template <typename WriterType> int ACraft::WriteTo(WriterType& writer) const {
 	writer.NewOptionalEntityPointerProperty("HatchCloseSound", &ACraft::m_HatchCloseSound);
 	writer.NewOptionalEntityPointerProperty("CrashSound", &ACraft::m_CrashSound);
 	writer.NewSequence("_ClearExits", "AddExit", &ACraft::m_Exits);
-	writer.NewDistinctProperty("HatchDelay", &ACraft::m_HatchDelay);
-	writer.NewDistinctProperty("DeliveryDelayMultiplier", &ACraft::m_DeliveryDelayMultiplier);
-	writer.NewDistinctProperty("ExitInterval", &ACraft::m_ExitInterval);
-	writer.NewDistinctProperty("CanLand", &ACraft::m_LandingCraft);
-	writer.NewDistinctProperty("CanEnterOrbit", &ACraft::m_CanEnterOrbit);
-	writer.NewDistinctProperty("MaxPassengers", &ACraft::m_MaxPassengers);
-	writer.NewDistinctProperty("ScuttleIfFlippedTime", &ACraft::m_ScuttleIfFlippedTime);
-	writer.NewDistinctProperty("ScuttleOnDeath", &ACraft::m_ScuttleOnDeath);
+	writer.NewProperty("HatchDelay", &ACraft::m_HatchDelay);
+	writer.NewProperty("DeliveryDelayMultiplier", &ACraft::m_DeliveryDelayMultiplier);
+	writer.NewProperty("ExitInterval", &ACraft::m_ExitInterval);
+	writer.NewProperty("CanLand", &ACraft::m_LandingCraft);
+	writer.NewProperty("CanEnterOrbit", &ACraft::m_CanEnterOrbit);
+	writer.NewProperty("MaxPassengers", &ACraft::m_MaxPassengers);
+	writer.NewProperty("ScuttleIfFlippedTime", &ACraft::m_ScuttleIfFlippedTime);
+	writer.NewProperty("ScuttleOnDeath", &ACraft::m_ScuttleOnDeath);
 
 	return 0;
 }

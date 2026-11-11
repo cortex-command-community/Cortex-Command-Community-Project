@@ -125,21 +125,21 @@ int PieSlice::ReadProperty(const std::string_view& propName, Reader& reader) {
 template <typename WriterType> int PieSlice::WriteTo(WriterType& writer) const {
 	Entity::WriteTo(writer);
 
-	writer.NewDistinctProperty("Type", [](const PieSlice& object) { return static_cast<int>(object.m_Type); });
-	writer.NewDistinctProperty("Direction", [](const PieSlice& object) { return static_cast<int>(object.m_Direction); });
+	writer.NewProperty("Type", [](const PieSlice& object) { return static_cast<int>(object.m_Type); });
+	writer.NewProperty("Direction", [](const PieSlice& object) { return static_cast<int>(object.m_Direction); });
 
-	writer.NewDistinctProperty("Enabled", &PieSlice::m_Enabled);
+	writer.NewProperty("Enabled", &PieSlice::m_Enabled);
 	writer.NewEntityPointerProperty("Icon", &PieSlice::m_Icon);
 
 	if (m_LuabindFunctionObject && !m_FunctionName.empty()) {
-		writer.NewPropertyWithValue("ScriptPath", m_LuabindFunctionObject->GetFilePath());
-		writer.NewPropertyWithValue("FunctionName", m_FunctionName);
+		writer.NewProperty("ScriptPath", m_LuabindFunctionObject->GetFilePath());
+		writer.NewProperty("FunctionName", m_FunctionName);
 	}
 
 	writer.NewOptionalEntityPointerProperty("SubPieMenu", &PieSlice::m_SubPieMenu);
 
-	writer.NewDistinctProperty("CanBeMiddleSlice", &PieSlice::m_CanBeMiddleSlice);
-	writer.NewDistinctProperty("DrawFlippedToMatchAbsoluteAngle", &PieSlice::m_DrawFlippedToMatchAbsoluteAngle);
+	writer.NewProperty("CanBeMiddleSlice", &PieSlice::m_CanBeMiddleSlice);
+	writer.NewProperty("DrawFlippedToMatchAbsoluteAngle", &PieSlice::m_DrawFlippedToMatchAbsoluteAngle);
 
 	return 0;
 }
