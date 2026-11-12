@@ -76,7 +76,7 @@ namespace RTE {
 			SerializableOverrideMethods;
 
 			static const std::string c_TechAll; //!< The team tech that stands for every tech.
-			static const std::string c_TechRandom; //!< The team tech that stands for a tech picked at random each time the Configuration is applied.
+			static const std::string c_TechRandom; //!< The team tech that stands for a tech picked at random when the Configuration is applied.
 
 #pragma region Creation
 			/// Constructor method used to instantiate a Configuration object in system memory.
@@ -563,7 +563,7 @@ namespace RTE {
 		Configuration GetAllowedConfiguration(const Configuration& configuration) const;
 
 		/// Sets this GameActivity up to be started with a Configuration, as far as this GameActivity allows it, see GetAllowedConfiguration.
-		/// This is to be done to a fresh copy of a GameActivity preset. A team tech of Configuration::c_TechRandom is picked here, so applying again picks again.
+		/// This is to be done to a fresh copy of a GameActivity preset. A team tech of Configuration::c_TechRandom is picked here.
 		/// Whether the Scene's units are deployed is not for the GameActivity, so it is not applied here but in ActivityMan::SetStartActivity.
 		/// @param configuration The Configuration to set this GameActivity up with.
 		void ApplyConfiguration(const Configuration& configuration);
