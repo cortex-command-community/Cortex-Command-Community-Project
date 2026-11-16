@@ -462,6 +462,11 @@ void LuaStateWrapper::ClearUserModuleCache() {
 }
 
 void LuaStateWrapper::ClearLuaScriptCache() {
+	for (auto& [scriptPath, script]: m_ScriptCache) {
+		for (auto& [functionName, functionObject]: script.functionNamesAndObjects) {
+			delete functionObject;
+		}
+	}
 	m_ScriptCache.clear();
 }
 
