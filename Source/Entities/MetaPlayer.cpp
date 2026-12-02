@@ -107,15 +107,12 @@ template <typename WriterType> int MetaPlayer::WriteTo(WriterType& writer) const
 	writer.NewProperty("InGamePlayer", &MetaPlayer::m_InGamePlayer);
 	writer.NewProperty("Aggressiveness", &MetaPlayer::m_Aggressiveness);
 	writer.NewProperty("GameOverRound", &MetaPlayer::m_GameOverRound);
-
 	writer.NewProperty("NativeTechModule", [](const MetaPlayer& object) { return g_PresetMan.GetDataModule(object.m_NativeTechModule)->GetFileName(); });
-
 	writer.NewProperty("NativeCostMultiplier", &MetaPlayer::m_NativeCostMult);
 	writer.NewProperty("ForeignCostMultiplier", &MetaPlayer::m_ForeignCostMult);
 	writer.NewProperty("BrainPool", &MetaPlayer::m_BrainPool);
 	writer.NewProperty("Funds", &MetaPlayer::m_Funds);
 	writer.NewProperty("OffensiveBudget", &MetaPlayer::m_OffensiveBudget);
-
 	writer.NewProperty("OffensiveTarget", [](const MetaPlayer& object) { return object.m_OffensiveTarget.empty() ? "None" : object.m_OffensiveTarget; });
 
 	return 0;

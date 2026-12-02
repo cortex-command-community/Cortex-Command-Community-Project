@@ -69,7 +69,6 @@ template <typename WriterType> int SoundSet::WriteTo(WriterType& writer) const {
 	for (const SoundData& soundData: m_SoundData) {
 		writer.NewProperty("AddSound");
 		writer.ObjectStart("ContentFile");
-
 		writer.NewProperty("FilePath", soundData.SoundFile.GetDataPath());
 
 		if (!soundData.Offset.IsZero())

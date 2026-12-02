@@ -205,11 +205,9 @@ template <typename WriterType> int BunkerAssemblyScheme::WriteTo(WriterType& wri
 
 	writer.NewProperty("BitmapFile", &BunkerAssemblyScheme::m_BitmapFile);
 	writer.NewSequence("_ClearChildObjects", "AddChildObject", &BunkerAssemblyScheme::m_ChildObjects);
-
 	writer.NewProperty("Limit", &BunkerAssemblyScheme::m_Limit);
 	writer.NewProperty("OneTypePerScene", &BunkerAssemblyScheme::m_IsOneTypePerScene);
 	writer.NewProperty("MaxDeployments", &BunkerAssemblyScheme::m_MaxDeployments);
-
 	writer.NewProperty("SymmetricScheme", &BunkerAssemblyScheme::m_SymmetricScheme);
 	writer.NewProperty("AssemblyGroup", &BunkerAssemblyScheme::m_AssemblyGroup);
 

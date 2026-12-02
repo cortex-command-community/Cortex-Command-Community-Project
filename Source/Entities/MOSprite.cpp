@@ -220,7 +220,6 @@ template <typename WriterType> int MOSprite::WriteTo(WriterType& writer) const {
 	writer.NewProperty("SettleMaterialDisabled", &MOSprite::m_SettleMaterialDisabled);
 	writer.NewPresetReferenceProperty("EntryWound", &MOSprite::m_pEntryWound);
 	writer.NewPresetReferenceProperty("ExitWound", &MOSprite::m_pExitWound);
-
 	writer.NewProperty("ForcedHFlip", &MOSprite::m_ForcedHFlip);
 
 	if (writer.ShouldWrite([](const MOSprite& object) { return object.m_IconFile.GetDataPath(); })) {

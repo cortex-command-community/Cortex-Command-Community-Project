@@ -154,7 +154,6 @@ template <typename WriterType> int SceneLayerImpl<TRACK_DRAWINGS, STATIC_TEXTURE
 	Entity::WriteTo(writer);
 
 	writer.NewProperty("BitmapFile", &SceneLayerImpl<TRACK_DRAWINGS, STATIC_TEXTURE>::m_BitmapFile);
-
 	writer.NewProperty("WrapX", &SceneLayerImpl<TRACK_DRAWINGS, STATIC_TEXTURE>::m_WrapX);
 	writer.NewProperty("WrapY", &SceneLayerImpl<TRACK_DRAWINGS, STATIC_TEXTURE>::m_WrapY);
 	writer.NewProperty("DrawTransparent", &SceneLayerImpl<TRACK_DRAWINGS, STATIC_TEXTURE>::m_DrawMasked);

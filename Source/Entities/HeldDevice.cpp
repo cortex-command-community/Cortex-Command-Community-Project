@@ -238,6 +238,7 @@ template <typename WriterType> int HeldDevice::WriteTo(WriterType& writer) const
 	if (m_IsUnPickupable && writer.ShouldWrite(&HeldDevice::m_IsUnPickupable)) {
 		writer.NewProperty("PickupableBy", "None");
 	}
+	
 	if (writer.ShouldWrite(&HeldDevice::m_PickupableByPresetNames)) {
 		WritePickupableBy(writer, m_PickupableByPresetNames);
 	}

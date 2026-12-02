@@ -435,9 +435,7 @@ template <typename WriterType> int MovableObject::WriteTo(WriterType& writer) co
 	writer.NewProperty("Velocity", &MovableObject::m_Vel);
 	writer.NewProperty("Scale", &MovableObject::m_Scale);
 	writer.NewProperty("GlobalAccScalar", &MovableObject::m_GlobalAccScalar);
-
 	writer.NewProperty("AirResistance", [](const MovableObject& object) { return object.m_AirResistance * 0.01666F; });
-
 	writer.NewProperty("AirThreshold", &MovableObject::m_AirThreshold);
 	writer.NewProperty("PinStrength", &MovableObject::m_PinStrength);
 	writer.NewProperty("RestThreshold", &MovableObject::m_RestThreshold);

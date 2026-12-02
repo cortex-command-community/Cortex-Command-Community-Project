@@ -1107,8 +1107,6 @@ int Scene::ReadProperty(const std::string_view& propName, Reader& reader) {
 template <typename WriterType> int Scene::WriteTo(WriterType& writer) const {
 	Entity::WriteTo(writer);
 
-	bool doFullGameSave = !dynamic_cast<EditorActivity*>(g_ActivityMan.GetActivity());
-
 	writer.NewProperty("LocationOnPlanet", &Scene::m_Location);
 	writer.NewProperty("MetagamePlayable", &Scene::m_MetagamePlayable);
 	writer.NewProperty("PreviewBitmapFile", &Scene::m_PreviewBitmapFile);

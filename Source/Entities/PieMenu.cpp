@@ -231,6 +231,7 @@ template <typename WriterType> int PieMenu::WriteTo(WriterType& writer) const {
 	writer.NewProperty("BackgroundColor", &PieMenu::m_BackgroundColor);
 	writer.NewProperty("BackgroundBorderColor", &PieMenu::m_BackgroundBorderColor);
 	writer.NewProperty("SelectedItemBackgroundColor", &PieMenu::m_SelectedItemBackgroundColor);
+	// TODO: This doesn't exactly work for reasons that probably have more to do with PieSlice
 	writer.NewPointerSequence("_ClearPieSlices", "AddPieSlice", &PieMenu::m_CurrentPieSlices, [](const PieMenu& owner, const PieSlice* slice) {
 		return slice->GetOriginalSource() == owner.m_Owner;
 	});

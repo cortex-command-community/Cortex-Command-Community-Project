@@ -451,7 +451,6 @@ template <typename WriterType> int Actor::WriteTo(WriterType& writer) const {
 	writer.NewProperty("Organic", &Actor::m_Organic);
 	writer.NewProperty("Mechanical", &Actor::m_Mechanical);
 	writer.NewProperty("AIBaseDigStrength", &Actor::m_AIBaseDigStrength);
-
 	writer.NewProperty("PassengerSlots", &Actor::m_PassengerSlots);
 
 	return 0;

@@ -260,7 +260,6 @@ template <typename WriterType> int Activity::WriteTo(WriterType& writer) const {
 
 		// A player's team is also what marks them active or not when read, so it's written if either differs, and never for a player inactive in both.
 		writer.NewProperty(PropName("TeamOfPlayer" + playerNum), [player](const Activity& object) { return object.m_IsActive[player] ? object.m_Team[player] : static_cast<int>(Teams::NoTeam); });
-
 		writer.NewProperty(PropName("FundsContributionOfPlayer" + playerNum), [player](const Activity& object) { return object.m_FundsContribution[player]; });
 		writer.NewProperty(PropName("TeamFundsShareOfPlayer" + playerNum), [player](const Activity& object) { return object.m_TeamFundsShare[player]; });
 		writer.NewProperty(PropName("Player" + playerNum + "IsHuman"), [player](const Activity& object) { return object.m_IsHuman[player]; });
@@ -280,7 +279,6 @@ template <typename WriterType> int Activity::WriteTo(WriterType& writer) const {
 	}
 
 	writer.NewProperty("GenericSavedValues", &Activity::m_SavedValues);
-
 	writer.NewProperty("ShowInMenus", &Activity::m_ShowInMenus);
 	writer.NewProperty("HumansCanSpectate", &Activity::m_HumansCanSpectate);
 

@@ -187,9 +187,7 @@ template <typename WriterType> int Attachable::WriteTo(WriterType& writer) const
 	writer.NewProperty("JointOffset", &Attachable::m_JointOffset);
 	writer.NewPresetReferenceProperty("BreakWound", &Attachable::m_BreakWound);
 	writer.NewPresetReferenceProperty("ParentBreakWound", &Attachable::m_ParentBreakWound);
-
 	writer.NewProperty("InheritsHFlipped", [](const Attachable& object) { return ((object.m_InheritsHFlipped == 0 || object.m_InheritsHFlipped == 1) ? object.m_InheritsHFlipped : 2); });
-
 	writer.NewProperty("InheritsRotAngle", &Attachable::m_InheritsRotAngle);
 	writer.NewProperty("InheritedRotAngleOffset", &Attachable::m_InheritedRotAngleOffset);
 	writer.NewProperty("InheritsFrame", &Attachable::m_InheritsFrame);
@@ -199,10 +197,8 @@ template <typename WriterType> int Attachable::WriteTo(WriterType& writer) const
 	writer.NewProperty("CollidesWithTerrainWhileAttached", &Attachable::m_CollidesWithTerrainWhileAttached);
 	writer.NewProperty("IgnoresParticlesWhileAttached", &Attachable::m_IgnoresParticlesWhileAttached);
 	writer.NewPointerSequence("_ClearPieSlices", "AddPieSlice", &Attachable::m_PieSlices);
-
 	writer.NewProperty("GibWithParentChance", &Attachable::m_GibWithParentChance);
 	writer.NewProperty("ParentGibBlastStrengthMultiplier", &Attachable::m_ParentGibBlastStrengthMultiplier);
-
 	writer.NewProperty("InheritedRotAngleDegOffset", [](const Attachable& object) { return RadiansToDegrees(object.m_InheritedRotAngleOffset); });
 
 	return 0;

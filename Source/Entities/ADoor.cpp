@@ -170,10 +170,8 @@ template <typename WriterType> int ADoor::WriteTo(WriterType& writer) const {
 	writer.NewOptionalEntityPointerProperty("Door", &ADoor::m_Door);
 	writer.NewProperty("OpenOffset", &ADoor::m_OpenOffset);
 	writer.NewProperty("ClosedOffset", &ADoor::m_ClosedOffset);
-
 	writer.NewProperty("OpenAngle", [](const ADoor& object) { return Matrix(object.m_OpenAngle); });
 	writer.NewProperty("ClosedAngle", [](const ADoor& object) { return Matrix(object.m_ClosedAngle); });
-
 	writer.NewProperty("DoorMoveTime", &ADoor::m_DoorMoveTime);
 	writer.NewProperty("ClosedByDefault", &ADoor::m_ClosedByDefault);
 	writer.NewProperty("ResetDefaultDelay", &ADoor::m_ResetToDefaultStateDelay);

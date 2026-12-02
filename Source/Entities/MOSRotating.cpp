@@ -358,9 +358,11 @@ template <typename WriterType> int MOSRotating::WriteTo(WriterType& writer) cons
 			writer.NewOptionalEntityPointerProperty("DeepGroup", &MOSRotating::m_pDeepGroup);
 		}
 	}
+
 	writer.NewProperty("DeepCheck", &MOSRotating::m_DeepCheck);
 	writer.NewProperty("OrientToVel", &MOSRotating::m_OrientToVel);
 	writer.NewPointerSequence("_ClearWounds", "AddWound", &MOSRotating::m_Wounds);
+	// TODO: I'm not gonna lie this seems kind of dumb.
 	writer.NewPointerSequence("_ClearAttachables", "AddAttachable", &MOSRotating::m_Attachables, [](const MOSRotating& owner, const Attachable* attachable) {
 		return !owner.AttachableIsHardcoded(attachable);
 	});
@@ -372,7 +374,6 @@ template <typename WriterType> int MOSRotating::WriteTo(WriterType& writer) cons
 	writer.NewProperty("EffectOnGib", &MOSRotating::m_EffectOnGib);
 	writer.NewProperty("DamageMultiplier", &MOSRotating::m_DamageMultiplier);
 	writer.NewProperty("_NoSetDamageMultiplier", &MOSRotating::m_NoSetDamageMultiplier);
-
 	writer.NewProperty("GibBlastStrength", &MOSRotating::m_GibBlastStrength);
 	writer.NewProperty("GibScreenShakeAmount", &MOSRotating::m_GibScreenShakeAmount);
 	writer.NewProperty("WoundCountAffectsImpulseLimitRatio", &MOSRotating::m_WoundCountAffectsImpulseLimitRatio);

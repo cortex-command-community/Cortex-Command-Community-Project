@@ -129,15 +129,19 @@ template <typename WriterType> int Loadout::WriteTo(WriterType& writer) const {
 				writer.NewProperty("_ClearCargoItems", 1);
 			}
 		}
+		
 		std::vector<std::pair<size_t, MissingPreset>>::const_iterator missingItem = m_MissingCargoItems.begin();
 		size_t foundItemCount = 0;
+
 		for (const SceneObject* cargoItem: m_CargoItems) {
 			for (; missingItem != m_MissingCargoItems.end() && missingItem->first <= foundItemCount; ++missingItem) {
 				writePresetName("AddCargoItem", missingItem->second.ClassName, missingItem->second.PresetName);
 			}
+
 			writePresetName("AddCargoItem", cargoItem->GetClassName(), cargoItem->GetModuleAndPresetName());
 			++foundItemCount;
 		}
+
 		for (; missingItem != m_MissingCargoItems.end(); ++missingItem) {
 			writePresetName("AddCargoItem", missingItem->second.ClassName, missingItem->second.PresetName);
 		}

@@ -127,7 +127,6 @@ template <typename WriterType> int PieSlice::WriteTo(WriterType& writer) const {
 
 	writer.NewProperty("Type", [](const PieSlice& object) { return static_cast<int>(object.m_Type); });
 	writer.NewProperty("Direction", [](const PieSlice& object) { return static_cast<int>(object.m_Direction); });
-
 	writer.NewProperty("Enabled", &PieSlice::m_Enabled);
 	writer.NewEntityPointerProperty("Icon", &PieSlice::m_Icon);
 
@@ -137,7 +136,6 @@ template <typename WriterType> int PieSlice::WriteTo(WriterType& writer) const {
 	}
 
 	writer.NewOptionalEntityPointerProperty("SubPieMenu", &PieSlice::m_SubPieMenu);
-
 	writer.NewProperty("CanBeMiddleSlice", &PieSlice::m_CanBeMiddleSlice);
 	writer.NewProperty("DrawFlippedToMatchAbsoluteAngle", &PieSlice::m_DrawFlippedToMatchAbsoluteAngle);
 

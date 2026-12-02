@@ -197,7 +197,6 @@ template <typename WriterType> int ACRocket::WriteTo(WriterType& writer) const {
 	writer.NewProperty("LoweredGearLimbPath", [](const ACRocket& object) -> const auto& { return object.m_Paths[RIGHT][LOWERED]; });
 	writer.NewProperty("LoweringGearLimbPath", [](const ACRocket& object) -> const auto& { return object.m_Paths[RIGHT][LOWERING]; });
 	writer.NewProperty("RaisingGearLimbPath", [](const ACRocket& object) -> const auto& { return object.m_Paths[RIGHT][RAISING]; });
-	
 	writer.NewProperty("MaxGimbalAngle", [](const ACRocket& object) { return object.m_MaxGimbalAngle / (c_PI / 180.0F); });
 
 	return 0;

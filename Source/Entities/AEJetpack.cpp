@@ -89,10 +89,8 @@ template <typename WriterType> int AEJetpack::WriteTo(WriterType& writer) const 
 	AEmitter::WriteTo(writer);
 
 	writer.NewProperty("JetpackType", [](const AEJetpack& object) { return std::string(object.m_JetpackType == JetpackType::JumpPack ? "JumpPack" : "Standard"); });
-
 	// Convert to seconds
 	writer.NewProperty("JumpTime", [](const AEJetpack& object) { return object.m_JetTimeTotal / 1000.0f; });
-
 	writer.NewProperty("JumpReplenishRate", &AEJetpack::m_JetReplenishRate);
 	writer.NewProperty("MinimumFuelRatio", &AEJetpack::m_MinimumFuelRatio);
 	writer.NewProperty("JumpAngleRange", &AEJetpack::m_JetAngleRange);

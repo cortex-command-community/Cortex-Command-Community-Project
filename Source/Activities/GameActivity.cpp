@@ -259,6 +259,7 @@ int GameActivity::ReadProperty(const std::string_view& propName, Reader& reader)
 	                });
 	MatchForwards("SpecialBehaviour_StartingGold") MatchProperty("_StartingGold", { reader >> m_StartingGold; });
 	MatchForwards("SpecialBehaviour_FogOfWarEnabled") MatchProperty("_FogOfWarEnabled", { reader >> m_FogOfWarEnabled; });
+	MatchProperty("_RequireClearPathToOrbitEnabled", { reader >> m_RequireClearPathToOrbit; });
 
 	EndPropertyList;
 }
@@ -298,17 +299,15 @@ template <typename WriterType> int GameActivity::WriteTo(WriterType& writer) con
 	writer.NewProperty("CPUTeam", m_CPUTeam);
 	writer.NewProperty("DeliveryDelay", m_DeliveryDelay);
 	writer.NewProperty("BuyMenuEnabled", m_BuyMenuEnabled);
-
 	writer.NewProperty("_StartingGold", m_StartingGold);
 	writer.NewProperty("_FogOfWarEnabled", m_FogOfWarEnabled);
+	writer.NewProperty("_RequireClearPathToOrbitEnabled", m_RequireClearPathToOrbit);
 
 	for (int team = Teams::TeamOne; team < Teams::MaxTeamCount; ++team) {
 		for (const Delivery& delivery: m_Deliveries[team]) {
 			writer.NewProperty("AddDelivery", delivery);
 		}
-	}
-
-	for (int team = Teams::TeamOne; team < Teams::MaxTeamCount; team++) {
+		
 		writer.NewProperty(PropName("Team" + std::to_string(team + 1) + "Tech"), GetTeamTech(team));
 	}
 

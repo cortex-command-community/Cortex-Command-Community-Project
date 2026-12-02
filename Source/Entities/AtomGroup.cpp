@@ -195,9 +195,7 @@ template <typename WriterType> int AtomGroup::WriteTo(WriterType& writer) const 
 	}
 
 	writer.NewProperty("JointOffset", &AtomGroup::m_JointOffset);
-
 	writer.NewProperty("AreaDistributionType", [](const AtomGroup& object) { return static_cast<std::underlying_type_t<AreaDistributionType>>(object.m_AreaDistributionType); });
-
 	writer.NewProperty("AreaDistributionSurfaceAreaMultiplier", &AtomGroup::m_AreaDistributionSurfaceAreaMultiplier);
 
 	return 0;

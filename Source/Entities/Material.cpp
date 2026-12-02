@@ -119,7 +119,6 @@ template <typename WriterType> int Material::WriteTo(WriterType& writer) const {
 	writer.NewProperty("UseOwnColor", &Material::m_UseOwnColor);
 	writer.NewProperty("FGTextureFile", &Material::m_FGTextureFile);
 	writer.NewProperty("BGTextureFile", &Material::m_BGTextureFile);
-
 	writer.NewProperty("Index", &Material::m_Index);
 
 	return 0;

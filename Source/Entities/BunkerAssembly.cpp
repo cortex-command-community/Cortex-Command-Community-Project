@@ -218,36 +218,40 @@ template <typename WriterType> int BunkerAssembly::WriteTo(WriterType& writer) c
 	writer.NewProperty("ParentScheme", &BunkerAssembly::m_ParentAssemblyScheme);
 
 	// Placed objects can't be cleared, so they're only written against a reference that has none. A copy of a preset already has the preset's.
+	// ShouldWrite is used here to ask whether the reference has any: this has some, so it only differs in being empty if the reference is. A hash writes them all.
+	// TODO: AddPlacedObject draws each terrain object into the bitmaps and adds its child objects as it takes it in, so there's no way to undo it, and a copy's presentation bitmap
+	// is the preset's own, which a further PlaceObject would draw on. The bitmaps and child objects could be made from the placed objects when they're needed, so that placed objects
+	// can be cleared and compared like any other list. Until then, whatever differs in a copy's placed objects isn't saved. The reader also depends on ParentScheme, which makes the
+	// presentation bitmap, being written before them.
 	if (m_PlacedObjects.empty() || !writer.ShouldWrite([](const BunkerAssembly& object) { return object.m_PlacedObjects.empty(); })) {
 		return 0;
 	}
+
 	for (std::list<SceneObject*>::const_iterator oItr = m_PlacedObjects.begin(); oItr != m_PlacedObjects.end(); ++oItr) {
 		writer.NewProperty("PlaceObject");
 		writer.ObjectStart((*oItr)->GetClassName());
 		writer.NewProperty("CopyOf", (*oItr)->GetModuleAndPresetName());
-
 		writer.NewProperty("Position", (*oItr)->GetPos());
 
 		// Only write certain properties if they are applicable to the type of SceneObject being written
-		MOSRotating* pSpriteObj = dynamic_cast<MOSRotating*>(*oItr);
-		if (pSpriteObj) {
+		if (MOSRotating* pSpriteObj = dynamic_cast<MOSRotating*>(*oItr)) {
 			writer.NewProperty("HFlipped", pSpriteObj->IsHFlipped());
-			Actor* pActor = dynamic_cast<Actor*>(pSpriteObj);
-			if (pActor) {
+
+			if (Actor* pActor = dynamic_cast<Actor*>(pSpriteObj)) {
 				writer.NewProperty("Team", pActor->GetTeam());
+
 				// Rotation of doors is important
-				ADoor* pDoor = dynamic_cast<ADoor*>(pActor);
-				if (pDoor) {
+				if (ADoor* pDoor = dynamic_cast<ADoor*>(pActor)) {
 					writer.NewProperty("Rotation", pDoor->GetRotMatrix());
 				}
 			}
 		}
-		TerrainObject* pTObject = dynamic_cast<TerrainObject*>(*oItr);
-		if (pTObject && !pTObject->GetChildObjects().empty()) {
+		
+		if (TerrainObject* pTObject = dynamic_cast<TerrainObject*>(*oItr); pTObject && !pTObject->GetChildObjects().empty()) {
 			writer.NewProperty("Team", pTObject->GetTeam());
 		}
-		Deployment* pDeployment = dynamic_cast<Deployment*>(*oItr);
-		if (pDeployment) {
+
+		if (Deployment* pDeployment = dynamic_cast<Deployment*>(*oItr)) {
 			writer.NewProperty("HFlipped", pDeployment->IsHFlipped());
 		}
 

@@ -279,21 +279,13 @@ template <typename WriterType> int HDFirearm::WriteTo(WriterType& writer) const 
 	writer.NewProperty("OneHandedReloadAngle", &HDFirearm::m_OneHandedReloadAngle);
 	writer.NewProperty("RecoilTransmission", &HDFirearm::m_JointStiffness);
 	writer.NewProperty("IsAnimatedManually", &HDFirearm::m_IsAnimatedManually);
-
 	writer.NewProperty("ShakeRange", [](const HDFirearm& object) { return object.m_ShakeRange * 2; });
-
 	writer.NewProperty("SharpShakeRange", [](const HDFirearm& object) { return object.m_SharpShakeRange * 2; });
-
 	writer.NewProperty("NoSupportFactor", &HDFirearm::m_NoSupportFactor);
-
 	writer.NewProperty("ParticleSpreadRange", [](const HDFirearm& object) { return object.m_ParticleSpreadRange * 2; });
-
 	writer.NewProperty("ShellEjectAngle", &HDFirearm::m_ShellEjectAngle);
-
 	writer.NewProperty("ShellSpreadRange", [](const HDFirearm& object) { return object.m_ShellSpreadRange * 2; });
-
 	writer.NewProperty("ShellAngVelRange", [](const HDFirearm& object) { return object.m_ShellAngVelRange * 2; });
-
 	writer.NewProperty("ShellVelVariation", &HDFirearm::m_ShellVelVariation);
 	writer.NewProperty("RecoilScreenShakeAmount", &HDFirearm::m_RecoilScreenShakeAmount);
 	writer.NewProperty("MuzzleOffset", &HDFirearm::m_MuzzleOff);
