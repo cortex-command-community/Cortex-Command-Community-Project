@@ -1126,69 +1126,28 @@ bool MovableObject::DrawToTerrain(SLTerrain* terrain) {
 				}
 			}
 		};
-		int diameter = static_cast<int>(GetDiameter());
-		BITMAP* tempBitmap = g_SceneMan.GetIntermediateBitmapForSettlingIntoTerrain(diameter);
+		BITMAP* tempBitmap = g_SceneMan.GetIntermediateBitmapForSettlingIntoTerrain(static_cast<int>(GetDiameter()));
+		int tilesPerSide = std::max(1, static_cast<int>(std::ceil(GetDiameter() / static_cast<float>(tempBitmap->w))));
+		Vector tilingOrigin = m_Pos.GetFloored() - Vector(static_cast<float>(tempBitmap->w * tilesPerSide) / 2, static_cast<float>(tempBitmap->w * tilesPerSide) / 2);
 
-		int gridDimension = diameter / 512 + 1;
+		for (int tileX = 0; tileX < tilesPerSide; ++tileX) {
+			for (int tileY = 0; tileY < tilesPerSide; ++tileY) {
+				Vector tempBitmapPos = tilingOrigin + Vector(static_cast<float>(tileX * tempBitmap->w), static_cast<float>(tileY * tempBitmap->h));
 
-		// Don't use the grid if the whole thing fits in one cell
-		if (gridDimension > 1) {
-			std::vector<std::vector<int>> grid(gridDimension, std::vector<int>(gridDimension, 0));
-			std::vector<MOID> descendantMOIDs;
-			GetMOIDs(descendantMOIDs);
+				clear_bitmap(tempBitmap);
+				// Draw the object to the temp bitmap, then draw the foreground layer on top of it, then draw it to the foreground layer.
+				Draw(tempBitmap, tempBitmapPos, DrawMode::g_DrawColor, true);
+				wrappedMaskedBlit(terrain->GetFGColorBitmap(), tempBitmap, tempBitmapPos, false);
+				wrappedMaskedBlit(terrain->GetFGColorBitmap(), tempBitmap, tempBitmapPos, true);
 
-			for (MOID moid: descendantMOIDs) {
-				MovableObject* mo = g_MovableMan.GetMOFromID(moid);
-				float r = mo->GetRadius();
-				Vector relPos = mo->m_Pos - m_Pos;
-				int minX = std::floor((relPos.m_X - r) / 512.0);
-				int maxX = std::floor((relPos.m_X + r) / 512.0);
-				int minY = std::floor((relPos.m_Y - r) / 512.0);
-				int maxY = std::floor((relPos.m_Y + r) / 512.0);
-				for (int i = minX; i <= maxX; i++) {
-					for (int o = minY; o <= maxY; o++) {
-						grid[i + gridDimension / 2.0][o + gridDimension / 2.0]++;
-					}
-				}
+				clear_bitmap(tempBitmap);
+				// Draw the object to the temp bitmap, then draw the material layer on top of it, then draw it to the material layer.
+				Draw(tempBitmap, tempBitmapPos, DrawMode::g_DrawMaterial, true);
+				wrappedMaskedBlit(terrain->GetMaterialBitmap(), tempBitmap, tempBitmapPos, false);
+				wrappedMaskedBlit(terrain->GetMaterialBitmap(), tempBitmap, tempBitmapPos, true);
+
+				terrain->AddUpdatedMaterialArea(Box(tempBitmapPos, static_cast<float>(tempBitmap->w), static_cast<float>(tempBitmap->h)));
 			}
-
-			for (int i = 0; i < gridDimension; i++) {
-				for (int o = 0; o < gridDimension; o++) {
-					if (grid[i][o] > 0) {
-						Vector tempBitmapPos = m_Pos.GetFloored() + Vector((i - gridDimension / 2.0) * 512, (o - gridDimension / 2.0) * 512) - Vector(static_cast<float>(tempBitmap->w) / 2, static_cast<float>(tempBitmap->w) / 2);
-
-						clear_bitmap(tempBitmap);
-						// Draw the object to the temp bitmap, then draw the foreground layer on top of it, then draw it to the foreground layer.
-						Draw(tempBitmap, tempBitmapPos, DrawMode::g_DrawColor, true);
-						wrappedMaskedBlit(terrain->GetFGColorBitmap(), tempBitmap, tempBitmapPos, false);
-						wrappedMaskedBlit(terrain->GetFGColorBitmap(), tempBitmap, tempBitmapPos, true);
-
-						clear_bitmap(tempBitmap);
-						// Draw the object to the temp bitmap, then draw the material layer on top of it, then draw it to the material layer.
-						Draw(tempBitmap, tempBitmapPos, DrawMode::g_DrawMaterial, true);
-						wrappedMaskedBlit(terrain->GetMaterialBitmap(), tempBitmap, tempBitmapPos, false);
-						wrappedMaskedBlit(terrain->GetMaterialBitmap(), tempBitmap, tempBitmapPos, true);
-
-						terrain->AddUpdatedMaterialArea(Box(tempBitmapPos, static_cast<float>(tempBitmap->w), static_cast<float>(tempBitmap->h)));
-					}
-				}
-			}
-		} else {
-			Vector tempBitmapPos = m_Pos.GetFloored() - Vector(static_cast<float>(tempBitmap->w) / 2, static_cast<float>(tempBitmap->w) / 2);
-
-			clear_bitmap(tempBitmap);
-			// Draw the object to the temp bitmap, then draw the foreground layer on top of it, then draw it to the foreground layer.
-			Draw(tempBitmap, tempBitmapPos, DrawMode::g_DrawColor, true);
-			wrappedMaskedBlit(terrain->GetFGColorBitmap(), tempBitmap, tempBitmapPos, false);
-			wrappedMaskedBlit(terrain->GetFGColorBitmap(), tempBitmap, tempBitmapPos, true);
-
-			clear_bitmap(tempBitmap);
-			// Draw the object to the temp bitmap, then draw the material layer on top of it, then draw it to the material layer.
-			Draw(tempBitmap, tempBitmapPos, DrawMode::g_DrawMaterial, true);
-			wrappedMaskedBlit(terrain->GetMaterialBitmap(), tempBitmap, tempBitmapPos, false);
-			wrappedMaskedBlit(terrain->GetMaterialBitmap(), tempBitmap, tempBitmapPos, true);
-
-			terrain->AddUpdatedMaterialArea(Box(tempBitmapPos, static_cast<float>(tempBitmap->w), static_cast<float>(tempBitmap->h)));
 		}
 	} else {
 		Draw(terrain->GetFGColorBitmap(), Vector(), DrawMode::g_DrawColor, true);
