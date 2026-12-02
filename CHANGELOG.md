@@ -75,7 +75,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 	New `GAScripted` INI enumerating property `AddRequiredArea`, replacing Lua file scanning, to allow Activities to explicitly state which areas are strictly required.  
 	As before, these work in tandem. Both the required areas, if defined, and script conditional method, if defined, must pass for the scene to qualify.
 
-- New `GameActivity` INI properties `TeamNTechSwitchEnabled` which determine whether activity team factions are configurable by the user. This is most useful for communicating what the player is not intended to change, or what inputs would be ignored otherwise.
+- New `GameActivity` INI properties `TeamNTechSwitchEnabled` which determine whether activity team factions are configurable by the user. This is most useful for communicating what the player is not intended to change, or what inputs would be ignored otherwise.  
+	New `GameActivity` INI properties `DifficultySwitchEnabled` and `TeamNAISkillSwitchEnabled`, which do the same for the difficulty and each team's AI skill.  
+	New `GameActivity` INI properties `DefaultDifficulty`, `TeamNDefaultTech` and `TeamNDefaultAISkill`, which set what the Scenario setup screen starts out with. `DefaultDifficulty` and `TeamNDefaultTech` take the place of `Difficulty` and `TeamNTech` there when given.
 
 - Allow lua scripts to use LuaJIT's BitOp module (see https://bitop.luajit.org/api.html)
 

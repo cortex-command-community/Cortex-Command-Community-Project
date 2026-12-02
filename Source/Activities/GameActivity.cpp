@@ -179,6 +179,7 @@ void GameActivity::Clear() {
 	m_DefaultFogOfWar = -1;
 	m_DefaultRequireClearPathToOrbit = -1;
 	m_DefaultDeployUnits = 1;
+	m_DefaultDifficulty = -1;
 	m_DefaultGoldCakeDifficulty = -1;
 	m_DefaultGoldEasyDifficulty = -1;
 	m_DefaultGoldMediumDifficulty = -1;
@@ -189,12 +190,16 @@ void GameActivity::Clear() {
 	m_DeployUnitsSwitchEnabled = false;
 	m_GoldSwitchEnabled = true;
 	m_RequireClearPathToOrbitSwitchEnabled = true;
+	m_DifficultySwitchEnabled = true;
 	m_BuyMenuEnabled = true;
 
 	for (int team = Teams::TeamOne; team < Teams::MaxTeamCount; ++team) {
 		m_Deliveries[team].clear();
 		m_TeamTech[team] = "";
 		m_TeamTechSwitchEnabled[team] = true;
+		m_TeamDefaultTech[team] = "";
+		m_TeamDefaultAISkill[team] = -1;
+		m_TeamAISkillSwitchEnabled[team] = true;
 		m_LandingZoneArea[team].Reset();
 		m_aLZCursor[team].clear();
 		m_aObjCursor[team].clear();
@@ -259,6 +264,9 @@ int GameActivity::Create(const GameActivity& reference) {
 		m_LandingZoneArea[team] = reference.m_LandingZoneArea[team];
 		m_TeamTech[team] = reference.m_TeamTech[team];
 		m_TeamTechSwitchEnabled[team] = reference.m_TeamTechSwitchEnabled[team];
+		m_TeamDefaultTech[team] = reference.m_TeamDefaultTech[team];
+		m_TeamDefaultAISkill[team] = reference.m_TeamDefaultAISkill[team];
+		m_TeamAISkillSwitchEnabled[team] = reference.m_TeamAISkillSwitchEnabled[team];
 		m_TeamIsCPU[team] = reference.m_TeamIsCPU[team];
 	}
 
@@ -269,6 +277,7 @@ int GameActivity::Create(const GameActivity& reference) {
 	m_DefaultFogOfWar = reference.m_DefaultFogOfWar;
 	m_DefaultRequireClearPathToOrbit = reference.m_DefaultRequireClearPathToOrbit;
 	m_DefaultDeployUnits = reference.m_DefaultDeployUnits;
+	m_DefaultDifficulty = reference.m_DefaultDifficulty;
 	m_DefaultGoldCakeDifficulty = reference.m_DefaultGoldCakeDifficulty;
 	m_DefaultGoldEasyDifficulty = reference.m_DefaultGoldEasyDifficulty;
 	m_DefaultGoldMediumDifficulty = reference.m_DefaultGoldMediumDifficulty;
@@ -279,6 +288,7 @@ int GameActivity::Create(const GameActivity& reference) {
 	m_DeployUnitsSwitchEnabled = reference.m_DeployUnitsSwitchEnabled;
 	m_GoldSwitchEnabled = reference.m_GoldSwitchEnabled;
 	m_RequireClearPathToOrbitSwitchEnabled = reference.m_RequireClearPathToOrbitSwitchEnabled;
+	m_DifficultySwitchEnabled = reference.m_DifficultySwitchEnabled;
 	m_BuyMenuEnabled = reference.m_BuyMenuEnabled;
 
 	m_DeliveryDelay = reference.m_DeliveryDelay;
@@ -301,6 +311,7 @@ int GameActivity::ReadProperty(const std::string_view& propName, Reader& reader)
 	MatchProperty("DefaultFogOfWar", { reader >> m_DefaultFogOfWar; });
 	MatchProperty("DefaultRequireClearPathToOrbit", { reader >> m_DefaultRequireClearPathToOrbit; });
 	MatchProperty("DefaultDeployUnits", { reader >> m_DefaultDeployUnits; });
+	MatchProperty("DefaultDifficulty", { reader >> m_DefaultDifficulty; });
 	MatchProperty("DefaultGoldCakeDifficulty", { reader >> m_DefaultGoldCakeDifficulty; });
 	MatchProperty("DefaultGoldEasyDifficulty", { reader >> m_DefaultGoldEasyDifficulty; });
 	MatchProperty("DefaultGoldMediumDifficulty", { reader >> m_DefaultGoldMediumDifficulty; });
@@ -311,6 +322,7 @@ int GameActivity::ReadProperty(const std::string_view& propName, Reader& reader)
 	MatchProperty("DeployUnitsSwitchEnabled", { reader >> m_DeployUnitsSwitchEnabled; });
 	MatchProperty("GoldSwitchEnabled", { reader >> m_GoldSwitchEnabled; });
 	MatchProperty("RequireClearPathToOrbitSwitchEnabled", { reader >> m_RequireClearPathToOrbitSwitchEnabled; });
+	MatchProperty("DifficultySwitchEnabled", { reader >> m_DifficultySwitchEnabled; });
 	MatchProperty("BuyMenuEnabled", { reader >> m_BuyMenuEnabled; });
 	MatchForwards("Team1Tech")
 	    MatchForwards("Team2Tech")
@@ -336,6 +348,9 @@ int GameActivity::ReadProperty(const std::string_view& propName, Reader& reader)
 			                m_TeamTechSwitchEnabled[team] = switchEnabled;
 		                }
 	                });
+	MatchForwards("Team1DefaultTech") MatchForwards("Team2DefaultTech") MatchForwards("Team3DefaultTech") MatchProperty("Team4DefaultTech", { reader >> m_TeamDefaultTech[propName[4] - '1']; });
+	MatchForwards("Team1DefaultAISkill") MatchForwards("Team2DefaultAISkill") MatchForwards("Team3DefaultAISkill") MatchProperty("Team4DefaultAISkill", { reader >> m_TeamDefaultAISkill[propName[4] - '1']; });
+	MatchForwards("Team1AISkillSwitchEnabled") MatchForwards("Team2AISkillSwitchEnabled") MatchForwards("Team3AISkillSwitchEnabled") MatchProperty("Team4AISkillSwitchEnabled", { reader >> m_TeamAISkillSwitchEnabled[propName[4] - '1']; });
 	MatchProperty("SpecialBehaviour_StartingGold", { reader >> m_StartingGold; });
 	MatchProperty("SpecialBehaviour_FogOfWarEnabled", { reader >> m_FogOfWarEnabled; });
 
@@ -440,7 +455,7 @@ int GameActivity::GetDefaultGoldForDifficulty(int difficulty) const {
 GameActivity::Configuration GameActivity::GetDefaultConfiguration() const {
 	Configuration configuration;
 
-	configuration.SetDifficulty(m_Difficulty);
+	configuration.SetDifficulty(m_DefaultDifficulty > -1 ? m_DefaultDifficulty : m_Difficulty);
 	configuration.SetFogOfWar(m_DefaultFogOfWar > 0);
 	configuration.SetRequireClearPathToOrbit(m_DefaultRequireClearPathToOrbit > 0);
 	configuration.SetDeployUnits(m_DefaultDeployUnits > 0);
@@ -448,8 +463,9 @@ GameActivity::Configuration GameActivity::GetDefaultConfiguration() const {
 	for (int team = Teams::TeamOne; team < Teams::MaxTeamCount; ++team) {
 		// Humans can just watch some GameActivities, and those start out with every team given to the CPU.
 		configuration.SetTeamIsCPU(team, team == m_CPUTeam || (m_HumansCanSpectate && m_TeamActive[team]));
-		configuration.SetTeamTech(team, g_PresetMan.GetModuleID(m_TeamTech[team]) != -1 ? m_TeamTech[team] : Configuration::c_TechAll);
-		configuration.SetTeamAISkill(team, m_TeamAISkillLevels[team]);
+		const std::string& defaultTech = m_TeamDefaultTech[team].empty() ? m_TeamTech[team] : m_TeamDefaultTech[team];
+		configuration.SetTeamTech(team, g_PresetMan.GetModuleID(defaultTech) != -1 ? defaultTech : Configuration::c_TechAll);
+		configuration.SetTeamAISkill(team, m_TeamDefaultAISkill[team] > -1 ? m_TeamDefaultAISkill[team] : m_TeamAISkillLevels[team]);
 	}
 	return configuration;
 }
@@ -458,6 +474,9 @@ GameActivity::Configuration GameActivity::GetAllowedConfiguration(const Configur
 	Configuration allowedConfiguration = configuration;
 	Configuration defaultConfiguration = GetDefaultConfiguration();
 
+	if (!m_DifficultySwitchEnabled) {
+		allowedConfiguration.SetDifficulty(defaultConfiguration.GetDifficulty());
+	}
 	if (!m_GoldSwitchEnabled) {
 		allowedConfiguration.SetStartingGold(defaultConfiguration.GetStartingGold());
 	}
@@ -474,6 +493,9 @@ GameActivity::Configuration GameActivity::GetAllowedConfiguration(const Configur
 	for (int team = Teams::TeamOne; team < Teams::MaxTeamCount; ++team) {
 		if (!m_TeamTechSwitchEnabled[team]) {
 			allowedConfiguration.SetTeamTech(team, defaultConfiguration.GetTeamTech(team));
+		}
+		if (!m_TeamAISkillSwitchEnabled[team]) {
+			allowedConfiguration.SetTeamAISkill(team, defaultConfiguration.GetTeamAISkill(team));
 		}
 		// A GameActivity that names a CPU team keeps that team for the CPU. A team this GameActivity doesn't have can't be played by anyone.
 		if (team == m_CPUTeam) {

@@ -547,6 +547,10 @@ namespace RTE {
 
 		bool GetTeamTechSwitchEnabled(int team) const { return m_TeamTechSwitchEnabled[team]; }
 
+		bool GetDifficultySwitchEnabled() const { return m_DifficultySwitchEnabled; }
+
+		bool GetTeamAISkillSwitchEnabled(int team) const { return m_TeamAISkillSwitchEnabled[team]; }
+
 		/// Gets the starting gold this GameActivity gives by default at a difficulty setting.
 		/// @param difficulty The difficulty setting, see Activity::DifficultySetting.
 		/// @return The default starting gold at that difficulty.
@@ -730,6 +734,11 @@ namespace RTE {
 		// Tech of player
 		std::string m_TeamTech[Teams::MaxTeamCount];
 		bool m_TeamTechSwitchEnabled[Teams::MaxTeamCount];
+		// Default tech of each team in scenario setup dialog, used in place of the team's tech if it names one, default "" (unspecified)
+		std::string m_TeamDefaultTech[Teams::MaxTeamCount];
+		// Default AI skill of each team in scenario setup dialog, default -1 (unspecified)
+		int m_TeamDefaultAISkill[Teams::MaxTeamCount];
+		bool m_TeamAISkillSwitchEnabled[Teams::MaxTeamCount];
 
 		// Initial gold amount selected by player in scenario setup dialog
 		int m_StartingGold;
@@ -744,6 +753,8 @@ namespace RTE {
 		int m_DefaultRequireClearPathToOrbit;
 		// Default deploy units swutch value, default -1 (unspecified)
 		int m_DefaultDeployUnits;
+		// Default difficulty, used in place of the Activity's difficulty if specified, default -1 (unspecified)
+		int m_DefaultDifficulty;
 		// Default gold amount for different difficulties, defalt -1 (unspecified)
 		int m_DefaultGoldCakeDifficulty;
 		int m_DefaultGoldEasyDifficulty;
@@ -756,6 +767,7 @@ namespace RTE {
 		bool m_DeployUnitsSwitchEnabled;
 		bool m_GoldSwitchEnabled;
 		bool m_RequireClearPathToOrbitSwitchEnabled;
+		bool m_DifficultySwitchEnabled;
 		bool m_BuyMenuEnabled;
 
 		// The cursor animations for the LZ indicators

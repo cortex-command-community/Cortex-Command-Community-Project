@@ -134,6 +134,7 @@ void ScenarioActivityConfigGUI::ShowPlayerInTeamCell(int player, int team) {
 void ScenarioActivityConfigGUI::ShowConfiguration() {
 	m_ActivityDifficultySlider->SetValue(m_Configuration.GetDifficulty());
 	m_ActivityDifficultyLabel->SetText(" " + Activity::GetDifficultyString(m_ActivityDifficultySlider->GetValue()));
+	m_ActivityDifficultySlider->SetEnabled(m_SelectedActivity->GetDifficultySwitchEnabled());
 
 	if (m_Configuration.GetStartingGold()) {
 		// The top of the slider stands for infinite gold, which is a much bigger amount than the slider goes to.
@@ -217,6 +218,7 @@ void ScenarioActivityConfigGUI::ShowConfiguration() {
 
 		m_TeamAISkillSliders.at(team)->SetValue(m_Configuration.GetTeamAISkill(team));
 		m_TeamAISkillLabels.at(team)->SetText(Activity::GetAISkillString(m_TeamAISkillSliders.at(team)->GetValue()));
+		m_TeamAISkillSliders.at(team)->SetEnabled(m_SelectedActivity->GetTeamAISkillSwitchEnabled(team));
 		m_TeamAISkillSliders.at(team)->SetVisible(m_SelectedActivity->TeamActive(team));
 		m_TeamAISkillLabels.at(team)->SetVisible(m_SelectedActivity->TeamActive(team));
 	}
