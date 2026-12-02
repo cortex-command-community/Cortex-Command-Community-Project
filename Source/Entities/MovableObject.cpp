@@ -1095,34 +1095,27 @@ bool MovableObject::DrawToTerrain(SLTerrain* terrain) {
 		return false;
 	}
 	if (dynamic_cast<MOSprite*>(this)) {
-		auto wrappedMaskedBlit = [](BITMAP* sourceBitmap, BITMAP* destinationBitmap, const Vector& bitmapPos, bool swapSourceWithDestination) {
-			std::array<BITMAP*, 2> bitmaps = {sourceBitmap, destinationBitmap};
-			std::array<Vector, 5> srcPos = {
-			    Vector(bitmapPos.GetX(), bitmapPos.GetY()),
-			    Vector(bitmapPos.GetX() + static_cast<float>(g_SceneMan.GetSceneWidth()), bitmapPos.GetY()),
-			    Vector(bitmapPos.GetX() - static_cast<float>(g_SceneMan.GetSceneWidth()), bitmapPos.GetY()),
-			    Vector(bitmapPos.GetX(), bitmapPos.GetY() + static_cast<float>(g_SceneMan.GetSceneHeight())),
-			    Vector(bitmapPos.GetX(), bitmapPos.GetY() - static_cast<float>(g_SceneMan.GetSceneHeight()))};
-			std::array<Vector, 5> destPos;
-			destPos.fill(Vector());
+		auto wrappedMaskedBlit = [](BITMAP* terrainBitmap, BITMAP* tileBitmap, const Vector& tilePos, bool tileToTerrain) {
+			int sceneWidth = g_SceneMan.GetSceneWidth();
+			int sceneHeight = g_SceneMan.GetSceneHeight();
+			bool wrapsX = g_SceneMan.SceneWrapsX();
+			bool wrapsY = g_SceneMan.SceneWrapsY();
+			int firstX = wrapsX ? ((tilePos.GetFloorIntX() % sceneWidth) + sceneWidth) % sceneWidth : tilePos.GetFloorIntX();
+			int firstY = wrapsY ? ((tilePos.GetFloorIntY() % sceneHeight) + sceneHeight) % sceneHeight : tilePos.GetFloorIntY();
 
-			if (swapSourceWithDestination) {
-				std::swap(bitmaps[0], bitmaps[1]);
-				std::swap(srcPos, destPos);
-			}
-			masked_blit(bitmaps[0], bitmaps[1], srcPos[0].GetFloorIntX(), srcPos[0].GetFloorIntY(), destPos[0].GetFloorIntX(), destPos[0].GetFloorIntY(), destinationBitmap->w, destinationBitmap->h);
-			if (g_SceneMan.SceneWrapsX()) {
-				if (bitmapPos.GetFloorIntX() < 0) {
-					masked_blit(bitmaps[0], bitmaps[1], srcPos[1].GetFloorIntX(), srcPos[1].GetFloorIntY(), destPos[1].GetFloorIntX(), destPos[1].GetFloorIntY(), destinationBitmap->w, destinationBitmap->h);
-				} else if (bitmapPos.GetFloorIntX() + destinationBitmap->w > g_SceneMan.GetSceneWidth()) {
-					masked_blit(bitmaps[0], bitmaps[1], srcPos[2].GetFloorIntX(), srcPos[2].GetFloorIntY(), destPos[2].GetFloorIntX(), destPos[2].GetFloorIntY(), destinationBitmap->w, destinationBitmap->h);
+			for (int x = firstX; x + tileBitmap->w > 0; x -= sceneWidth) {
+				for (int y = firstY; y + tileBitmap->h > 0; y -= sceneHeight) {
+					if (tileToTerrain) {
+						masked_blit(tileBitmap, terrainBitmap, 0, 0, x, y, tileBitmap->w, tileBitmap->h);
+					} else {
+						masked_blit(terrainBitmap, tileBitmap, x, y, 0, 0, tileBitmap->w, tileBitmap->h);
+					}
+					if (!wrapsY) {
+						break;
+					}
 				}
-			}
-			if (g_SceneMan.SceneWrapsY()) {
-				if (bitmapPos.GetFloorIntY() < 0) {
-					masked_blit(bitmaps[0], bitmaps[1], srcPos[3].GetFloorIntX(), srcPos[3].GetFloorIntY(), destPos[3].GetFloorIntX(), destPos[3].GetFloorIntY(), destinationBitmap->w, destinationBitmap->h);
-				} else if (bitmapPos.GetFloorIntY() + destinationBitmap->h > g_SceneMan.GetSceneHeight()) {
-					masked_blit(bitmaps[0], bitmaps[1], srcPos[4].GetFloorIntX(), srcPos[4].GetFloorIntY(), destPos[4].GetFloorIntX(), destPos[4].GetFloorIntY(), destinationBitmap->w, destinationBitmap->h);
+				if (!wrapsX) {
+					break;
 				}
 			}
 		};
