@@ -151,6 +151,14 @@ namespace RTE {
 			}
 		}
 
+		/// Gets whether to mute all audio when the game loses focus.
+		/// @returns Whether to mute all audio when the game loses focus.
+		bool GetMuteAudioOnFocusLoss() const { return m_MuteAudioOnFocusLoss; }
+
+		/// Sets whether to mute all audio when the game loses focus.
+		/// @param mute Whether to mute all audio when the game loses focus.
+		void SetMuteAudioOnFocusLoss(bool mute) { m_MuteAudioOnFocusLoss = mute; }
+
 		/// Gets the global pitch scalar value for all sounds and music.
 		/// @return The current pitch scalar. Will be > 0.
 		float GetGlobalPitch() const { return m_GlobalPitch; }
@@ -322,10 +330,12 @@ namespace RTE {
 		bool m_AudioEnabled; //!< Bool to tell whether audio is enabled or not.
 		std::vector<std::unique_ptr<const Vector>> m_CurrentActivityHumanPlayerPositions; //!< The stored positions of each human player in the current activity. Only filled when there's an activity running.
 		std::unordered_map<int, float> m_SoundChannelMinimumAudibleDistances; //!<  An unordered map of sound channel indices to floats representing each Sound Channel's minimum audible distances. This is necessary to keep safe data in case the SoundContainer is destroyed while the sound is still playing, as happens often with TDExplosives.
+		std::unordered_map<int, FMOD::DSP*> m_SoundChannelLowpassEQs; //!< An unordered map of sound channel indices to the lowpass EQ each positional Sound Channel gets, so it can be released when the channel ends.
 
 		bool m_MuteMaster; //!< Whether all the audio is muted.
 		bool m_MuteMusic; //!< Whether the music channel is muted.
 		bool m_MuteSounds; //!< Whether all the sound effects channels are muted.
+		bool m_MuteAudioOnFocusLoss; //!< Whether audio should be muted when the game loses focus.
 		float m_MasterVolume; //!< Global volume of all audio.
 		float m_MusicVolume; //!< Global music volume.
 		float m_SoundsVolume; //!< Global sounds effects volume.
@@ -345,7 +355,7 @@ namespace RTE {
 		std::list<NetworkSoundData> m_SoundEvents[c_MaxClients]; //!< Lists of per player sound events.
 
 		std::mutex g_SoundEventsListMutex[c_MaxClients]; //!< A list for locking sound events for multiplayer to avoid race conditions and other such problems.
-		std::mutex m_SoundChannelMinimumAudibleDistancesMutex; //!, As above but for m_SoundChannelMinimumAudibleDistances
+		std::mutex m_SoundChannelMinimumAudibleDistancesMutex; //!< As above but for m_SoundChannelMinimumAudibleDistances and m_SoundChannelLowpassEQs.
 
 	private:
 #pragma region Sound Container Actions and Modifications
@@ -386,6 +396,11 @@ namespace RTE {
 		/// @param player Which player to stop playing the SoundContainer for.
 		/// @return
 		bool StopSoundContainerPlayingChannels(SoundContainer* soundContainer, int player);
+
+		/// Has the channels playing a SoundContainer's sounds no longer be tied to it, for when it is about to be destroyed.
+		/// The sounds get to play out, except for the ones that loop endlessly. Those get stopped, since there would be nothing left to stop them with.
+		/// @param soundContainer A pointer to a SoundContainer object. Ownership is NOT transferred!
+		void DetachSoundContainerPlayingChannels(SoundContainer* soundContainer);
 
 		/// Fades out playback a SoundContainer.
 		/// @param soundContainer A pointer to a SoundContainer object. Ownership is NOT transferred!

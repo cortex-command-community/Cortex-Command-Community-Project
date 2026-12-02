@@ -9,7 +9,7 @@
 #include "GlobalScript.h"
 #include "Box.h"
 
-#include "LuabindObjectWrapper.h"
+#include "LuaObjectWrapper.h"
 
 namespace RTE {
 
@@ -23,7 +23,7 @@ namespace RTE {
 
 		/// Public member variable, method and friend function declarations
 	public:
-		ScriptFunctionNames("StartActivity", "UpdateActivity", "PauseActivity", "EndActivity", "OnSave", "CraftEnteredOrbit", "OnMessage", "OnGlobalMessage");
+		ScriptFunctionNames("StartActivity", "UpdateActivity", "PauseActivity", "EndActivity", "OnSave", "CraftEnteredOrbit", "OnMessage", "IsCompatibleScene", "OnGlobalMessage");
 
 		// Concrete allocation and cloning definitions
 		EntityAllocation(GAScripted);
@@ -49,8 +49,8 @@ namespace RTE {
 		/// @return An error return value signaling sucess or any particular failure.
 		/// Anything below 0 is an error signal.
 		int Create(std::string scriptPath, std::string scriptClassName) {
-			m_ScriptPath = scriptPath;
-			m_LuaClassName = scriptClassName;
+			m_ScriptPath = std::move(scriptPath);
+			m_LuaClassName = std::move(scriptClassName);
 			return Create();
 		};
 
@@ -131,16 +131,13 @@ namespace RTE {
 		/// @param targetPos The absolute position of the target bitmap's upper left corner in the scene. (default: Vector())
 		void Draw(BITMAP* pTargetBitmap, const Vector& targetPos = Vector()) override;
 
-		int RunLuaFunction(const std::string& functionName, const std::vector<const Entity*>& functionEntityArguments = std::vector<const Entity*>(), const std::vector<std::string_view>& functionLiteralArguments = std::vector<std::string_view>(), const std::vector<LuabindObjectWrapper*>& functionObjectArguments = std::vector<LuabindObjectWrapper*>());
+		int RunLuaFunction(const std::string& functionName, const std::vector<const Entity*>& functionEntityArguments = std::vector<const Entity*>(), const std::vector<std::string_view>& functionLiteralArguments = std::vector<std::string_view>(), const std::vector<LuaObjectWrapper*>& functionObjectArguments = std::vector<LuaObjectWrapper*>());
+		int RunLuaConditionalTest(const std::string& functionName, bool& returnParam, const std::vector<const Entity*>& functionEntityArguments = std::vector<const Entity*>(), const std::vector<std::string_view>& functionLiteralArguments = std::vector<std::string_view>(), const std::vector<LuaObjectWrapper*>& functionObjectArguments = std::vector<LuaObjectWrapper*>());
 
 		/// Protected member variable and method declarations
 	protected:
-		/// Goes through the script file and checks for any mentions and uses of
-		/// Area:s that are required for this Activity to run in a Scene.
-		void CollectRequiredAreas();
-
 		/// Does nothing - we do this in script! Just overrides the base behaviour.
-		void InitAIs() override{};
+		void InitAIs() override {};
 
 		// Member variables
 		static Entity::ClassInfo m_sClass;
@@ -155,7 +152,7 @@ namespace RTE {
 		// The list of global scripts allowed to run during this activity
 		std::vector<GlobalScript*> m_GlobalScriptsList;
 
-		std::unordered_map<std::string, std::unique_ptr<LuabindObjectWrapper>> m_ScriptFunctions; //!< A map of LuabindObjectWrappers that hold Lua functions. Used to maintain script execution order and avoid extraneous Lua calls.
+		std::unordered_map<std::string, std::unique_ptr<LuaObjectWrapper>> m_ScriptFunctions; //!< A map of LuaObjectWrappers that hold Lua functions. Used to maintain script execution order and avoid extraneous Lua calls.
 
 		/// Private member variable and method declarations
 	private:
