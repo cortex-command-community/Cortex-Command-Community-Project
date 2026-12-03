@@ -77,7 +77,7 @@ int SettingsMan::Initialize() {
 	Reader settingsReader(m_SettingsPath, false, nullptr, true, true);
 
 	if (!settingsReader.ReaderOK()) {
-		Writer settingsWriter(m_SettingsPath);
+		IniWriter settingsWriter(m_SettingsPath);
 		RTEAssert(settingsWriter.WriterOK(), "After failing to open the " + m_SettingsPath + ", could not then even create a new one to save settings to!\nAre you trying to run the game from a read-only disk?\nYou need to install the game to a writable area before running it!");
 
 		// Settings file doesn't need to be populated with anything right now besides this manager's ClassName for serialization. It will be overwritten with the full list of settings with default values from all the managers before modules start loading.
@@ -101,8 +101,8 @@ int SettingsMan::Initialize() {
 }
 
 void SettingsMan::UpdateSettingsFile() const {
-	Writer settingsWriter(m_SettingsPath);
-	g_SettingsMan.Save(settingsWriter);
+	IniWriter settingsWriter(m_SettingsPath);
+	settingsWriter.WriteObject(g_SettingsMan);
 }
 
 int SettingsMan::GetNumberOfLuaStatesOverride() const {
@@ -150,7 +150,7 @@ int SettingsMan::ReadProperty(const std::string_view& propName, Reader& reader) 
 	MatchProperty("UnheldItemsHUDDisplayRange", { SetUnheldItemsHUDDisplayRange(std::stof(reader.ReadPropValue())); });
 	MatchProperty("AlwaysDisplayUnheldItemsInStrategicMode", { reader >> m_AlwaysDisplayUnheldItemsInStrategicMode; });
 	MatchProperty("SubPieMenuHoverOpenDelay", { reader >> m_SubPieMenuHoverOpenDelay; });
-	MatchProperty("EndlessMode", { reader >> m_EndlessMetaGameMode; });
+	MatchForwards("EndlessMode") MatchProperty("EndlessMetaGameMode", { reader >> m_EndlessMetaGameMode; });
 	MatchProperty("EnableCrabBombs", { reader >> m_EnableCrabBombs; });
 	MatchProperty("CrabBombThreshold", { reader >> m_CrabBombThreshold; });
 	MatchProperty("ShowEnemyHUD", { reader >> m_ShowEnemyHUD; });
@@ -224,98 +224,98 @@ int SettingsMan::ReadProperty(const std::string_view& propName, Reader& reader) 
 	EndPropertyList;
 }
 
-int SettingsMan::Save(Writer& writer) const {
-	Serializable::Save(writer);
+template <typename WriterType> int SettingsMan::WriteTo(WriterType& writer) const {
+	Serializable::WriteTo(writer);
 
 	writer.NewDivider(false);
 	writer.NewLineString("// Display Settings", false);
 	writer.NewLine(false);
-	writer.NewPropertyWithValue("PaletteFile", g_FrameMan.m_PaletteFile);
-	writer.NewPropertyWithValue("ResolutionX", g_WindowMan.m_ResX);
-	writer.NewPropertyWithValue("ResolutionY", g_WindowMan.m_ResY);
-	writer.NewPropertyWithValue("ResolutionMultiplier", g_WindowMan.m_ResMultiplier);
-	writer.NewPropertyWithValue("Fullscreen", g_WindowMan.m_Fullscreen);
-	writer.NewPropertyWithValue("EnableVSync", g_WindowMan.m_EnableVSync);
-	writer.NewPropertyWithValue("UseMultiDisplays", g_WindowMan.m_UseMultiDisplays);
-	writer.NewPropertyWithValue("LaunchMinimised", g_WindowMan.m_LaunchMinimised);
-	writer.NewPropertyWithValue("TwoPlayerSplitscreenVertSplit", g_FrameMan.m_TwoPlayerVSplit);
+	writer.NewProperty("PaletteFile", g_FrameMan.m_PaletteFile);
+	writer.NewProperty("ResolutionX", g_WindowMan.m_ResX);
+	writer.NewProperty("ResolutionY", g_WindowMan.m_ResY);
+	writer.NewProperty("ResolutionMultiplier", g_WindowMan.m_ResMultiplier);
+	writer.NewProperty("Fullscreen", g_WindowMan.m_Fullscreen);
+	writer.NewProperty("EnableVSync", g_WindowMan.m_EnableVSync);
+	writer.NewProperty("UseMultiDisplays", g_WindowMan.m_UseMultiDisplays);
+	writer.NewProperty("LaunchMinimised", g_WindowMan.m_LaunchMinimised);
+	writer.NewProperty("TwoPlayerSplitscreenVertSplit", g_FrameMan.m_TwoPlayerVSplit);
 
 	writer.NewLine(false, 2);
 	writer.NewDivider(false);
 	writer.NewLineString("// Audio Settings", false);
 	writer.NewLine(false);
-	writer.NewPropertyWithValue("MasterVolume", g_AudioMan.m_MasterVolume * 100);
-	writer.NewPropertyWithValue("MuteMaster", g_AudioMan.m_MuteMaster);
-	writer.NewPropertyWithValue("MusicVolume", g_AudioMan.m_MusicVolume * 100);
-	writer.NewPropertyWithValue("MuteMusic", g_AudioMan.m_MuteMusic);
-	writer.NewPropertyWithValue("SoundVolume", g_AudioMan.m_SoundsVolume * 100);
-	writer.NewPropertyWithValue("MuteSounds", g_AudioMan.m_MuteSounds);
-	writer.NewPropertyWithValue("MuteAudioOnFocusLoss", g_AudioMan.m_MuteAudioOnFocusLoss);
-	writer.NewPropertyWithValue("SoundPanningEffectStrength", g_AudioMan.m_SoundPanningEffectStrength);
+	writer.NewProperty("MasterVolume", g_AudioMan.m_MasterVolume * 100);
+	writer.NewProperty("MuteMaster", g_AudioMan.m_MuteMaster);
+	writer.NewProperty("MusicVolume", g_AudioMan.m_MusicVolume * 100);
+	writer.NewProperty("MuteMusic", g_AudioMan.m_MuteMusic);
+	writer.NewProperty("SoundVolume", g_AudioMan.m_SoundsVolume * 100);
+	writer.NewProperty("MuteSounds", g_AudioMan.m_MuteSounds);
+	writer.NewProperty("MuteAudioOnFocusLoss", g_AudioMan.m_MuteAudioOnFocusLoss);
+	writer.NewProperty("SoundPanningEffectStrength", g_AudioMan.m_SoundPanningEffectStrength);
 
 	//////////////////////////////////////////////////
 	// TODO These need to be removed when our soundscape is sorted out. They're only here temporarily to allow for easier tweaking.
-	writer.NewPropertyWithValue("ListenerZOffset", g_AudioMan.m_ListenerZOffset);
-	writer.NewPropertyWithValue("MinimumDistanceForPanning", g_AudioMan.m_MinimumDistanceForPanning);
+	writer.NewProperty("ListenerZOffset", g_AudioMan.m_ListenerZOffset);
+	writer.NewProperty("MinimumDistanceForPanning", g_AudioMan.m_MinimumDistanceForPanning);
 	//////////////////////////////////////////////////
 
 	writer.NewLine(false, 2);
 	writer.NewDivider(false);
 	writer.NewLineString("// Gameplay Settings", false);
 	writer.NewLine(false);
-	writer.NewPropertyWithValue("ShowForeignItems", m_ShowForeignItems);
-	writer.NewPropertyWithValue("FlashOnBrainDamage", m_FlashOnBrainDamage);
-	writer.NewPropertyWithValue("BlipOnRevealUnseen", m_BlipOnRevealUnseen);
-	writer.NewPropertyWithValue("MaxUnheldItems", g_MovableMan.m_MaxDroppedItems);
-	writer.NewPropertyWithValue("UnheldItemsHUDDisplayRange", m_UnheldItemsHUDDisplayRange);
-	writer.NewPropertyWithValue("AlwaysDisplayUnheldItemsInStrategicMode", m_AlwaysDisplayUnheldItemsInStrategicMode);
-	writer.NewPropertyWithValue("SubPieMenuHoverOpenDelay", m_SubPieMenuHoverOpenDelay);
-	writer.NewPropertyWithValue("EndlessMetaGameMode", m_EndlessMetaGameMode);
-	writer.NewPropertyWithValue("EnableCrabBombs", m_EnableCrabBombs);
-	writer.NewPropertyWithValue("CrabBombThreshold", m_CrabBombThreshold);
-	writer.NewPropertyWithValue("ShowEnemyHUD", m_ShowEnemyHUD);
-	writer.NewPropertyWithValue("SmartBuyMenuNavigation", m_EnableSmartBuyMenuNavigation);
-	writer.NewPropertyWithValue("ScrapCompactingHeight", g_SceneMan.m_ScrapCompactingHeight);
-	writer.NewPropertyWithValue("AutomaticGoldDeposit", m_AutomaticGoldDeposit);
+	writer.NewProperty("ShowForeignItems", m_ShowForeignItems);
+	writer.NewProperty("FlashOnBrainDamage", m_FlashOnBrainDamage);
+	writer.NewProperty("BlipOnRevealUnseen", m_BlipOnRevealUnseen);
+	writer.NewProperty("MaxUnheldItems", g_MovableMan.m_MaxDroppedItems);
+	writer.NewProperty("UnheldItemsHUDDisplayRange", m_UnheldItemsHUDDisplayRange);
+	writer.NewProperty("AlwaysDisplayUnheldItemsInStrategicMode", m_AlwaysDisplayUnheldItemsInStrategicMode);
+	writer.NewProperty("SubPieMenuHoverOpenDelay", m_SubPieMenuHoverOpenDelay);
+	writer.NewProperty("EndlessMetaGameMode", m_EndlessMetaGameMode);
+	writer.NewProperty("EnableCrabBombs", m_EnableCrabBombs);
+	writer.NewProperty("CrabBombThreshold", m_CrabBombThreshold);
+	writer.NewProperty("ShowEnemyHUD", m_ShowEnemyHUD);
+	writer.NewProperty("SmartBuyMenuNavigation", m_EnableSmartBuyMenuNavigation);
+	writer.NewProperty("ScrapCompactingHeight", g_SceneMan.m_ScrapCompactingHeight);
+	writer.NewProperty("AutomaticGoldDeposit", m_AutomaticGoldDeposit);
 
 	writer.NewLine(false, 2);
 	writer.NewDivider(false);
 	writer.NewLineString("// Screen Shake Settings", false);
 	writer.NewLine(false);
-	writer.NewPropertyWithValue("ScreenShakeStrength", g_CameraMan.m_ScreenShakeStrength);
-	writer.NewPropertyWithValue("ScreenShakeDecay", g_CameraMan.m_ScreenShakeDecay);
-	writer.NewPropertyWithValue("MaxScreenShakeTime", g_CameraMan.m_MaxScreenShakeTime);
-	writer.NewPropertyWithValue("DefaultShakePerUnitOfGibEnergy", g_CameraMan.m_DefaultShakePerUnitOfGibEnergy);
-	writer.NewPropertyWithValue("DefaultShakePerUnitOfRecoilEnergy", g_CameraMan.m_DefaultShakePerUnitOfRecoilEnergy);
-	writer.NewPropertyWithValue("DefaultShakeFromRecoilMaximum", g_CameraMan.m_DefaultShakeFromRecoilMaximum);
+	writer.NewProperty("ScreenShakeStrength", g_CameraMan.m_ScreenShakeStrength);
+	writer.NewProperty("ScreenShakeDecay", g_CameraMan.m_ScreenShakeDecay);
+	writer.NewProperty("MaxScreenShakeTime", g_CameraMan.m_MaxScreenShakeTime);
+	writer.NewProperty("DefaultShakePerUnitOfGibEnergy", g_CameraMan.m_DefaultShakePerUnitOfGibEnergy);
+	writer.NewProperty("DefaultShakePerUnitOfRecoilEnergy", g_CameraMan.m_DefaultShakePerUnitOfRecoilEnergy);
+	writer.NewProperty("DefaultShakeFromRecoilMaximum", g_CameraMan.m_DefaultShakeFromRecoilMaximum);
 
 	writer.NewLine(false, 2);
 	writer.NewDivider(false);
 	writer.NewLineString("// Default Activity Settings", false);
 	writer.NewLine(false);
-	writer.NewPropertyWithValue("LaunchIntoActivity", g_ActivityMan.m_LaunchIntoActivity);
-	writer.NewPropertyWithValue("DefaultActivityType", g_ActivityMan.m_DefaultActivityType);
-	writer.NewPropertyWithValue("DefaultActivityName", g_ActivityMan.m_DefaultActivityName);
-	writer.NewPropertyWithValue("DefaultSceneName", g_SceneMan.m_DefaultSceneName);
+	writer.NewProperty("LaunchIntoActivity", g_ActivityMan.m_LaunchIntoActivity);
+	writer.NewProperty("DefaultActivityType", g_ActivityMan.m_DefaultActivityType);
+	writer.NewProperty("DefaultActivityName", g_ActivityMan.m_DefaultActivityName);
+	writer.NewProperty("DefaultSceneName", g_SceneMan.m_DefaultSceneName);
 
 	writer.NewLine(false, 2);
 	writer.NewDivider(false);
 	writer.NewLineString("// Engine Settings", false);
 	writer.NewLine(false);
-	writer.NewPropertyWithValue("DisableLuaJIT", m_DisableLuaJIT);
-	writer.NewPropertyWithValue("EnableLuaDebugging", m_EnableLuaDebugging);
-	writer.NewPropertyWithValue("DisableCrashDialogs", RTEError::s_DisableCrashDialogs);
-	writer.NewPropertyWithValue("RecommendedMOIDCount", m_RecommendedMOIDCount);
-	writer.NewPropertyWithValue("SceneBackgroundAutoScaleMode", m_SceneBackgroundAutoScaleMode);
-	writer.NewPropertyWithValue("DisableFactionBuyMenuThemes", m_DisableFactionBuyMenuThemes);
-	writer.NewPropertyWithValue("DisableFactionBuyMenuThemeCursors", m_DisableFactionBuyMenuThemeCursors);
-	writer.NewPropertyWithValue("PathFinderGridNodeSize", m_PathFinderGridNodeSize);
-	writer.NewPropertyWithValue("AIUpdateInterval", m_AIUpdateInterval);
-	writer.NewPropertyWithValue("NumberOfLuaStatesOverride", m_NumberOfLuaStatesOverride);
-	writer.NewPropertyWithValue("ForceImmediatePathingRequestCompletion", m_ForceImmediatePathingRequestCompletion);
-	writer.NewPropertyWithValue("EnableParticleSettling", g_MovableMan.m_SettlingEnabled);
-	writer.NewPropertyWithValue("EnableMOSubtraction", g_MovableMan.m_MOSubtractionEnabled);
-	writer.NewPropertyWithValue("DeltaTime", g_TimerMan.GetDeltaTimeSecs());
+	writer.NewProperty("DisableLuaJIT", m_DisableLuaJIT);
+	writer.NewProperty("EnableLuaDebugging", m_EnableLuaDebugging);
+	writer.NewProperty("DisableCrashDialogs", RTEError::s_DisableCrashDialogs);
+	writer.NewProperty("RecommendedMOIDCount", m_RecommendedMOIDCount);
+	writer.NewProperty("SceneBackgroundAutoScaleMode", m_SceneBackgroundAutoScaleMode);
+	writer.NewProperty("DisableFactionBuyMenuThemes", m_DisableFactionBuyMenuThemes);
+	writer.NewProperty("DisableFactionBuyMenuThemeCursors", m_DisableFactionBuyMenuThemeCursors);
+	writer.NewProperty("PathFinderGridNodeSize", m_PathFinderGridNodeSize);
+	writer.NewProperty("AIUpdateInterval", m_AIUpdateInterval);
+	writer.NewProperty("NumberOfLuaStatesOverride", m_NumberOfLuaStatesOverride);
+	writer.NewProperty("ForceImmediatePathingRequestCompletion", m_ForceImmediatePathingRequestCompletion);
+	writer.NewProperty("EnableParticleSettling", g_MovableMan.m_SettlingEnabled);
+	writer.NewProperty("EnableMOSubtraction", g_MovableMan.m_MOSubtractionEnabled);
+	writer.NewProperty("DeltaTime", g_TimerMan.GetDeltaTimeSecs());
 
 	// No experimental settings right now :)
 	// writer.NewLine(false, 2);
@@ -328,34 +328,34 @@ int SettingsMan::Save(Writer& writer) const {
 	writer.NewDivider(false);
 	writer.NewLineString("// Editor Settings", false);
 	writer.NewLine(false);
-	writer.NewPropertyWithValue("AllowSavingToBase", m_AllowSavingToBase);
-	writer.NewPropertyWithValue("ShowMetaScenes", m_ShowMetaScenes);
+	writer.NewProperty("AllowSavingToBase", m_AllowSavingToBase);
+	writer.NewProperty("ShowMetaScenes", m_ShowMetaScenes);
 
 	writer.NewLine(false, 2);
 	writer.NewDivider(false);
 	writer.NewLineString("// Misc Settings", false);
 	writer.NewLine(false);
-	writer.NewPropertyWithValue("SkipIntro", m_SkipIntro);
-	writer.NewPropertyWithValue("ShowToolTips", m_ShowToolTips);
-	writer.NewPropertyWithValue("CaseSensitiveFilePaths", System::FilePathsCaseSensitive());
-	writer.NewPropertyWithValue("DisableLoadingScreenProgressReport", m_DisableLoadingScreenProgressReport);
-	writer.NewPropertyWithValue("LoadingScreenProgressReportPrecision", m_LoadingScreenProgressReportPrecision);
-	writer.NewPropertyWithValue("ConsoleScreenRatio", g_ConsoleMan.m_ConsoleScreenRatio);
-	writer.NewPropertyWithValue("ConsoleUseMonospaceFont", g_ConsoleMan.m_ConsoleUseMonospaceFont);
-	writer.NewPropertyWithValue("AdvancedPerformanceStats", g_PerformanceMan.m_AdvancedPerfStats);
-	writer.NewPropertyWithValue("MenuTransitionDurationMultiplier", m_MenuTransitionDurationMultiplier);
+	writer.NewProperty("SkipIntro", m_SkipIntro);
+	writer.NewProperty("ShowToolTips", m_ShowToolTips);
+	writer.NewProperty("CaseSensitiveFilePaths", System::FilePathsCaseSensitive());
+	writer.NewProperty("DisableLoadingScreenProgressReport", m_DisableLoadingScreenProgressReport);
+	writer.NewProperty("LoadingScreenProgressReportPrecision", m_LoadingScreenProgressReportPrecision);
+	writer.NewProperty("ConsoleScreenRatio", g_ConsoleMan.m_ConsoleScreenRatio);
+	writer.NewProperty("ConsoleUseMonospaceFont", g_ConsoleMan.m_ConsoleUseMonospaceFont);
+	writer.NewProperty("AdvancedPerformanceStats", g_PerformanceMan.m_AdvancedPerfStats);
+	writer.NewProperty("MenuTransitionDurationMultiplier", m_MenuTransitionDurationMultiplier);
 
 	writer.NewLine(false, 2);
 	writer.NewDivider(false);
 	writer.NewLineString("// Modder Debug Settings", false);
 	writer.NewLine(false);
-	writer.NewPropertyWithValue("DrawAtomGroupVisualizations", m_DrawAtomGroupVisualizations);
-	writer.NewPropertyWithValue("DrawHandAndFootGroupVisualizations", m_DrawHandAndFootGroupVisualizations);
-	writer.NewPropertyWithValue("DrawLimbPathVisualizations", m_DrawLimbPathVisualizations);
-	writer.NewPropertyWithValue("DrawRaycastVisualizations", g_SceneMan.m_DrawRayCastVisualizations);
-	writer.NewPropertyWithValue("DrawPixelCheckVisualizations", g_SceneMan.m_DrawPixelCheckVisualizations);
-	writer.NewPropertyWithValue("PrintDebugInfo", m_PrintDebugInfo);
-	writer.NewPropertyWithValue("MeasureModuleLoadTime", m_MeasureModuleLoadTime);
+	writer.NewProperty("DrawAtomGroupVisualizations", m_DrawAtomGroupVisualizations);
+	writer.NewProperty("DrawHandAndFootGroupVisualizations", m_DrawHandAndFootGroupVisualizations);
+	writer.NewProperty("DrawLimbPathVisualizations", m_DrawLimbPathVisualizations);
+	writer.NewProperty("DrawRaycastVisualizations", g_SceneMan.m_DrawRayCastVisualizations);
+	writer.NewProperty("DrawPixelCheckVisualizations", g_SceneMan.m_DrawPixelCheckVisualizations);
+	writer.NewProperty("PrintDebugInfo", m_PrintDebugInfo);
+	writer.NewProperty("MeasureModuleLoadTime", m_MeasureModuleLoadTime);
 
 	if (!m_VisibleAssemblyGroupsList.empty()) {
 		writer.NewLine(false, 2);
@@ -363,7 +363,7 @@ int SettingsMan::Save(Writer& writer) const {
 		writer.NewLineString("// Enabled Bunker Assembly Groups", false);
 		writer.NewLine(false);
 		for (const std::string& visibleAssembly: m_VisibleAssemblyGroupsList) {
-			writer.NewPropertyWithValue("VisibleAssemblyGroup", visibleAssembly);
+			writer.NewProperty("VisibleAssemblyGroup", visibleAssembly);
 		}
 	}
 
@@ -374,7 +374,7 @@ int SettingsMan::Save(Writer& writer) const {
 		writer.NewLine(false);
 		for (const auto& [modPath, modDisabled]: m_DisabledMods) {
 			if (modDisabled) {
-				writer.NewPropertyWithValue("DisableMod", modPath);
+				writer.NewProperty("DisableMod", modPath);
 			}
 		}
 	}
@@ -386,7 +386,7 @@ int SettingsMan::Save(Writer& writer) const {
 		writer.NewLine(false);
 		for (const auto& [scriptPresetName, scriptEnabled]: m_EnabledGlobalScripts) {
 			if (scriptEnabled) {
-				writer.NewPropertyWithValue("EnableGlobalScript", scriptPresetName);
+				writer.NewProperty("EnableGlobalScript", scriptPresetName);
 			}
 		}
 	}
@@ -395,8 +395,8 @@ int SettingsMan::Save(Writer& writer) const {
 	writer.NewDivider(false);
 	writer.NewLineString("// Input Mapping", false);
 	writer.NewLine(false);
-	writer.NewPropertyWithValue("ForceDisableMultimouse", g_UInputMan.m_ForceDisableMultiMouseKeyboard);
-	writer.NewPropertyWithValue("MouseSensitivity", g_UInputMan.m_MouseSensitivity);
+	writer.NewProperty("ForceDisableMultimouse", g_UInputMan.m_ForceDisableMultiMouseKeyboard);
+	writer.NewProperty("MouseSensitivity", g_UInputMan.m_MouseSensitivity);
 
 	writer.NewLine(false);
 	writer.NewLineString("// Input Devices:  0 = Keyboard Only, 1 = Mouse + Keyboard, 2 = Gamepad One, 3 = Gamepad Two, , 4 = Gamepad Three, 5 = Gamepad Four");
@@ -408,10 +408,11 @@ int SettingsMan::Save(Writer& writer) const {
 		writer.NewDivider(false);
 		writer.NewLineString("// Player " + playerNum, false);
 		writer.NewLine(false);
-		writer.NewPropertyWithValue("Player" + playerNum + "Scheme", g_UInputMan.m_ControlScheme[player]);
+		writer.NewProperty(PropName("Player" + playerNum + "Scheme"), g_UInputMan.m_ControlScheme[player]);
 	}
 
 	writer.ObjectEnd();
 
 	return 0;
 }
+template int SettingsMan::WriteTo(IniWriter& writer) const;

@@ -165,18 +165,32 @@ int Atom::ReadProperty(const std::string_view& propName, Reader& reader) {
 	EndPropertyList;
 }
 
-int Atom::Save(Writer& writer) const {
-	Serializable::Save(writer);
+template <typename WriterType> int Atom::WriteTo(WriterType& writer) const {
+	Serializable::WriteTo(writer);
 
-	writer.NewPropertyWithValue("Offset", m_Offset);
-	writer.NewPropertyWithValue("OriginalOffset", m_OriginalOffset);
-	writer.NewPropertyWithValue("Material", m_Material);
-	writer.NewPropertyWithValue("TrailColor", m_TrailColor);
-	writer.NewPropertyWithValue("TrailLength", m_TrailLength);
-	writer.NewPropertyWithValue("TrailLengthVariation", m_TrailLengthVariation);
+	// Atom isn't an Entity, so it's written against nothing and leaves out what's already the default by hand, so the defaults are repeated here from Atom::Clear.
+	// TODO: Write a Serializable that isn't an Entity against a new object of its class, as an Entity with no preset is, so this needn't repeat them.
+	// TODO: The Material is written whenever there is one, though Clear gives every Atom the Air material, so it's written even when it's the default.
+
+	if (!m_Offset.IsZero())
+		writer.NewProperty("Offset", m_Offset);
+	if (!m_OriginalOffset.IsZero())
+		writer.NewProperty("OriginalOffset", m_OriginalOffset);
+	if (m_Material != nullptr)
+		writer.NewProperty("Material", m_Material);
+	if (m_TrailColor.GetR() != 0 || m_TrailColor.GetG() != 0 || m_TrailColor.GetB() != 0)
+		writer.NewProperty("TrailColor", m_TrailColor);
+	if (m_TrailLength != 0) {
+		writer.NewProperty("TrailLength", m_TrailLength);
+	}
+	if (m_TrailLengthVariation != 0.0F) {
+		writer.NewProperty("TrailLengthVariation", m_TrailLengthVariation);
+	}
 
 	return 0;
 }
+template int Atom::WriteTo(IniWriter& writer) const;
+template int Atom::WriteTo(HashWriter& writer) const;
 
 void* Atom::GetPoolMemory() {
 	std::lock_guard<std::mutex> guard(s_MemoryPoolMutex);

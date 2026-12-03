@@ -339,21 +339,23 @@ const Entity* PresetMan::GetEntityPreset(const std::string& type, std::string pr
 }
 
 const Entity* PresetMan::GetEntityPreset(Reader& reader) {
+	std::string className;
+	reader >> className;
+	return GetEntityPresetOfClass(reader, className);
+}
+
+const Entity* PresetMan::GetEntityPresetOfClass(Reader& reader, const std::string& className) {
 	// The reader is aware of which DataModule it is reading within
 	int whichModule = reader.GetReadModuleID();
 	RTEAssert(whichModule >= 0 && whichModule < (int)m_pDataModules.size(), "Reader has an out of bounds module number!");
 
-	std::string ClassName;
-	const Entity::ClassInfo* pClass = 0;
-	Entity* pNewInstance = 0;
-	const Entity* pReturnPreset = 0;
-	// Load class name and then preset instance
-	reader >> ClassName;
-	pClass = Entity::ClassInfo::GetClass(ClassName);
+	const Entity* pReturnPreset = nullptr;
+
+	const Entity::ClassInfo* pClass = Entity::ClassInfo::GetClass(className);
 
 	if (pClass && pClass->IsConcrete()) {
 		// Instantiate
-		pNewInstance = pClass->NewInstance();
+		Entity* pNewInstance = pClass->NewInstance();
 
 		// Get this before reading entity, since if it's the last one in its datafile, the stream will show the parent file instead
 		std::string entityFilePath = reader.GetCurrentFilePath();
@@ -365,7 +367,9 @@ const Entity* PresetMan::GetEntityPreset(Reader& reader) {
 				RTEAbort("Reading of a preset instance \"" + pNewInstance->GetPresetName() + "\" of class " + pNewInstance->GetClassName() + " failed in file " + reader.GetCurrentFilePath() + ", shortly before line #" + reader.GetCurrentFileLine());
 		} else if (pNewInstance) {
 			// Try to add the instance to the collection
-			m_pDataModules[whichModule]->AddEntityPreset(pNewInstance, reader.GetPresetOverwriting(), entityFilePath);
+			if (reader.GetRegistersPresets()) {
+				m_pDataModules[whichModule]->AddEntityPreset(pNewInstance, reader.GetPresetOverwriting(), entityFilePath);
+			}
 
 			// Regardless of whether there was a collision or not, use whatever now exists in the instance map of that class and name
 			pReturnPreset = m_pDataModules[whichModule]->GetEntityPreset(pNewInstance->GetClassName(), pNewInstance->GetPresetName());
@@ -376,30 +380,29 @@ const Entity* PresetMan::GetEntityPreset(Reader& reader) {
 					pReturnPreset = m_pDataModules[i]->GetEntityPreset(pNewInstance->GetClassName(), pNewInstance->GetPresetName());
 			}
 		}
-		// Get rid of the read-in instance as its copy is now either added to the map, or discarded as there already was somehting in there of the same name.
+		// Whatever made it into the preset map was copied there, so this one's no longer needed.
 		delete pNewInstance;
-		pNewInstance = 0;
-	} else
-		pReturnPreset = 0;
+	}
 
 	return pReturnPreset;
 }
 
 Entity* PresetMan::ReadReflectedPreset(Reader& reader) {
+	std::string className;
+	reader >> className;
+	return ReadReflectedPresetOfClass(reader, className);
+}
+
+Entity* PresetMan::ReadReflectedPresetOfClass(Reader& reader, const std::string& className) {
 	// The reader is aware of which DataModule it's reading within
 	int whichModule = reader.GetReadModuleID();
 	RTEAssert(whichModule >= 0 && whichModule < (int)m_pDataModules.size(), "Reader has an out of bounds module number!");
 
-	std::string ClassName;
-	const Entity::ClassInfo* pClass = 0;
-	Entity* pNewInstance = 0;
-	// Load class name and then preset instance
-	reader >> ClassName;
-	pClass = Entity::ClassInfo::GetClass(ClassName);
+	const Entity::ClassInfo* pClass = Entity::ClassInfo::GetClass(className);
 
 	if (pClass && pClass->IsConcrete()) {
 		// Instantiate
-		pNewInstance = pClass->NewInstance();
+		Entity* pNewInstance = pClass->NewInstance();
 
 		// Get this before reading entity, since if it's the last one in its datafile, the stream will show the parent file instead
 		std::string entityFilePath = reader.GetCurrentFilePath();
@@ -411,12 +414,26 @@ Entity* PresetMan::ReadReflectedPreset(Reader& reader) {
 		} else {
 			// Try to add the instance to the collection.
 			// Note that we'll return this instance regardless of whether the adding was succesful or not
-			m_pDataModules[whichModule]->AddEntityPreset(pNewInstance, reader.GetPresetOverwriting(), entityFilePath);
+			if (reader.GetRegistersPresets()) {
+				m_pDataModules[whichModule]->AddEntityPreset(pNewInstance, reader.GetPresetOverwriting(), entityFilePath);
+			}
 			return pNewInstance;
 		}
 	}
 
-	return 0;
+	return nullptr;
+}
+
+void PresetMan::ReportUnreadPreset(const Reader& reader, const std::string_view& propName, const std::string& className, bool isOptional) const {
+	if (className.empty() || className == "None") {
+		if (!isOptional) {
+			reader.ReportError(std::string(propName) + " can't be None");
+		}
+	} else if (isOptional) {
+		reader.ReportRecoverableError(std::string(propName) + " couldn't be read as a " + className + " of a type it can hold, so it holds nothing");
+	} else {
+		reader.ReportError(std::string(propName) + " couldn't be read as a " + className + " of a type it can hold");
+	}
 }
 
 bool PresetMan::GetAllOfType(std::list<Entity*>& entityList, const std::string& type, int whichModule) {

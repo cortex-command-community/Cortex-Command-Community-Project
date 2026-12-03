@@ -25,17 +25,19 @@ int TerrainFrosting::ReadProperty(const std::string_view& propName, Reader& read
 	EndPropertyList;
 }
 
-int TerrainFrosting::Save(Writer& writer) const {
-	Serializable::Save(writer);
+template <typename WriterType> int TerrainFrosting::WriteTo(WriterType& writer) const {
+	Serializable::WriteTo(writer);
 
-	writer.NewPropertyWithValue("FrostingMaterial", m_FrostingMaterial);
-	writer.NewPropertyWithValue("TargetMaterial", m_TargetMaterial);
-	writer.NewPropertyWithValue("MinThickness", m_MinThickness);
-	writer.NewPropertyWithValue("MaxThickness", m_MaxThickness);
-	writer.NewPropertyWithValue("InAirOnly", m_InAirOnly);
+	writer.NewProperty("FrostingMaterial", m_FrostingMaterial);
+	writer.NewProperty("TargetMaterial", m_TargetMaterial);
+	writer.NewProperty("MinThickness", m_MinThickness);
+	writer.NewProperty("MaxThickness", m_MaxThickness);
+	writer.NewProperty("InAirOnly", m_InAirOnly);
 
 	return 0;
 }
+template int TerrainFrosting::WriteTo(IniWriter& writer) const;
+template int TerrainFrosting::WriteTo(HashWriter& writer) const;
 
 void TerrainFrosting::FrostTerrain(SLTerrain* terrain) const {
 	BITMAP* frostingTexture = m_FrostingMaterial.GetFGTexture();

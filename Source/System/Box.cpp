@@ -57,15 +57,25 @@ int Box::ReadProperty(const std::string_view& propName, Reader& reader) {
 	EndPropertyList;
 }
 
-int Box::Save(Writer& writer) const {
-	Serializable::Save(writer);
+template <typename WriterType> int Box::WriteTo(WriterType& writer) const {
+	Serializable::WriteTo(writer);
 
-	writer.NewPropertyWithValue("Corner", m_Corner);
-	writer.NewPropertyWithValue("Width", m_Width);
-	writer.NewPropertyWithValue("Height", m_Height);
+	// Box isn't an Entity, so it's written against nothing and leaves out what's already the default by hand, so the defaults are repeated here from Box::Clear.
+	// TODO: Write a Serializable that isn't an Entity against a new object of its class, as an Entity with no preset is, so this needn't repeat them.
+
+	if (!m_Corner.IsZero())
+		writer.NewProperty("Corner", m_Corner);
+	if (m_Width != 0.0F) {
+		writer.NewProperty("Width", m_Width);
+	}
+	if (m_Height != 0.0F) {
+		writer.NewProperty("Height", m_Height);
+	}
 
 	return 0;
 }
+template int Box::WriteTo(IniWriter& writer) const;
+template int Box::WriteTo(HashWriter& writer) const;
 
 void Box::Unflip() {
 	if (m_Width < 0) {

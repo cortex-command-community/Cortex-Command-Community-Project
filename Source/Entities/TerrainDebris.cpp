@@ -90,26 +90,28 @@ int TerrainDebris::ReadProperty(const std::string_view& propName, Reader& reader
 	EndPropertyList;
 }
 
-int TerrainDebris::Save(Writer& writer) const {
-	Entity::Save(writer);
+template <typename WriterType> int TerrainDebris::WriteTo(WriterType& writer) const {
+	Entity::WriteTo(writer);
 
-	writer.NewPropertyWithValue("DebrisFile", m_DebrisFile);
-	writer.NewPropertyWithValue("DebrisPieceCount", m_BitmapCount);
-	writer.NewPropertyWithValue("DebrisMaterial", m_Material);
-	writer.NewPropertyWithValue("TargetMaterial", m_TargetMaterial);
-	writer.NewPropertyWithValue("DebrisPlacementMode", m_DebrisPlacementMode);
-	writer.NewPropertyWithValue("OnlyBuried", m_OnlyBuried);
-	writer.NewPropertyWithValue("MinDepth", m_MinDepth);
-	writer.NewPropertyWithValue("MaxDepth", m_MaxDepth);
-	writer.NewPropertyWithValue("MinRotation", m_MinRotation);
-	writer.NewPropertyWithValue("MaxRotation", m_MaxRotation);
-	writer.NewPropertyWithValue("CanHFlip", m_CanHFlip);
-	writer.NewPropertyWithValue("CanVFlip", m_CanVFlip);
-	writer.NewPropertyWithValue("FlipChance", m_FlipChance);
-	writer.NewPropertyWithValue("DensityPerMeter", m_Density);
+	writer.NewProperty("DebrisFile", &TerrainDebris::m_DebrisFile);
+	writer.NewProperty("DebrisPieceCount", &TerrainDebris::m_BitmapCount);
+	writer.NewProperty("DebrisMaterial", &TerrainDebris::m_Material);
+	writer.NewProperty("TargetMaterial", &TerrainDebris::m_TargetMaterial);
+	writer.NewProperty("DebrisPlacementMode", &TerrainDebris::m_DebrisPlacementMode);
+	writer.NewProperty("OnlyBuried", &TerrainDebris::m_OnlyBuried);
+	writer.NewProperty("MinDepth", &TerrainDebris::m_MinDepth);
+	writer.NewProperty("MaxDepth", &TerrainDebris::m_MaxDepth);
+	writer.NewProperty("MinRotation", &TerrainDebris::m_MinRotation);
+	writer.NewProperty("MaxRotation", &TerrainDebris::m_MaxRotation);
+	writer.NewProperty("CanHFlip", &TerrainDebris::m_CanHFlip);
+	writer.NewProperty("CanVFlip", &TerrainDebris::m_CanVFlip);
+	writer.NewProperty("FlipChance", &TerrainDebris::m_FlipChance);
+	writer.NewProperty("DensityPerMeter", &TerrainDebris::m_Density);
 
 	return 0;
 }
+template int TerrainDebris::WriteTo(IniWriter& writer) const;
+template int TerrainDebris::WriteTo(HashWriter& writer) const;
 
 bool TerrainDebris::GetPiecePlacementPosition(SLTerrain* terrain, Box& possiblePiecePosition) const {
 	BITMAP* matBitmap = terrain->GetMaterialBitmap();

@@ -54,37 +54,44 @@ int SoundSet::ReadProperty(const std::string_view& propName, Reader& reader) {
 	EndPropertyList;
 }
 
-int SoundSet::Save(Writer& writer) const {
-	Serializable::Save(writer);
+template <typename WriterType> int SoundSet::WriteTo(WriterType& writer) const {
+	Serializable::WriteTo(writer);
 
-	writer.NewProperty("SoundSelectionCycleMode");
-	SaveSoundSelectionCycleMode(writer, m_SoundSelectionCycleMode);
+	// SoundSet isn't an Entity, so it's written against nothing and leaves out what's already the default by hand, so the defaults are repeated here from SoundSet::Clear.
+	// TODO: Write a Serializable that isn't an Entity against a new object of its class, as an Entity with no preset is, so this needn't repeat them.
+	// TODO: Each sound's offset and distances are written in the loop below against SoundData's own defaults, which is a third place they're repeated.
+
+	if (m_SoundSelectionCycleMode != SoundSelectionCycleMode::RANDOM) {
+		writer.NewProperty("SoundSelectionCycleMode");
+		SaveSoundSelectionCycleMode(writer, m_SoundSelectionCycleMode);
+	}
 
 	for (const SoundData& soundData: m_SoundData) {
 		writer.NewProperty("AddSound");
 		writer.ObjectStart("ContentFile");
+		writer.NewProperty("FilePath", soundData.SoundFile.GetDataPath());
 
-		writer.NewProperty("FilePath");
-		writer << soundData.SoundFile.GetDataPath();
-		writer.NewProperty("Offset");
-		writer << soundData.Offset;
-		writer.NewProperty("MinimumAudibleDistance");
-		writer << soundData.MinimumAudibleDistance;
-		writer.NewProperty("AttenuationStartDistance");
-		writer << soundData.AttenuationStartDistance;
+		if (!soundData.Offset.IsZero())
+			writer.NewProperty("Offset", soundData.Offset);
+
+		if (soundData.MinimumAudibleDistance != 0.0F) {
+			writer.NewProperty("MinimumAudibleDistance", soundData.MinimumAudibleDistance);
+		}
+		if (soundData.AttenuationStartDistance != -1.0F) {
+			writer.NewProperty("AttenuationStartDistance", soundData.AttenuationStartDistance);
+		}
 
 		writer.ObjectEnd();
 	}
 
 	for (const SoundSet* subSoundSet: m_SubSoundSets) {
-		writer.NewProperty("AddSoundSet");
-		writer.ObjectStart("SoundSet");
-		writer << *subSoundSet;
-		writer.ObjectEnd();
+		writer.NewProperty("AddSoundSet", *subSoundSet);
 	}
 
 	return 0;
 }
+template int SoundSet::WriteTo(IniWriter& writer) const;
+template int SoundSet::WriteTo(HashWriter& writer) const;
 
 void SoundSet::Destroy() {
 	for (const SoundSet* subSoundSet: m_SubSoundSets) {
@@ -160,7 +167,7 @@ SoundSet::SoundSelectionCycleMode SoundSet::ReadSoundSelectionCycleMode(Reader& 
 	return soundSelectionCycleModeToReturn;
 }
 
-void SoundSet::SaveSoundSelectionCycleMode(Writer& writer, SoundSelectionCycleMode soundSelectionCycleMode) {
+template <typename WriterType> void SoundSet::SaveSoundSelectionCycleMode(WriterType& writer, SoundSelectionCycleMode soundSelectionCycleMode) {
 	auto cycleModeMapEntry = std::find_if(c_SoundSelectionCycleModeMap.begin(), c_SoundSelectionCycleModeMap.end(), [&soundSelectionCycleMode = soundSelectionCycleMode](auto element) { return element.second == soundSelectionCycleMode; });
 	if (cycleModeMapEntry != c_SoundSelectionCycleModeMap.end()) {
 		writer << cycleModeMapEntry->first;

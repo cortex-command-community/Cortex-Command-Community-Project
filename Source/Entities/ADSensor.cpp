@@ -38,18 +38,24 @@ int ADSensor::ReadProperty(const std::string_view& propName, Reader& reader) {
 	EndPropertyList;
 }
 
-int ADSensor::Save(Writer& writer) const {
-	Serializable::Save(writer);
+template <typename WriterType> int ADSensor::WriteTo(WriterType& writer) const {
+	Serializable::WriteTo(writer);
 
-	writer.NewProperty("StartOffset");
-	writer << m_StartOffset;
-	writer.NewProperty("SensorRay");
-	writer << m_SensorRay;
-	writer.NewProperty("SkipPixels");
-	writer << m_Skip;
+	// ADSensor isn't an Entity, so it's written against nothing and leaves out what's already the default by hand, so the defaults are repeated here from ADSensor::Clear.
+	// TODO: Write a Serializable that isn't an Entity against a new object of its class, as an Entity with no preset is, so this needn't repeat them.
+
+	if (!m_StartOffset.IsZero())
+		writer.NewProperty("StartOffset", m_StartOffset);
+	if (!m_SensorRay.IsZero())
+		writer.NewProperty("SensorRay", m_SensorRay);
+	if (m_Skip != 3) {
+		writer.NewProperty("SkipPixels", m_Skip);
+	}
 
 	return 0;
 }
+template int ADSensor::WriteTo(IniWriter& writer) const;
+template int ADSensor::WriteTo(HashWriter& writer) const;
 
 Actor* ADSensor::SenseActor(const Vector& doorPos, const Matrix& doorRot, bool doorHFlipped, MOID ignoreMOID) {
 	Actor* sensedActor = 0;

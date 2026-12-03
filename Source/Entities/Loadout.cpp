@@ -11,6 +11,8 @@ void Loadout::Clear() {
 	m_Complete = true;
 	m_pDeliveryCraft = 0;
 	m_CargoItems.clear();
+	m_MissingDeliveryCraft.reset();
+	m_MissingCargoItems.clear();
 }
 
 /*
@@ -34,6 +36,9 @@ int Loadout::Create(const Loadout& reference) {
 	for (std::list<const SceneObject*>::const_iterator itr = reference.m_CargoItems.begin(); itr != reference.m_CargoItems.end(); ++itr)
 		m_CargoItems.push_back(*itr);
 
+	m_MissingDeliveryCraft = reference.m_MissingDeliveryCraft;
+	m_MissingCargoItems = reference.m_MissingCargoItems;
+
 	return 0;
 }
 
@@ -54,11 +59,20 @@ int Loadout::ReadProperty(const std::string_view& propName, Reader& reader) {
 		              presetName = reader.ReadPropValue();
 		              // It's OK if we can't find it.. just means we aren't a complete loadout
 		              m_pDeliveryCraft = dynamic_cast<const ACraft*>(g_PresetMan.GetEntityPreset(className, presetName, -1));
-		              if (!m_pDeliveryCraft)
+		              if (!m_pDeliveryCraft) {
 			              m_Complete = false;
+			              m_MissingDeliveryCraft = (MissingPreset{className, presetName});
+		              } else {
+			              m_MissingDeliveryCraft.reset();
+		              }
 		              // Artificially end reading this property since we got all we needed
 		              reader.NextProperty();
 	              });
+	MatchProperty("_ClearCargoItems", {
+		reader.ReadPropValue();
+		m_CargoItems.clear();
+		m_MissingCargoItems.clear();
+	});
 	MatchProperty("AddCargoItem",
 	              {
 		              std::string className;
@@ -72,11 +86,12 @@ int Loadout::ReadProperty(const std::string_view& propName, Reader& reader) {
 		              presetName = reader.ReadPropValue();
 		              // It's OK if we can't find it.. just means we aren't a complete loadout
 		              const MovableObject* pCargo = dynamic_cast<const MovableObject*>(g_PresetMan.GetEntityPreset(className, presetName, -1));
-		              if (!pCargo)
+		              if (!pCargo) {
 			              m_Complete = false;
-		              // Add the found cargo item to the list
-		              else
+			              m_MissingCargoItems.emplace_back((m_CargoItems.size()), (MissingPreset{className, presetName}));
+		              } else {
 			              m_CargoItems.push_back(pCargo);
+		              }
 
 		              // Artificially end reading this property since we got all we needed
 		              reader.NextProperty();
@@ -87,26 +102,55 @@ int Loadout::ReadProperty(const std::string_view& propName, Reader& reader) {
 	EndPropertyList;
 }
 
-int Loadout::Save(Writer& writer) const {
-	Entity::Save(writer);
+template <typename WriterType> int Loadout::WriteTo(WriterType& writer) const {
+	Entity::WriteTo(writer);
 
-	if (m_pDeliveryCraft) {
-		writer.NewProperty("DeliveryCraft");
-		writer.ObjectStart(m_pDeliveryCraft->GetClassName());
-		writer.NewProperty("PresetName");
-		writer << m_pDeliveryCraft->GetModuleAndPresetName();
+	auto writePresetName = [&writer](PropName propName, const std::string& className, const std::string& presetName) {
+		writer.NewProperty(propName);
+		writer.ObjectStart(className);
+		writer.NewProperty("PresetName", presetName);
 		writer.ObjectEnd();
+	};
+
+	// The form a Loadout reads can't say there's no craft, so a craft the preset has and this doesn't can't be written.
+	if (m_pDeliveryCraft != nullptr && writer.ShouldWrite(&Loadout::m_pDeliveryCraft)) {
+		writePresetName("DeliveryCraft", m_pDeliveryCraft->GetClassName(), m_pDeliveryCraft->GetModuleAndPresetName());
+	} else if (m_pDeliveryCraft == nullptr && m_MissingDeliveryCraft) {
+		writePresetName("DeliveryCraft", m_MissingDeliveryCraft->ClassName, m_MissingDeliveryCraft->PresetName);
 	}
-	for (std::list<const SceneObject*>::const_iterator itr = m_CargoItems.begin(); itr != m_CargoItems.end(); ++itr) {
-		writer.NewProperty("AddCargoItem");
-		writer.ObjectStart((*itr)->GetClassName());
-		writer.NewProperty("PresetName");
-		writer << (*itr)->GetModuleAndPresetName();
-		writer.ObjectEnd();
+
+	if (m_MissingCargoItems.empty()) {
+		writer.NewPresetNameSequence("_ClearCargoItems", "AddCargoItem", &Loadout::m_CargoItems);
+	} else {
+		// What couldn't be found goes back where it was among what could, so all of the cargo is written.
+		// TODO: This is the one part of writing a Loadout that can't be said with a sequence, and so has to ask what it's written against.
+		if constexpr (std::same_as<WriterType, IniWriter>) {
+			if (const Loadout* reference = writer.template Reference<Loadout>(); reference && (!reference->m_CargoItems.empty() || !reference->m_MissingCargoItems.empty())) {
+				writer.NewProperty("_ClearCargoItems", 1);
+			}
+		}
+		
+		std::vector<std::pair<size_t, MissingPreset>>::const_iterator missingItem = m_MissingCargoItems.begin();
+		size_t foundItemCount = 0;
+
+		for (const SceneObject* cargoItem: m_CargoItems) {
+			for (; missingItem != m_MissingCargoItems.end() && missingItem->first <= foundItemCount; ++missingItem) {
+				writePresetName("AddCargoItem", missingItem->second.ClassName, missingItem->second.PresetName);
+			}
+
+			writePresetName("AddCargoItem", cargoItem->GetClassName(), cargoItem->GetModuleAndPresetName());
+			++foundItemCount;
+		}
+
+		for (; missingItem != m_MissingCargoItems.end(); ++missingItem) {
+			writePresetName("AddCargoItem", missingItem->second.ClassName, missingItem->second.PresetName);
+		}
 	}
 
 	return 0;
 }
+template int Loadout::WriteTo(IniWriter& writer) const;
+template int Loadout::WriteTo(HashWriter& writer) const;
 
 /*
 void Loadout::Destroy(bool notInherited)
