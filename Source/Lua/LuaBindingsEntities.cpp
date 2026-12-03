@@ -558,6 +558,7 @@ LuaBindingRegisterFunctionDefinitionForType(EntityLuaBindings, Attachable) {
 	    .addProperty("InheritsFrame", &Attachable::InheritsFrame, &Attachable::SetInheritsFrame)
 	    .addProperty("InheritsVelWhenDetached", &Attachable::InheritsVelocityWhenDetached, &Attachable::SetInheritsVelocityWhenDetached)
 	    .addProperty("InheritsAngularVelWhenDetached", &Attachable::InheritsAngularVelocityWhenDetached, &Attachable::SetInheritsAngularVelocityWhenDetached)
+	    .addProperty("AffectsRadius", &Attachable::AffectsRadius, &Attachable::SetAffectsRadius)
 
 	    .addFunction("IsAttached", &Attachable::IsAttached)
 	    .addFunction("IsAttachedTo", &Attachable::IsAttachedTo)

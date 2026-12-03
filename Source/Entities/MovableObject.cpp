@@ -1126,7 +1126,7 @@ bool MovableObject::DrawToTerrain(SLTerrain* terrain) {
 				}
 			}
 		};
-		BITMAP* tempBitmap = g_SceneMan.GetIntermediateBitmapForSettlingIntoTerrain(static_cast<int>(GetDiameter()));
+		BITMAP* tempBitmap = g_SceneMan.GetIntermediateBitmapForSettlingIntoTerrain(static_cast<int>(GetBoundingDiameter()));
 		Vector tempBitmapPos = m_Pos.GetFloored() - Vector(static_cast<float>(tempBitmap->w) / 2, static_cast<float>(tempBitmap->w) / 2);
 
 		clear_bitmap(tempBitmap);

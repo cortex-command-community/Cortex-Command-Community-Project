@@ -365,7 +365,7 @@ std::vector<Vector>* MOSprite::GetAllSpritePixelPositions(const Vector& origin, 
 	unsigned int clampedFrame = std::max(std::min(whichFrame, static_cast<int>(m_FrameCount) - 1), 0);
 	int spriteSize = m_SpriteDiameter;
 	if (includeChildren && dynamic_cast<MOSRotating*>(this)) {
-		spriteSize = dynamic_cast<MOSRotating*>(this)->GetDiameter();
+		spriteSize = dynamic_cast<MOSRotating*>(this)->GetBoundingDiameter();
 	}
 	BITMAP* sprite = m_aSprite[clampedFrame];
 	BITMAP* temp = create_bitmap_ex(8, spriteSize, spriteSize);
