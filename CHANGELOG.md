@@ -335,6 +335,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - Fixed global scripts disabled from the Mod Manager mid-game running their `EndScript` every frame, and never running `StartScript` again when re-enabled.
 
+- Fixed the `CraftEnteredOrbit` function of global scripts never being called.
+
 </details>
 
 <details><summary><b>Removed</b></summary>
