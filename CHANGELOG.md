@@ -263,8 +263,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 	Scripts don't need any changes. Everything that worked with luabind works the same, including setting values of their own on objects, overloads, inherited enums, setting things like `actor.Pos.X` in place, and passing numbers with fractions to whole number parameters.  
 	A few things that used to raise an error now don't: functions added to a class from Lua (like `function MovableObject:Foo() end`) are also found on objects of derived classes, comparing two references to the same object with `==` gives `false`, reading something that doesn't exist from a class table gives `nil`, and functions that aren't overloaded convert their arguments the way Lua does (numbers to strings, any value to a boolean, missing arguments to `nil`) and ignore extra ones. Class tables like `Vector` are now tables instead of userdata. Error messages for calls with the wrong arguments are worded differently.
 
-- The Scenario setup screen now remembers everything that was set up for each Activity until the game is closed: difficulty, starting gold, the checkboxes, each player's team, the CPU's teams, and each team's tech and AI skill. Before, players, teams and techs were reset every time the screen was opened.  
-	Difficulty and AI skill are remembered for each Activity, where before they stayed at whatever the sliders were left at, whichever Activity was opened next.
+- The Scenario setup screen now remembers everything that was set up for each Activity until the game is closed: difficulty, starting gold, the checkboxes, each player's team, the CPU's teams, and each team's tech and AI skill. Before, players, teams and techs were reset every time the screen was opened, and difficulty and AI skill carried over from whichever Activity was set up last.
 
 </details>
 
