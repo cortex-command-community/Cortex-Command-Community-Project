@@ -325,12 +325,12 @@ namespace RTE {
 		/// @param collidesWithTerrainWhileAttached Whether this attachable ignores collisions with single-atom particles.
 		void SetIgnoresParticlesWhileAttached(bool ignoresParticlesWhileAttached) { m_IgnoresParticlesWhileAttached = ignoresParticlesWhileAttached; }
 
-		/// Gets whether this Attachable currently ignores collisions with single-atom particles.
-		/// @return >Whether this attachable ignores collisions with single-atom particles.
+		/// Gets whether this Attachable can affect the radius of its parent.
+		/// @return Whether this Attachable can affect the radius of its parent.
 		bool AffectsRadius() const { return m_AffectsRadius; }
 
-		/// Sets whether this Attachable currently ignores collisions with single-atom particles.
-		/// @param collidesWithTerrainWhileAttached Whether this attachable ignores collisions with single-atom particles.
+		/// Sets whether this Attachable can affect the radius of its parent.
+		/// @param affectsRadius Whether this Attachable can affect the radius of its parent.
 		void SetAffectsRadius(bool affectsRadius) { m_AffectsRadius = affectsRadius; }
 #pragma endregion
 
@@ -478,8 +478,8 @@ namespace RTE {
 		int64_t m_AtomSubgroupID; //!< The Atom IDs this' atoms will have when attached and added to a parent's AtomGroup.
 		bool m_CollidesWithTerrainWhileAttached; //!< Whether this attachable currently has terrain collisions enabled while it's attached to a parent.
 		bool m_IgnoresParticlesWhileAttached; //!< Whether this Attachable should ignore collisions with single-atom MOs while attached.
-		
-		bool m_AffectsRadius; //!< Whether this Attachable can be considered to increase the radius of it's parent.
+
+		bool m_AffectsRadius; //!< Whether this Attachable can affect the radius of its parent.
 
 		std::vector<std::unique_ptr<PieSlice>> m_PieSlices; //!< The vector of PieSlices belonging to this Attachable. Added to and removed from the RootParent as appropriate, when a parent is set.
 

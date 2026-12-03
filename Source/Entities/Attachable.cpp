@@ -191,6 +191,8 @@ int Attachable::Save(Writer& writer) const {
 	writer.NewPropertyWithValue("CollidesWithTerrainWhileAttached", m_CollidesWithTerrainWhileAttached);
 	writer.NewPropertyWithValue("IgnoresParticlesWhileAttached", m_IgnoresParticlesWhileAttached);
 
+	writer.NewPropertyWithValue("AffectsRadius", m_AffectsRadius);
+
 	for (const std::unique_ptr<PieSlice>& pieSlice: m_PieSlices) {
 		writer.NewPropertyWithValue("AddPieSlice", pieSlice.get());
 	}
