@@ -173,6 +173,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - New `GraphicalPrimitive` Lua property `ScreenSpace` (R/W). When true, the primitive's positions are relative to the top-left of the player's screen instead of the Scene, so HUD elements no longer jitter against the moving camera like they do when offsetting by `CameraMan:GetOffset`. Use it with primitive objects passed to `PrimitiveMan:DrawPrimitives`, e.g. `local box = BoxFillPrimitive(player, Vector(10, 10), Vector(60, 20), 13); box.ScreenSpace = true; PrimitiveMan:DrawPrimitives(0, {box})`, where `0` is the transparency amount.
 
+- New `Activity` Lua functions `EraseString(key)` and `EraseNumber(key)` to remove a saved value.
+
 </details>
 
 <details><summary><b>Changed</b></summary>
