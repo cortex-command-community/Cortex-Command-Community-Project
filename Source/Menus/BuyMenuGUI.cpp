@@ -416,9 +416,6 @@ bool BuyMenuGUI::LoadAllLoadoutsFromFile() {
 	            m_Loadouts.push_back(defaultLoadout);
 	    }
 	*/
-	// Load the first loadout preset into the cart by default
-	LoadDefaultLoadoutToCart();
-
 	// Refresh all views so we see the new sets if we're in the preset category
 	CategoryChange();
 
@@ -523,7 +520,10 @@ void BuyMenuGUI::SetNativeTechModule(int whichModule) {
 	if (whichModule >= 0 && whichModule < g_PresetMan.GetTotalModuleCount()) {
 		m_NativeTechModule = whichModule;
 		SetModuleExpanded(m_NativeTechModule);
-		LoadDefaultLoadoutToCart();
+		LoadAllLoadoutsFromFile();
+		if (m_pCartList->GetItemList()->empty()) {
+			LoadDefaultLoadoutToCart();
+		}
 
 		if (!g_SettingsMan.FactionBuyMenuThemesDisabled() && m_NativeTechModule > 0) {
 			if (const DataModule* techModule = g_PresetMan.GetDataModule(whichModule); techModule->IsFaction()) {

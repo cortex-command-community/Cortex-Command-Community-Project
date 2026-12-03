@@ -98,7 +98,7 @@ namespace RTE {
 		int GetMetaPlayer() const { return m_MetaPlayer; }
 
 		/// Sets which DataModule ID should be treated as the native tech of the user of this menu.
-		/// This will also apply the DataModule's faction BuyMenu theme, if applicable.
+		/// This reloads the loadouts for that tech, fills an empty cart with the default one, and applies the DataModule's faction BuyMenu theme, if applicable.
 		/// @param whichModule The module ID to set as the native one. 0 means everything is native.
 		void SetNativeTechModule(int whichModule);
 
@@ -260,11 +260,8 @@ namespace RTE {
 		/// @param itemIndex The index of the item to duplicate.
 		void DuplicateCartItem(const int itemIndex);
 
-		/// Replaces what's in the cart with the default loadout.
-		void LoadDefaultLoadoutToCart() {
-			ClearCartList();
-			DeployLoadout(0);
-		}
+		/// Loads the default loadout to the cart
+		void LoadDefaultLoadoutToCart() { DeployLoadout(0); }
 
 		/// If set to true only owned items will be shown in buy menu. Overriden by AlwaysAllowed list.
 		/// @param value Value.

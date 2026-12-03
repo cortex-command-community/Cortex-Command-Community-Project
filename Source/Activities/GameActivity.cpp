@@ -746,7 +746,6 @@ int GameActivity::Start() {
 
 			m_pBuyGUI[player]->SetNativeTechModule(techModuleID);
 			m_pBuyGUI[player]->SetForeignCostMultiplier(1.0);
-			m_pBuyGUI[player]->LoadAllLoadoutsFromFile();
 
 			// Change Editor GUI native tech module so it could load and show correct deployment prices
 			m_pEditorGUI[player]->SetNativeTechModule(techModuleID);

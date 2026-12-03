@@ -259,8 +259,6 @@ function MetaFight:StartActivity()
 						self:GetEditorGUI(player):SetNativeTechModule(MetaMan:GetPlayer(metaPlayer).NativeTechModule);
 						self:GetEditorGUI(player):SetForeignCostMultiplier(MetaMan:GetPlayer(metaPlayer).ForeignCostMultiplier);
 						self:GetBuyGUI(player):SetMetaPlayer(metaPlayer);
-						-- Re-load all the loadouts now that the metaplayer has been set
-						self:GetBuyGUI(player):LoadAllLoadoutsFromFile();
 					end
 				end
 
