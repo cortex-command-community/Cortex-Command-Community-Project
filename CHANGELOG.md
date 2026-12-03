@@ -329,6 +329,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - Fixed white speckles on dark terrain, such as cave backgrounds. The `Background` and `Dissolve` shaders smoothed their palette lookups, so pixels could take the colour of the neighbouring palette entry.
 
+- Fixed objects over 512 pixels across being cut off when they settle into the terrain, and objects settling over the corner of a Scene that wraps both ways missing their diagonally wrapped part.
+
 </details>
 
 <details><summary><b>Removed</b></summary>
