@@ -91,6 +91,14 @@ namespace RTE {
 		/// @return The diameter of this MOSRotating, including any Attachables.
 		float GetDiameter() const override { return GetRadius() * 2.0F; }
 
+		/// Gets the distance from this MOSRotating's position to the farthest extent of it and all of its Attachables and wounds, regardless of whether they affect its radius.
+		/// @return The distance to the farthest extent of this MOSRotating and everything attached to it.
+		float GetBoundingRadius() const;
+
+		/// Gets the diameter of the square bounding this MOSRotating and all of its Attachables and wounds, regardless of whether they affect its radius.
+		/// @return The diameter of the square bounding this MOSRotating and everything attached to it.
+		float GetBoundingDiameter() const override { return GetBoundingRadius() * 2.0F; }
+
 		/// Checks if the given Attachable should affect radius, and handles it if it should.
 		/// @param attachable The Attachable to check.
 		/// @return Whether the radius affecting Attachable changed as a result of this call.

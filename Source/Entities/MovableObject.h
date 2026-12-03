@@ -185,6 +185,10 @@ namespace RTE {
 		/// @return The largest diameter across its graphical representation.
 		virtual float GetDiameter() const { return 2.0F; }
 
+		/// Gets the diameter of the square bounding everything drawn as part of this, regardless of what affects its radius.
+		/// @return The diameter of the square bounding everything drawn as part of this.
+		virtual float GetBoundingDiameter() const { return GetDiameter(); }
+
 		/// Gets the current scale of this MOSRotating. This is mostly for fun.
 		/// @return The normalized scale.
 		float GetScale() const { return m_Scale; }

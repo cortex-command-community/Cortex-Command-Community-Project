@@ -1786,6 +1786,17 @@ void MOSRotating::Draw(BITMAP* pTargetBitmap, const Vector& targetPos, DrawMode 
 	}
 }
 
+float MOSRotating::GetBoundingRadius() const {
+	float boundingRadius = m_SpriteRadius;
+	for (const Attachable* attachable: m_Attachables) {
+		boundingRadius = std::max(boundingRadius, g_SceneMan.ShortestDistance(m_Pos, attachable->GetPos(), g_SceneMan.SceneWrapsX()).GetMagnitude() + attachable->GetBoundingRadius());
+	}
+	for (const AEmitter* wound: m_Wounds) {
+		boundingRadius = std::max(boundingRadius, g_SceneMan.ShortestDistance(m_Pos, wound->GetPos(), g_SceneMan.SceneWrapsX()).GetMagnitude() + wound->GetBoundingRadius());
+	}
+	return boundingRadius;
+}
+
 bool MOSRotating::HandlePotentialRadiusAffectingAttachable(const Attachable* attachable) {
 	if (!attachable->IsAttachedTo(this) && !attachable->IsWound()) {
 		return false;
