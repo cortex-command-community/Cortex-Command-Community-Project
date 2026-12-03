@@ -1,6 +1,5 @@
 function FasterWalkingScript:StartScript()
-	self.multiplier = 1.6;
-	self.pushForceDenominator = 1.2;
+	self.multiplier = 1.3;
 end
 
 function FasterWalkingScript:UpdateScript()
@@ -25,7 +24,7 @@ function FasterWalkingScript:BoostWalkSpeed(actor)
 		actor:SetNumberValue("FasterWalkingScript", 1);
 		walker:SetLimbPathTravelSpeed(Actor.WALK, walker:GetLimbPathTravelSpeed(Actor.WALK) * self.multiplier);
 		walker:SetLimbPathTravelSpeed(Actor.RUN, walker:GetLimbPathTravelSpeed(Actor.RUN) * self.multiplier);
-		walker:SetLimbPathPushForce(Actor.WALK, walker:GetLimbPathPushForce(Actor.WALK) * self.pushForceDenominator);
-		walker:SetLimbPathPushForce(Actor.RUN, walker:GetLimbPathPushForce(Actor.RUN) * self.pushForceDenominator);
+		walker:SetLimbPathPushForce(Actor.WALK, walker:GetLimbPathPushForce(Actor.WALK) * self.multiplier);
+		walker:SetLimbPathPushForce(Actor.RUN, walker:GetLimbPathPushForce(Actor.RUN) * self.multiplier);
 	end
 end

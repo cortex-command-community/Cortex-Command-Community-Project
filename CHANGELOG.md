@@ -263,6 +263,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 	Scripts don't need any changes. Everything that worked with luabind works the same, including setting values of their own on objects, overloads, inherited enums, setting things like `actor.Pos.X` in place, and passing numbers with fractions to whole number parameters.  
 	A few things that used to raise an error now don't: functions added to a class from Lua (like `function MovableObject:Foo() end`) are also found on objects of derived classes, comparing two references to the same object with `==` gives `false`, reading something that doesn't exist from a class table gives `nil`, and functions that aren't overloaded convert their arguments the way Lua does (numbers to strings, any value to a boolean, missing arguments to `nil`) and ignore extra ones. Class tables like `Vector` are now tables instead of userdata. Error messages for calls with the wrong arguments are worded differently.
 
+- Every limb path push force specified for the official `AHuman`s is tripled, so they stand, walk, run, crouch, crawl, climb, jump and dislodge with three times the force. The Faster Walking global script now multiplies walking and running travel speed and push force by 1.3, instead of travel speed by 1.6 and push force by 1.2.
+
 </details>
 
 <details><summary><b>Fixed</b></summary>
