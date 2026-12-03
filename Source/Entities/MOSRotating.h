@@ -617,6 +617,9 @@ namespace RTE {
 		/// resetting the members of this abstraction level only.
 		void Clear();
 
+		/// Finds the radius affecting Attachable or wound anew, and passes the result on to the parent if this is an Attachable.
+		void RecalculateRadiusAffectingAttachable();
+
 		// Disallow the use of some implicit methods.
 		MOSRotating(const MOSRotating& reference) = delete;
 		MOSRotating& operator=(const MOSRotating& rhs) = delete;

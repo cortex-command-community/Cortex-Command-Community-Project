@@ -9,7 +9,6 @@
 #include "MOSParticle.h"
 #include "AEmitter.h"
 #include "Attachable.h"
-#include "HDFirearm.h"
 #include "SoundContainer.h"
 #include "PostProcessMan.h"
 #include "FrameMan.h"
@@ -483,6 +482,7 @@ void MOSRotating::AddWoundExt(AEmitter* woundToAdd, const Vector& parentOffsetTo
 			woundToAdd->SetDamageMultiplier(1.0F);
 		}
 		m_AttachableAndWoundMass += woundToAdd->GetMass();
+		HandlePotentialRadiusAffectingAttachable(woundToAdd);
 		m_Wounds.push_back(woundToAdd);
 	}
 }
@@ -527,6 +527,9 @@ float MOSRotating::RemoveWounds(int numberOfWoundsToRemove, bool includePositive
 		m_AttachableAndWoundMass -= wound->GetMass();
 		std::iter_swap(m_Wounds.begin(), m_Wounds.end() - 1);
 		m_Wounds.pop_back();
+		if (wound == m_RadiusAffectingAttachable) {
+			RecalculateRadiusAffectingAttachable();
+		}
 		wound->DestroyScriptState();
 		delete wound;
 		return woundDamage;
@@ -1398,6 +1401,9 @@ void MOSRotating::Update() {
 			std::iter_swap(woundItr, m_Wounds.end() - 1);
 			m_Wounds.pop_back();
 			m_AttachableAndWoundMass -= wound->GetMass();
+			if (wound == m_RadiusAffectingAttachable) {
+				RecalculateRadiusAffectingAttachable();
+			}
 			delete wound;
 		} else {
 			Vector totalImpulseForce;
@@ -1541,14 +1547,7 @@ Attachable* MOSRotating::RemoveAttachable(Attachable* attachable, bool addToMova
 	}
 
 	if (attachable == m_RadiusAffectingAttachable) {
-		m_RadiusAffectingAttachable = nullptr;
-		m_FarthestAttachableDistanceAndRadius = 0;
-		std::for_each(m_Attachables.begin(), m_Attachables.end(), [this](const Attachable* attachableToCheck) { HandlePotentialRadiusAffectingAttachable(attachableToCheck); });
-
-		Attachable* thisAsAttachable = dynamic_cast<Attachable*>(this);
-		if (thisAsAttachable && m_Attachables.empty() && thisAsAttachable->IsAttached()) {
-			thisAsAttachable->m_Parent->HandlePotentialRadiusAffectingAttachable(thisAsAttachable);
-		}
+		RecalculateRadiusAffectingAttachable();
 	}
 
 	if (attachable->GetDeleteWhenRemovedFromParent()) {
@@ -1798,22 +1797,15 @@ float MOSRotating::GetBoundingRadius() const {
 }
 
 bool MOSRotating::HandlePotentialRadiusAffectingAttachable(const Attachable* attachable) {
-	if (!attachable->IsAttachedTo(this) && !attachable->IsWound()) {
-		return false;
-	}
-	if (!attachable->AffectsRadius()) {
-		return false;
-	}
-	const HDFirearm* thisAsFirearm = dynamic_cast<HDFirearm*>(this);
-	const AEmitter* thisAsEmitter = dynamic_cast<AEmitter*>(this);
-	if ((thisAsFirearm && attachable == thisAsFirearm->GetFlash()) || (thisAsEmitter && attachable == thisAsEmitter->GetFlash())) {
+	if (!attachable->IsAttachedTo(this) || !attachable->AffectsRadius()) {
 		return false;
 	}
 	float distanceAndRadiusFromParent = g_SceneMan.ShortestDistance(m_Pos, attachable->m_Pos, g_SceneMan.SceneWrapsX()).GetMagnitude() + attachable->GetRadius();
 	if (attachable == m_RadiusAffectingAttachable && distanceAndRadiusFromParent < m_FarthestAttachableDistanceAndRadius) {
 		m_FarthestAttachableDistanceAndRadius = distanceAndRadiusFromParent;
-		if (m_Attachables.size() > 1) {
+		if (m_Attachables.size() + m_Wounds.size() > 1) {
 			std::for_each(m_Attachables.begin(), m_Attachables.end(), [this](Attachable* attachableToCheck) { attachableToCheck->UpdatePositionAndJointPositionBasedOnOffsets(); HandlePotentialRadiusAffectingAttachable(attachableToCheck); });
+			std::for_each(m_Wounds.begin(), m_Wounds.end(), [this](AEmitter* woundToCheck) { woundToCheck->UpdatePositionAndJointPositionBasedOnOffsets(); HandlePotentialRadiusAffectingAttachable(woundToCheck); });
 		}
 		return true;
 	} else if (distanceAndRadiusFromParent > m_FarthestAttachableDistanceAndRadius) {
@@ -1822,6 +1814,18 @@ bool MOSRotating::HandlePotentialRadiusAffectingAttachable(const Attachable* att
 		return true;
 	}
 	return false;
+}
+
+void MOSRotating::RecalculateRadiusAffectingAttachable() {
+	m_RadiusAffectingAttachable = nullptr;
+	m_FarthestAttachableDistanceAndRadius = 0;
+	std::for_each(m_Attachables.begin(), m_Attachables.end(), [this](const Attachable* attachableToCheck) { HandlePotentialRadiusAffectingAttachable(attachableToCheck); });
+	std::for_each(m_Wounds.begin(), m_Wounds.end(), [this](const AEmitter* woundToCheck) { HandlePotentialRadiusAffectingAttachable(woundToCheck); });
+
+	Attachable* thisAsAttachable = dynamic_cast<Attachable*>(this);
+	if (thisAsAttachable && !m_RadiusAffectingAttachable && thisAsAttachable->IsAttached()) {
+		thisAsAttachable->m_Parent->HandlePotentialRadiusAffectingAttachable(thisAsAttachable);
+	}
 }
 
 void MOSRotating::CorrectAttachableAndWoundPositionsAndRotations() const {

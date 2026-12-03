@@ -179,6 +179,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 <details><summary><b>Changed</b></summary>
 
+- `HDFirearm` and `AEmitter` flashes no longer have a hardcoded exemption from affecting their parent's radius. Flashes should now declare `AffectsRadius = 0`, as all flashes in the official modules do.
+
 - Improved navigation, making running and fast walkpaths much more consistent.
 
 - Increased fog-of-war resolution in all vanilla activities, and conquest, from 20x20 to 4x4.  
@@ -268,6 +270,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 </details>
 
 <details><summary><b>Fixed</b></summary>
+
+- Fixed wounds only affecting their parent's radius after a frame, and the radius staying stuck at a wound's extent after the wound was removed.
 
 - Fixed a crash on launch that could occur depending on what Microsoft Visual C++ Redistributable the user has installed.
 
