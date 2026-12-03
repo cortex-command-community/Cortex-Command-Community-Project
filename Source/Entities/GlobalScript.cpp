@@ -148,14 +148,16 @@ void GlobalScript::HandleCraftEnteringOrbit(const ACraft* orbitedCraft) {
 }
 
 void GlobalScript::Update() {
-	if (!m_IsActive) {
-		return;
-	}
-
 	if (!g_SettingsMan.IsGlobalScriptEnabled(GetModuleAndPresetName())) {
 		if (m_HasStarted) {
 			End();
+			m_HasStarted = false;
+			m_IsActive = true;
 		}
+		return;
+	}
+
+	if (!m_IsActive) {
 		return;
 	}
 
