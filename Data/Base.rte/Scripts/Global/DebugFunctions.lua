@@ -6,6 +6,16 @@ function DebugFunctionsScript:StartScript()
 	
 end
 
+function DebugFunctionsScript:EndScript()
+	if self.HUDToggle then
+		FrameMan:SetHudDisabled(false, 0);
+
+		for actor in MovableMan.Actors do
+			actor.HUDVisible = true;
+		end
+	end
+end
+
 function DebugFunctionsScript:UpdateScript()
 
 	self.MOUtility:Update();

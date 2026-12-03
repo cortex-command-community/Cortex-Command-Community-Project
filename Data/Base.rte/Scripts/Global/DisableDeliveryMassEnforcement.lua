@@ -1,14 +1,19 @@
 function DisableDeliveryMassEnforcementScript:StartScript()
+	self:SetMassConstraintEnforced(false);
+end
+
+function DisableDeliveryMassEnforcementScript:EndScript()
+	self:SetMassConstraintEnforced(true);
+end
+
+function DisableDeliveryMassEnforcementScript:SetMassConstraintEnforced(enforced)
+	local activity = ToGameActivity(ActivityMan:GetActivity());
+
 	for player = Activity.PLAYER_1, Activity.MAXPLAYERCOUNT - 1 do
-		local activity = ActivityMan:GetActivity();
-		if activity then
-			activity = ToGameActivity(activity);
-			if activity:PlayerActive(player) then
-				local buyMenu = activity:GetBuyGUI(player);
-				if buyMenu then
-					buyMenu.EnforceMaxMassConstraint = false;
-				end
-			end
+		local buyMenu = activity:GetBuyGUI(player);
+
+		if buyMenu then
+			buyMenu.EnforceMaxMassConstraint = enforced;
 		end
 	end
 end

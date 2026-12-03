@@ -263,6 +263,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 	Scripts don't need any changes. Everything that worked with luabind works the same, including setting values of their own on objects, overloads, inherited enums, setting things like `actor.Pos.X` in place, and passing numbers with fractions to whole number parameters.  
 	A few things that used to raise an error now don't: functions added to a class from Lua (like `function MovableObject:Foo() end`) are also found on objects of derived classes, comparing two references to the same object with `==` gives `false`, reading something that doesn't exist from a class table gives `nil`, and functions that aren't overloaded convert their arguments the way Lua does (numbers to strings, any value to a boolean, missing arguments to `nil`) and ignore extra ones. Class tables like `Vector` are now tables instead of userdata. Error messages for calls with the wrong arguments are worded differently.
 
+- The Base global scripts that change actors, craft, doors, the buy menu, the delivery delay or gravity now also apply to what is already in the Scene when they start, including actors carried inside others, such as craft cargo. They undo their changes when they end or are disabled from the Mod Manager mid-game. Lower Gravity no longer halves gravity again every time a saved game is loaded.  
+	Tough Units, Tough Brains, Tough Craft, Invincible Craft and Gib Death Only now reach every attachable, such as feet and helmets, but no longer affect held items, so Tough Brains no longer toughens a crab brain's weapon.  
+	Buy Menu Slow-Motion no longer leaves the game in slow motion when the activity ends with the buy menu open, and Debug Functions turns the HUD back on when it ends.
+
 </details>
 
 <details><summary><b>Fixed</b></summary>
