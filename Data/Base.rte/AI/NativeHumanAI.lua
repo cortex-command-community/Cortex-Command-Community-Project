@@ -571,9 +571,9 @@ function NativeHumanAI:Update(Owner)
 		elseif not (self.Target or self.UnseenTarget) then
 			-- use medikit if not engaging enemy
 			if Owner.Health < (Owner.MaxHealth * 0.5) then
-				if Owner:HasObject("Medikit") then
+				if Owner:HasObjectInGroup("Tools - Medical") then
 
-					self.useMedikit = Owner:EquipNamedDevice("Medikit", true);
+					self.useMedikit = Owner:EquipDeviceInGroup("Tools - Medical", true);
 				else
 					self.useMedikit = false;
 					if not self.isPlayerOwned and Owner.AIMode == Actor.AIMODE_SENTRY then
