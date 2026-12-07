@@ -18,14 +18,12 @@ function NativeDropShipAI:Create(Owner)
 	Members.LastAIMode = Actor.AIMODE_NONE;
 	
 	if Owner.AIMode == nil or not Owner.AIMode == Actor.AIMODE_GOTO then
-
 		local item = Owner:Inventory();
 		if item and IsTDExplosive(item) then
 			Members.AIMode = Actor.AIMODE_BOMB;
 		else
 			Owner.AIMode = Actor.AIMODE_DELIVER;
 		end
-		
 	end
 
 	-- The drop ship tries to hover this many pixels above the ground
@@ -68,7 +66,6 @@ function NativeDropShipAI:Update(Owner)
 	end
 
 	if hoverHeightModifierChanged or Owner.AIMode ~= self.LastAIMode then
-	
 		Owner:UpdateMovePath();
 		
 		self.LastAIMode = Owner.AIMode;
@@ -162,7 +159,6 @@ function NativeDropShipAI:Update(Owner)
 	self.PlayerInterferedTimer:Reset();
 	
 	if Owner.AIMode == Actor.AIMODE_GOTO then
-	
 		if Owner.IsWaitingOnNewMovePath then
 			self.reachedWaypoint = false;
 			self.Waypoint = nil;
@@ -187,7 +183,6 @@ function NativeDropShipAI:Update(Owner)
 				end
 			end
 		end
-
 	end
 
 	-- Control right/left movement
@@ -209,7 +204,7 @@ function NativeDropShipAI:Update(Owner)
 	end
 
 	-- Delivery Sequence logic
-	if Owner.AIMode == Actor.AIMODE_STAY or Owner.AIMode == Actor.AIMODE_DELIVER then
+	if Owner.AIMode == Actor.AIMODE_STAY or Owner.AIMode == Actor.AIMODE_DELIVER or Owner.AIMode == Actor.AIMODE_BRAINHUNT or Owner.AIMode == Actor.AIMODE_BOMB then
 		if self.DeliveryState == ACraft.FALL then
 			-- Don't descend if we have nothing to deliver
 			if Owner:IsInventoryEmpty() and Owner.AIMode ~= Actor.AIMODE_BRAINHUNT then
