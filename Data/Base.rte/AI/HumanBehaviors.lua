@@ -266,7 +266,7 @@ function HumanBehaviors.Sentry(AI, Owner, Abort)
 	end
 
 	local Hit = Vector();
-	local NoObstacle = {};
+	local NoObstacle, NoObstacleMax;
 	local StartPos;
 	AI.deviceState = AHuman.AIMING;
 
@@ -286,7 +286,12 @@ function HumanBehaviors.Sentry(AI, Owner, Abort)
 
 		-- save the angle to a table if there is no obstacle
 		if not SceneMan:CastStrengthRay(StartPos, Vector(60, 0):RadRotate(Owner:GetAimAngle(true)), 5, Hit, 2, 0, true) then
-			table.insert(NoObstacle, aim); -- TODO: don't use a table for this
+			if not NoObstacle then
+				NoObstacleMax = aim;
+				NoObstacle = aim;
+			elseif aim > NoObstacleMax then
+				NoObstacleMax = aim;
+			end
 		end
 
 		local _ai, _ownr, _abrt = coroutine.yield(); -- wait until next frame
@@ -299,9 +304,9 @@ function HumanBehaviors.Sentry(AI, Owner, Abort)
 	local angDiff = 1;
 	AI.deviceState = AHuman.POINTING;
 
-	if #NoObstacle > 1 then	-- only aim where we know there are no obstacles, e.g. out of a gun port
-		minAng = NoObstacle[1] * 0.95;
-		maxAng = NoObstacle[#NoObstacle] * 0.95;
+	if NoObstacle and NoObstacleMax > NoObstacle then -- only aim where we know there are no obstacles, e.g. out of a gun port
+		maxAng = NoObstacleMax * 0.95;
+		minAng = NoObstacle * 0.95;
 		angDiff = 1 / math.max(math.abs(maxAng - minAng), 0.1); -- sharp aim longer from a small aiming window
 	end
 
