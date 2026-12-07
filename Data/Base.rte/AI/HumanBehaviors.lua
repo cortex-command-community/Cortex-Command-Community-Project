@@ -266,8 +266,7 @@ function HumanBehaviors.Sentry(AI, Owner, Abort)
 	end
 
 	local Hit = Vector();
-	local NoObstacle;
-	local NoObstacleMax;
+	local NoObstacle, NoObstacleMax;
 	local StartPos;
 	AI.deviceState = AHuman.AIMING;
 
