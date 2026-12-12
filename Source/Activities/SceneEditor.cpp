@@ -524,10 +524,12 @@ bool SceneEditor::SaveScene(const std::string& saveAsName, bool forceOverwrite) 
 			RTEError::ShowMessageBox("Failed to create Writer to path:\n\n" + sceneSavePath + "\n\nTHE EDITED SCENE PRESET WAS NOT SAVED!!!");
 		} else {
 			// TODO: Check if the ini file already exists, and then ask if overwrite.
+			if (editedScene->SavePreview(previewSavePath) == 0) {
+				// Refresh the registered scene with the preview generated after overwrite approval.
+				g_PresetMan.AddEntityPreset(editedScene, m_ModuleSpaceID, true, "Same");
+			}
 			sceneWriter.NewPropertyWithValue("AddScene", editedScene);
 			sceneWriter.EndWrite();
-
-			editedScene->SavePreview(previewSavePath);
 			m_HasEverBeenSaved = true;
 
 			if (!savingToUserScenesModule) {

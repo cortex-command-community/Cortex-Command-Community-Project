@@ -250,8 +250,9 @@ namespace RTE {
 		// @return A list of SceneLayerInfo including our name and a copied bitmap.
 		std::vector<SceneLayerInfo> GetCopiedSceneLayerBitmaps() const;
 
-		/// Saves preview bitmap for this scene.
-		/// @param bitmapPath The full filepath the where to save the Bitmap data.
+		/// Generates and saves an editor preview unless the scene uses a custom preview or is a metascene.
+		/// @param bitmapPath The full path to the generated preview PNG.
+		/// @return Zero if a new preview was saved, or a negative value if generation was skipped or failed.
 		int SavePreview(const std::string& bitmapPath);
 
 		/// Clears out any previously loaded bitmap data from memory.
