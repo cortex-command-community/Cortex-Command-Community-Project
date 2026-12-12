@@ -1217,8 +1217,11 @@ void Scene::SaveSceneObject(Writer& writer, const SceneObject* sceneObjectToSave
 		writer.NewPropertyWithValue("GoldValue", sceneObjectToSave->GetGoldValue());
 	}
 
-	if (const Deployment* deploymentToSave = dynamic_cast<const Deployment*>(sceneObjectToSave); deploymentToSave && deploymentToSave->GetID() != 0) {
-		writer.NewPropertyWithValue("ID", deploymentToSave->GetID());
+	if (const Deployment* deploymentToSave = dynamic_cast<const Deployment*>(sceneObjectToSave)) {
+		if (deploymentToSave->GetID() != 0) {
+			writer.NewPropertyWithValue("ID", deploymentToSave->GetID());
+		}
+		writer.NewPropertyWithValue("HFlipped", deploymentToSave->IsHFlipped());
 	}
 
 	if (const MovableObject* movableObjectToSave = dynamic_cast<const MovableObject*>(sceneObjectToSave); movableObjectToSave && saveFullData) {

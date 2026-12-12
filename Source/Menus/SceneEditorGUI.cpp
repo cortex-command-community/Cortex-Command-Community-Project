@@ -730,6 +730,11 @@ void SceneEditorGUI::Update() {
 			m_CursorPos = g_SceneMan.SnapPosition(m_CursorPos);
 		}
 
+		// Apply this frame's facing before committing the placement.
+		if (dynamic_cast<AHuman*>(m_pCurrentObject) || dynamic_cast<ACrab*>(m_pCurrentObject) || dynamic_cast<Deployment*>(m_pCurrentObject)) {
+			m_pCurrentObject->SetHFlipped(m_FacingLeft);
+		}
+
 		// Cancel placing if secondary button is pressed
 		if (m_pController->IsState(PRESS_SECONDARY) || m_pController->IsState(PIE_MENU_ACTIVE)) {
 			m_EditorGUIMode = m_PreviousMode;
@@ -1012,16 +1017,6 @@ void SceneEditorGUI::Update() {
 				m_EditorGUIMode = m_PreviousMode;
 			m_ModeChanged = true;
 		}
-
-		// Set the facing of AHumans based on right/left cursor movements
-		// TODO: Improve
-		Actor* pActor = dynamic_cast<Actor*>(m_pCurrentObject);
-		if (pActor && dynamic_cast<AHuman*>(pActor) || dynamic_cast<ACrab*>(pActor))
-			pActor->SetHFlipped(m_FacingLeft);
-
-		Deployment* pDeployment = dynamic_cast<Deployment*>(m_pCurrentObject);
-		if (pDeployment)
-			pDeployment->SetHFlipped(m_FacingLeft);
 	}
 
 	/////////////////////////////////////////////////////////////
@@ -1065,6 +1060,7 @@ void SceneEditorGUI::Update() {
 				const SceneObject* pPicked = g_SceneMan.GetScene()->PickPlacedObject(editedSet, m_CursorPos, &m_ObjectListOrder);
 				if (pPicked) {
 					// Grab the position and a copy of the the object itself before killing it from the scene
+					m_FacingLeft = pPicked->IsHFlipped();
 					SetCurrentObject(dynamic_cast<SceneObject*>(pPicked->Clone()));
 					m_CursorOffset = m_CursorPos - m_pCurrentObject->GetPos();
 					g_SceneMan.GetScene()->RemovePlacedObject(editedSet, m_ObjectListOrder);
