@@ -251,6 +251,10 @@ void Arm::UpdateHandCurrentOffset(bool armHasParent, bool heldDeviceIsAThrownDev
 				targetOffset.RadRotate(m_HandIdleRotation);
 			}
 		} else {
+			// The reload angle logic above is skipped while hand targets exist (e.g. flailing while unstable), so make sure a finished reload doesn't leave the HeldDevice rotated.
+			if (HDFirearm* heldFirearm = dynamic_cast<HDFirearm*>(m_HeldDevice); heldFirearm && heldFirearm->DoneReloading()) {
+				heldFirearm->SetInheritedRotAngleOffset(0);
+			}
 			const HandTarget& nextHandTarget = m_HandTargets.front();
 			targetOffset = nextHandTarget.TargetOffset.GetXFlipped(nextHandTarget.HFlippedWhenTargetWasCreated != m_HFlipped);
 		}
