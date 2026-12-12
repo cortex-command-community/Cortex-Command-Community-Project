@@ -34,6 +34,7 @@
 
 #include "tracy/Tracy.hpp"
 
+#include <filesystem>
 #include <shared_mutex>
 
 using namespace RTE;
@@ -873,20 +874,32 @@ int Scene::SavePreview(const std::string& bitmapPath) {
 		return -1;
 	}
 
-	if (m_pPreviewBitmap && (m_pPreviewBitmap->w != c_ScenePreviewWidth || m_pPreviewBitmap->h != c_ScenePreviewHeight)) {
-		destroy_bitmap(m_pPreviewBitmap);
-		m_pPreviewBitmap = nullptr;
-	}
-	if (!m_pPreviewBitmap) {
-		m_pPreviewBitmap = create_bitmap_ex(8, c_ScenePreviewWidth, c_ScenePreviewHeight);
+	const std::string& existingPreviewPath = m_PreviewBitmapFile.GetDataPath();
+	std::error_code fileError;
+	if (std::filesystem::is_regular_file(existingPreviewPath, fileError)) {
+		const std::filesystem::path existingPreview = std::filesystem::path(existingPreviewPath).lexically_normal();
+		const std::filesystem::path destination = std::filesystem::path(bitmapPath).lexically_normal();
+		// The editor uses the .preview suffix for generated images beside the scene INI.
+		const bool isGeneratedPreview = existingPreview.parent_path() == destination.parent_path() &&
+		                                existingPreview.stem().extension() == ".preview";
+		if (!isGeneratedPreview) {
+			return -1;
+		}
 	}
 
+	std::unique_ptr<BITMAP, decltype(&destroy_bitmap)> preview(create_bitmap_ex(8, c_ScenePreviewWidth, c_ScenePreviewHeight), destroy_bitmap);
+	if (!preview) {
+		return -1;
+	}
 	ContentFile scenePreviewGradient("Base.rte/GUIs/PreviewSkyGradient.png");
-	draw_sprite(m_pPreviewBitmap, scenePreviewGradient.GetAsBitmap(COLORCONV_NONE, true), 0, 0);
+	draw_sprite(preview.get(), scenePreviewGradient.GetAsBitmap(COLORCONV_NONE, true), 0, 0);
 
 	int sceneWidth = m_pTerrain->GetBitmap()->w;
 	int sceneHeight = m_pTerrain->GetBitmap()->h;
 	BITMAP* previewBuffer = create_bitmap_ex(8, sceneWidth, sceneHeight);
+	if (!previewBuffer) {
+		return -1;
+	}
 	clear_to_color(previewBuffer, ColorKeys::g_MaskColor);
 
 	masked_blit(m_pTerrain->GetBGColorBitmap(), previewBuffer, 0, 0, 0, 0, sceneWidth, sceneHeight);
@@ -938,14 +951,17 @@ int Scene::SavePreview(const std::string& bitmapPath) {
 		*/
 	}
 
-	masked_stretch_blit(previewBuffer, m_pPreviewBitmap, 0, 0, previewBuffer->w, previewBuffer->h, 0, 0, m_pPreviewBitmap->w, m_pPreviewBitmap->h);
+	masked_stretch_blit(previewBuffer, preview.get(), 0, 0, previewBuffer->w, previewBuffer->h, 0, 0, preview->w, preview->h);
 	destroy_bitmap(previewBuffer);
 
-	if (g_FrameMan.SaveBitmapToPNG(m_pPreviewBitmap, bitmapPath.c_str()) == 0) {
+	const int saveResult = g_FrameMan.SaveBitmapToPNG(preview.get(), bitmapPath.c_str());
+	if (saveResult == 0) {
+		destroy_bitmap(m_pPreviewBitmap);
+		m_pPreviewBitmap = preview.release();
 		m_PreviewBitmapFile.SetDataPath(bitmapPath);
 	}
 
-	return 0;
+	return saveResult;
 }
 
 int Scene::ClearData() {
