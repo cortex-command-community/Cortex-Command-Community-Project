@@ -493,10 +493,10 @@ namespace RTE {
 		/// @param id Unique Id to look for.
 		/// @return Object found or 0 if not found any.
 		MovableObject* FindObjectByUniqueID(int64_t id) {
-			if (m_KnownObjects.count(id) > 0)
-				return m_KnownObjects[id];
-			else
-				return 0;
+			// Objects made in threaded script updates register from their threads, so the lookup must not read the map while one does.
+			std::lock_guard<std::mutex> guard(m_ObjectRegisteredMutex);
+			auto knownObject = m_KnownObjects.find(id);
+			return knownObject != m_KnownObjects.end() ? knownObject->second : nullptr;
 		}
 
 		/// Returns the size of the object registry collection
