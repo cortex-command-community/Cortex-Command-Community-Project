@@ -29,19 +29,22 @@ function ThreadedUpdate(self)
 	self.Throttle = self.Throttle - TimerMan.DeltaTimeMS/self.Lifetime;
 	self.damage = 0;
 
-	if self.target and IsMOSRotating(self.target) and self.target.ID ~= rte.NoMOID and (not self.target.ToDelete) and (self.teamAware == false or self.target.Team ~= self.Team) then
+	--A deleted object's memory goes to the next object of its class, so the target is found again by its UniqueID instead of kept.
+	local target = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
+	if target and IsMOSRotating(target) and target.ID ~= rte.NoMOID and (not target.ToDelete) and (self.teamAware == false or target.Team ~= self.Team) then
+		target = ToMOSRotating(target);
 		self.Vel = Vector();
-		self.Pos = self.target.Pos + Vector(self.stickOffset.X, self.stickOffset.Y):RadRotate(self.target.RotAngle - self.targetStickAngle);
-		local actor = self.target:GetRootParent();
+		self.Pos = target.Pos + Vector(self.stickOffset.X, self.stickOffset.Y):RadRotate(target.RotAngle - self.targetStickAngle);
+		local actor = target:GetRootParent();
 		if IsActor(actor) then
 			actor = ToActor(actor);
-			self.damage = math.max(self.target.DamageMultiplier * (self.Throttle + 1), 0.1)/((actor.Mass - actor.InventoryMass) * 0.25 + self.target.Material.StructuralIntegrity);
+			self.damage = math.max(target.DamageMultiplier * (self.Throttle + 1), 0.1)/((actor.Mass - actor.InventoryMass) * 0.25 + target.Material.StructuralIntegrity);
 			--Stop, drop and roll!
 			self.deleteDelay = self.deleteDelay - math.abs(actor.AngularVel);
 			self:RequestSyncedUpdate();
 		end
 	else
-		self.target = nil;
+		self.targetID = nil;
 		if self.extraParticles then
 			local extraPar = CreateMOPixel("Ground Fire Burn Particle");
 			extraPar.Pos = self.Pos;
@@ -58,19 +61,21 @@ function ThreadedUpdate(self)
 end
 
 function SyncedUpdate(self)
-	if self.target and self.damage ~= 0 then
-		local actor = ToActor(self.target:GetRootParent());
+	local target = self.targetID and self.damage ~= 0 and MovableMan:FindObjectByUniqueID(self.targetID);
+	if target then
+		local actor = ToActor(target:GetRootParent());
 		actor.Health = actor.Health - self.damage;
 	elseif self.extraPar then
 		MovableMan:AddParticle(self.extraPar);
+		self.extraPar = nil;
 	end
 end
 
 function OnCollideWithMO(self, mo, rootMO)
-	if self.target == nil then
+	if self.targetID == nil then
 		--Stick to objects on collision
 		if not mo.ToDelete and IsMOSRotating(mo) and math.random() < self.ageRatio then
-			self.target = ToMOSRotating(mo);
+			self.targetID = mo.UniqueID;
 			self.targetStickAngle = mo.RotAngle;
 			local velOffset = self.PrevVel * rte.PxTravelledPerFrame * 0.5;
 			local dist = SceneMan:ShortestDistance(mo.Pos, self.Pos + velOffset, SceneMan.SceneWrapsX);

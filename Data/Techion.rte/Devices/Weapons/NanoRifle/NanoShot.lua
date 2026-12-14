@@ -32,20 +32,23 @@ function Create(self)
 
 	self.trailLength = 50;
 
-	self.trailPar = CreateMOPixel("Nano Rifle Trail Glow");
-	self.trailPar.Pos = self.Pos;
-	self.trailPar.Vel = self.Vel * 0.1;
-	self.trailPar.Lifetime = 60;
-	MovableMan:AddParticle(self.trailPar);
+	local trailPar = CreateMOPixel("Nano Rifle Trail Glow");
+	trailPar.Pos = self.Pos;
+	trailPar.Vel = self.Vel * 0.1;
+	trailPar.Lifetime = 60;
+	MovableMan:AddParticle(trailPar);
+	self.trailParID = trailPar.UniqueID;
 
 	self.lastVel = Vector(self.Vel.X, self.Vel.Y);
 end
 
 function Update(self)
-	if not self.ToDelete and self.trailPar and MovableMan:IsParticle(self.trailPar) then
-		self.trailPar.Pos = self.Pos - Vector(self.lastVel.X, self.lastVel.Y):SetMagnitude(math.min(self.lastVel.Magnitude * rte.PxTravelledPerFrame, self.trailLength) * 0.5);
-		self.trailPar.Vel = self.lastVel * 0.5;
-		self.trailPar.Lifetime = self.Age + TimerMan.DeltaTimeMS;
+	--A deleted object's memory goes to the next object of its class, which MovableMan:IsParticle accepts, so the trail is found again by its UniqueID.
+	local trailPar = not self.ToDelete and MovableMan:FindObjectByUniqueID(self.trailParID);
+	if trailPar then
+		trailPar.Pos = self.Pos - Vector(self.lastVel.X, self.lastVel.Y):SetMagnitude(math.min(self.lastVel.Magnitude * rte.PxTravelledPerFrame, self.trailLength) * 0.5);
+		trailPar.Vel = self.lastVel * 0.5;
+		trailPar.Lifetime = self.Age + TimerMan.DeltaTimeMS;
 	end
 
 	if self.deleteNextFrame then

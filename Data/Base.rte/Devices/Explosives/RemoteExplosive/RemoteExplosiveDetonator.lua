@@ -36,7 +36,6 @@ function ThreadedUpdate(self)
 				self:RequestSyncedUpdate();
 				
 				self.detonateSound:Play(self.Pos);
-				self:Reload();
 			end
 		else
 			self.delayTimer:Reset();
@@ -53,4 +52,7 @@ function SyncedUpdate(self)
 	end
 	
 	self.explosiveTable = nil;
+
+	--Reloading swaps the magazine, so it can't happen while other threads may be looking at it.
+	self:Reload();
 end

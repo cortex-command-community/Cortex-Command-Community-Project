@@ -18,12 +18,8 @@ function Create(self)
 	self.blink = false;
 	self.Frame = (self.alliedTeam + 1) * 2;
 
-	if AntiPersonnelMineTable == nil then
-		AntiPersonnelMineTable = {};
-	end
-
-	self.tableNum = #AntiPersonnelMineTable + 1;
-	AntiPersonnelMineTable[self.tableNum] = self;
+	--Globals belong to one Lua state and the Disarmer may run in another, so it finds these by group.
+	self:AddToGroup("Disarmable Explosive");
 
 	self.checkDelay = 100;
 	self.checkDelayExtension = 0.1;
@@ -36,11 +32,6 @@ end
 
 function Update(self)
 	self.ToSettle = false;
-	if AntiPersonnelMineTable == nil then
-		AntiPersonnelMineTable = {};
-		AntiPersonnelMineTable[self.tableNum] = self;
-	end
-
 	if self.Sharpness ~= 0 then
 		self.ToDelete = true;
 	end
@@ -128,8 +119,4 @@ function Update(self)
 			self:GibThis();
 		end
 	end
-end
-
-function Destroy(self)
-	AntiPersonnelMineTable[self.tableNum] = nil;
 end

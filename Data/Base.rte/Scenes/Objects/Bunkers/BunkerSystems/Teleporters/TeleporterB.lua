@@ -12,7 +12,8 @@ function Create(self)
 	local cantele = _G["cantele"];
 
 	-- Add self to teleporter list.
-	teleporterlistb[#teleporterlistb + 1] = self;
+	--A deleted object's memory goes to the next object of its class, so teleporters know each other by their UniqueIDs instead of keeping them.
+	teleporterlistb[#teleporterlistb + 1] = self.UniqueID;
 
 	-- Stores where on the teleporter list this teleporter is.  Used for assigning a partner.
 	self.listnum = #teleporterlistb;
@@ -26,7 +27,7 @@ function Create(self)
 	end
 
 	-- This variable stores which teleporter is this one's "partner", or the one that is linked to it.
-	self.partner = nil;
+	self.partnerID = nil;
 
 	-- How long it takes between teleports.
 	self.portSpeed = 0.5;
@@ -47,9 +48,10 @@ function Update(self)
 		-- A delay so that all teleporters will have been placed by the time the code activates.
 		if self.creationtimer:IsPastSimMS(1000) and ActivityMan:GetActivity().ActivityState ~= Activity.EDITING then
 			-- Check if the teleporter is linked yet.
-			if MovableMan:IsParticle(self.partner) == false then
+			local partner = self.partnerID and MovableMan:FindObjectByUniqueID(self.partnerID);
+			if not partner then
 				-- If not, try to assign a partner.
-				self.partner = teleporterlista[self.listnum];
+				self.partnerID = teleporterlista[self.listnum];
 				-- Turn on spinning effect.
 				self:EnableEmission(true);
 			elseif cantele[self.listnum]:IsPastSimMS(self.porttime) then
@@ -69,9 +71,9 @@ function Update(self)
 							MovableMan:AddParticle(glow);
 							if self.porttime < 20 then
 								-- Teleport the actor.
-								actor.Pos = self.partner.Pos + dist;
+								actor.Pos = partner.Pos + dist;
 								-- Create the teleportation effect for both teleporters in the set.
-								local pos = {self.Pos, self.partner.Pos};
+								local pos = {self.Pos, partner.Pos};
 								for i = 1, #pos do
 									local fx = CreateAEmitter("Teleporter Effect A");
 									fx.Pos = pos[i];

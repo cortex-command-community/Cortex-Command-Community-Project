@@ -15,12 +15,8 @@ function Create(self)
 	self.detonateDelay = self:NumberValueExists("DetonationDelay") and self:GetNumberValue("DetonationDelay") or 11000;
 	self.Frame = 1;
 
-	if TimedExplosiveTable == nil then
-		TimedExplosiveTable = {};
-	end
-
-	self.tableNum = #TimedExplosiveTable + 1;
-	TimedExplosiveTable[self.tableNum] = self;
+	--Globals belong to one Lua state and the Disarmer may run in another, so it finds these by group.
+	self:AddToGroup("Disarmable Explosive");
 
 	self.activateSound = CreateSoundContainer("Explosive Device Activate", "Base.rte");
 	self.blipSound = CreateSoundContainer("Timed Explosive Blip", "Coalition.rte");
@@ -29,11 +25,6 @@ function Create(self)
 end
 
 function Update(self)
-	if TimedExplosiveTable == nil then
-		TimedExplosiveTable = {};
-		TimedExplosiveTable[self.tableNum] = self;
-	end
-
 	TimedExplosiveStick(self);
 
 	if self.stuck then
@@ -111,9 +102,10 @@ function TimedExplosiveStick(self)
 			local checkPix = SceneMan:GetMOIDPixel(checkPos.X, checkPos.Y);
 			if checkPix ~= rte.NoMOID and MovableMan:GetMOFromID(checkPix).RootID ~= self.userID then
 				checkPos = checkPos + SceneMan:ShortestDistance(checkPos, self.Pos, SceneMan.SceneWrapsX):SetMagnitude(ToMOSprite(self):GetSpriteWidth() * 0.5 - 1);
-				self.target = ToMOSRotating(MovableMan:GetMOFromID(checkPix));
-				self.stickPosition = SceneMan:ShortestDistance(self.target.Pos, checkPos, SceneMan.SceneWrapsX);
-				self.stickRotation = self.target.RotAngle;
+				local target = MovableMan:GetMOFromID(checkPix);
+				self.targetID = target.UniqueID;
+				self.stickPosition = SceneMan:ShortestDistance(target.Pos, checkPos, SceneMan.SceneWrapsX);
+				self.stickRotation = target.RotAngle;
 				self.stickDirection = self.RotAngle;
 
 				if self.activateSound then
@@ -142,9 +134,11 @@ function TimedExplosiveStick(self)
 		self.Vel = Vector();
 		self.AngularVel = 0;
 		if self.actionPhase == 1 then
-			if self.target and self.target.ID ~= rte.NoMOID and not self.target.ToDelete then
-				self.Pos = self.target.Pos + Vector(self.stickPosition.X, self.stickPosition.Y):RadRotate(self.target.RotAngle - self.stickRotation);
-				self.RotAngle = self.stickDirection + (self.target.RotAngle - self.stickRotation);
+			--A deleted object's memory goes to the next object of its class, so what this is stuck to is found again by its UniqueID instead of kept.
+			local target = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
+			if target and target.ID ~= rte.NoMOID and not target.ToDelete then
+				self.Pos = target.Pos + Vector(self.stickPosition.X, self.stickPosition.Y):RadRotate(target.RotAngle - self.stickRotation);
+				self.RotAngle = self.stickDirection + (target.RotAngle - self.stickRotation);
 				self.PinStrength = 1000;
 				self.Vel = Vector();
 			else
@@ -153,8 +147,4 @@ function TimedExplosiveStick(self)
 			end
 		end
 	end
-end
-
-function Destroy(self)
-	TimedExplosiveTable[self.tableNum] = nil;
 end

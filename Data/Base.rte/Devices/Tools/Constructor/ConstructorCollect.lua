@@ -3,7 +3,7 @@ function Create(self)
 	if self.Sharpness ~= rte.NoMOID then
 		local mo = MovableMan:GetMOFromID(self.Sharpness);
 		if mo then
-			self.target = mo;
+			self.targetID = mo.UniqueID;
 			self.Sharpness = 0;
 		end
 	else
@@ -12,9 +12,11 @@ function Create(self)
 end
 
 function Update(self)
-	if self.target and self.target.ID ~= rte.NoMOID then
+	--A deleted object's memory goes to the next object of its class, so the target is found again by its UniqueID instead of kept.
+	local target = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
+	if target and target.ID ~= rte.NoMOID then
 		self:NotResting();
-		targetPos = IsHDFirearm(self.target) and ToHDFirearm(self.target).MuzzlePos or self.target.Pos;
+		local targetPos = IsHDFirearm(target) and ToHDFirearm(target).MuzzlePos or target.Pos;
 		local dist = SceneMan:ShortestDistance(self.Pos, targetPos, SceneMan.SceneWrapsX);
 		if dist:MagnitudeIsGreaterThan(self.speed) then
 			self.Vel = Vector(dist.X, dist.Y):SetMagnitude(self.speed) - (SceneMan.GlobalAcc * TimerMan.DeltaTimeSecs) * self.GlobalAccScalar;
@@ -22,7 +24,7 @@ function Update(self)
 			self.ToDelete = true;
 		end
 	else
-		self.target = nil;
+		self.targetID = nil;
 		self.PinStrength = 0;
 	end
 	

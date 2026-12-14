@@ -27,20 +27,22 @@ function Update(self)
 				self.blink = false;
 				local targetCount = 0;
 				self.actionPhase = self.actionPhase + 1;
-				for i = 1, #self.targetTable do
-					if self.targetTable[i] and IsMOSRotating(self.targetTable[i]) and SceneMan:ShortestDistance(self.MuzzlePos, self.targetTable[i].Pos, SceneMan.SceneWrapsX):MagnitudeIsLessThan(self.disarmRange + 5) then
+				--A deleted object's memory goes to the next object of its class, so the targets are found again by their UniqueIDs instead of kept.
+				for i, targetID in pairs(self.targetTable) do
+					local target = MovableMan:FindObjectByUniqueID(targetID);
+					if target and IsMOSRotating(target) and SceneMan:ShortestDistance(self.MuzzlePos, target.Pos, SceneMan.SceneWrapsX):MagnitudeIsLessThan(self.disarmRange + 5) then
 						targetCount = targetCount + 1;
 						local detectPar = CreateMOPixel("Disarmer Detection Particle ".. (self.actionPhase == self.disarmTicks and "Safe" or "Neutral"));
-						detectPar.Pos = self.targetTable[i].Pos;
+						detectPar.Pos = target.Pos;
 						MovableMan:AddParticle(detectPar);
 
 						if self.actionPhase == self.disarmTicks then
-							local itemName = string.gsub(self.targetTable[i]:GetModuleAndPresetName(), " Active", "");
+							local itemName = string.gsub(target:GetModuleAndPresetName(), " Active", "");
 							local disarmedItem = CreateTDExplosive(itemName);
-							disarmedItem.Pos = self.targetTable[i].Pos;
-							disarmedItem.RotAngle = self.targetTable[i].RotAngle;
+							disarmedItem.Pos = target.Pos;
+							disarmedItem.RotAngle = target.RotAngle;
 							MovableMan:AddParticle(disarmedItem);
-							self.targetTable[i].Sharpness = 1;
+							target.Sharpness = 1;
 						end
 					else
 						self.targetTable[i] = nil;
@@ -78,20 +80,15 @@ function Update(self)
 				self.scanTimer:Reset();
 				local alarm = false;
 				local alarmSound = self.safeSound;
-				local disarmTables = {AntiPersonnelMineTable, RemoteExplosiveTableA, TimedExplosiveTable};
-				for _, bombTable in pairs(disarmTables) do
-					if bombTable then
-						for _, explosive in pairs(bombTable) do
-							if MovableMan:IsParticle(explosive) and SceneMan:ShortestDistance(self.MuzzlePos, explosive.Pos, SceneMan.SceneWrapsX):MagnitudeIsLessThan(self.disarmRange) then
-								alarm = true;
-								local isFriendly = explosive.Team == self.Team;
-								alarmSound = isFriendly and alarmSound or self.dangerSound;
-								local detectPar = CreateMOPixel("Disarmer Detection Particle ".. (isFriendly and "Safe" or "Danger"));
-								detectPar.Pos = explosive.Pos;
-								MovableMan:AddParticle(detectPar);
-								table.insert(self.targetTable, explosive);
-							end
-						end
+				for explosive in MovableMan.Particles do
+					if explosive:IsInGroup("Disarmable Explosive") and not explosive.ToDelete and SceneMan:ShortestDistance(self.MuzzlePos, explosive.Pos, SceneMan.SceneWrapsX):MagnitudeIsLessThan(self.disarmRange) then
+						alarm = true;
+						local isFriendly = explosive.Team == self.Team;
+						alarmSound = isFriendly and alarmSound or self.dangerSound;
+						local detectPar = CreateMOPixel("Disarmer Detection Particle ".. (isFriendly and "Safe" or "Danger"));
+						detectPar.Pos = explosive.Pos;
+						MovableMan:AddParticle(detectPar);
+						table.insert(self.targetTable, explosive.UniqueID);
 					end
 				end
 				if alarm and not self:IsActivated() then

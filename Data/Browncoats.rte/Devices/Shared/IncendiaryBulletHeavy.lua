@@ -37,10 +37,11 @@ function ThreadedUpdate(self)
 			local trace = Vector(self.Vel.X, self.Vel.Y) * rte.PxTravelledPerFrame;
 			local skipPx = 2;
 			local obstacleRay = SceneMan:CastObstacleRay(Vector(self.Pos.X, self.Pos.Y), trace, Vector(), hitPos, rte.NoMOID, self.Team, rte.airID, skipPx);
-			if obstacleRay >= 0 then
+			if obstacleRay >= 0 and self.fire then
 				self.fire.Pos = hitPos;
 				self.fire.Vel = Vector(self.Vel.X, self.Vel.Y):SetMagnitude(skipPx);
 				MovableMan:AddParticle(self.fire);
+				self.fire = nil;
 			end
 		end
 	end
