@@ -15,6 +15,9 @@ function SwarmTo(object, target, speed)
 end
 
 function Create(self)
+	--A deleted MO's memory goes to the next MO of its class, so the target is kept by UniqueID and found again here.
+	local swarmTarget = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
+	swarmTarget = swarmTarget and _G["To" .. swarmTarget.ClassName](swarmTarget);
 	--The initial number of wasps.
 	self.waspNum = 25;
 
@@ -82,7 +85,8 @@ function Create(self)
 	self.offsets = {};
 
 	--The target to attack.
-	self.target = nil;
+	swarmTarget = nil;
+	self.targetID = swarmTarget and swarmTarget.UniqueID;
 
 	--Timer for wasp death.
 	self.dieTimer = Timer();
@@ -94,29 +98,33 @@ function Create(self)
 		self.offsets[i] = Vector(math.random(-self.swarmRad, self.swarmRad), math.random(-self.swarmRad, self.swarmRad));
 		wasp.Pos = self.Pos + self.offsets[i];
 		MovableMan:AddParticle(wasp);
-		self.roster[i] = wasp;
+		--A deleted MO's memory goes to the next MO of its class, which MovableMan:IsParticle accepts, so the wasps are kept by UniqueID.
+		self.roster[i] = wasp.UniqueID;
 	end
 end
 
 function Update(self)
+	local swarmTarget = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
+	swarmTarget = swarmTarget and _G["To" .. swarmTarget.ClassName](swarmTarget);
 	--Move the swarm.
 	local moving = false;
 	local attacking = false;
 
-	if not MovableMan:IsActor(self.target) or self.target.Team == self.Team then
+	if not MovableMan:IsActor(swarmTarget) or swarmTarget.Team == self.Team then
 		--Find a target.
 		local shortestDist;
 		for actor in MovableMan.Actors do
 			if actor.Team ~= self.Team then
 				local dist = SceneMan:ShortestDistance(self.Pos, actor.Pos, true).Magnitude;
 				if dist < self.targetDist and (not shortestDist or dist < shortestDist) then
-					self.target = actor;
+					swarmTarget = actor;
+					self.targetID = swarmTarget and swarmTarget.UniqueID;
 					shortestDist = dist;
 				end
 			end
 		end
 
-		if not MovableMan:IsActor(self.target) then
+		if not MovableMan:IsActor(swarmTarget) then
 			--If all else fails, move randomly.
 			self.Vel = self.Vel + Vector(math.random() * 1 - 0.5, math.random() * 1 - 0.5);
 
@@ -137,10 +145,10 @@ function Update(self)
 		end
 	end
 
-	if MovableMan:IsActor(self.target) then
+	if MovableMan:IsActor(swarmTarget) then
 		--Go after the target.
-		if not SceneMan:CastStrengthRay(self.Pos, SceneMan:ShortestDistance(self.Pos, self.target.Pos, true), self.maxMoveStrength, Vector(), 5, rte.airID, true) then
-			local dirVec = SceneMan:ShortestDistance(self.Pos, self.target.Pos, true);
+		if not SceneMan:CastStrengthRay(self.Pos, SceneMan:ShortestDistance(self.Pos, swarmTarget.Pos, true), self.maxMoveStrength, Vector(), 5, rte.airID, true) then
+			local dirVec = SceneMan:ShortestDistance(self.Pos, swarmTarget.Pos, true);
 			local movement = (dirVec/dirVec.Largest) * self.maxBaseSpeed;
 
 			self.Vel = self.Vel + movement;
@@ -150,8 +158,8 @@ function Update(self)
 			end
 
 			--Attack, if necessary.
-			if self.target.PresetName ~= "Nanowasp Swarm" and self.target.Team ~= self.Team then
-				if SceneMan:ShortestDistance(self.Pos, self.target.Pos, true):MagnitudeIsLessThan(self.attackDist) then
+			if swarmTarget.PresetName ~= "Nanowasp Swarm" and swarmTarget.Team ~= self.Team then
+				if SceneMan:ShortestDistance(self.Pos, swarmTarget.Pos, true):MagnitudeIsLessThan(self.attackDist) then
 					attacking = true;
 				end
 			end
@@ -186,9 +194,8 @@ function Update(self)
 
 	--Make all the wasps in this swarm's roster follow it.
 	for i = 1, #self.roster do
-		if MovableMan:IsParticle(self.roster[i]) then
-			local wasp = self.roster[i];
-
+		local wasp = MovableMan:FindObjectByUniqueID(self.roster[i]);
+		if wasp then
 			--Keep the wasp alive.
 			wasp.ToDelete = false;
 			wasp.ToSettle = false;
@@ -245,7 +252,7 @@ function Update(self)
 				wasp.Pos = self.Pos + self.offsets[i];
 				wasp.Vel = Vector(math.random(-10, 10), math.random(-10, 10));
 				MovableMan:AddParticle(wasp);
-				self.roster[i] = wasp;
+				self.roster[i] = wasp.UniqueID;
 			else
 				table.remove(self.roster, i);
 			end
@@ -272,8 +279,9 @@ end
 function Destroy(self)
 	--Remove all wasps.
 	for i = 1, #self.roster do
-		if MovableMan:IsParticle(self.roster[i]) then
-			self.roster[i].ToDelete = true;
+		local wasp = MovableMan:FindObjectByUniqueID(self.roster[i]);
+		if wasp then
+			wasp.ToDelete = true;
 		end
 	end
 end

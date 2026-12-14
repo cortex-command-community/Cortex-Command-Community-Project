@@ -227,7 +227,8 @@ function ThreadedUpdate(self)
 	
 	if self.bossMode and self.RoundInMagCount == 0 then
 		self.Reloadable = true;
-		self:Reload();
+		self.manbreakerReloadPending = true;
+		self:RequestSyncedUpdate();
 	end
 	
 	if self:IsReloading() then
@@ -309,7 +310,8 @@ function ThreadedUpdate(self)
 			if self.bossMode and self.overheatCount == 3 then
 				self.Reloadable = true;
 				self.overheatCount = 0;
-				self:Reload();
+				self.manbreakerReloadPending = true;
+				self:RequestSyncedUpdate();
 			end
 			
 			self.SupportOffset = self.originalSupportOffset;
@@ -424,4 +426,12 @@ end
 function Destroy(self)
 	self.overheatLoopSound:Stop(-1);
 	self.overheatFixSound:Stop(-1);
+end
+
+function SyncedUpdate(self)
+	--Reloading swaps the magazine, so it can't happen while other threads may be looking at them.
+	if self.manbreakerReloadPending then
+		self.manbreakerReloadPending = nil;
+		self:Reload();
+	end
 end

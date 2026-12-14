@@ -21,6 +21,9 @@ function Create(self)
 end
 
 function ThreadedUpdate(self)
+	--A deleted MO's memory goes to the next MO of its class, so the target is kept by UniqueID and found again here.
+	local target = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
+	target = target and _G["To" .. target.ClassName](target);
 	local parent = self:GetRootParent();
 	local sharpAimProgress = 0;
 	if parent and IsActor(parent) then
@@ -48,10 +51,11 @@ function ThreadedUpdate(self)
 							if movement > self.lockThreshold then
 
 								self.targetLostTimer:Reset();
-								if not self.target or (self.target and self.target.ID ~= mo.ID) then
+								if not target or (target and target.ID ~= mo.ID) then
 									self.detectSound:Play(self.Pos);
 								end
-								self.target = IsACrab(mo) and ToACrab(mo) or mo;
+								target = IsACrab(mo) and ToACrab(mo) or mo;
+								self.targetID = target and target.UniqueID;
 								self.markerSize = mo.Radius;
 							end
 						end
@@ -64,11 +68,11 @@ function ThreadedUpdate(self)
 		elseif self.markerSize > 0 then
 			self.markerSize = (self.markerSize * 0.9) - 1;
 		end
-		if self.target and self.target.ID ~= rte.NoMOID and not self.targetLostTimer:IsPastSimTimeLimit() and self.markerSize > 0 then
+		if target and target.ID ~= rte.NoMOID and not self.targetLostTimer:IsPastSimTimeLimit() and self.markerSize > 0 then
 			if playerControlled then
-				local crosshairPos = self.target.Pos;
-				if self.target.Turret then
-					crosshairPos = self.target.Pos + SceneMan:ShortestDistance(self.target.Pos, self.target.Turret.Pos, SceneMan.SceneWrapsX) * 0.5;
+				local crosshairPos = target.Pos;
+				if target.Turret then
+					crosshairPos = target.Pos + SceneMan:ShortestDistance(target.Pos, target.Turret.Pos, SceneMan.SceneWrapsX) * 0.5;
 				end
 				local crossVecX = Vector(markerSize, 0):DegRotate(self.markerRotAngle);
 				local crossVecY = Vector(0, markerSize):DegRotate(self.markerRotAngle);
@@ -84,7 +88,8 @@ function ThreadedUpdate(self)
 				self.markerRotAngle = self.markerRotAngle + (self.markerTurnSpeed/math.sqrt(self.markerSize) * self.FlipFactor);
 			end
 		else
-			self.target = nil;
+			target = nil;
+			self.targetID = target and target.UniqueID;
 		end
 	end
 	if self.FiredFrame then
@@ -98,8 +103,8 @@ function ThreadedUpdate(self)
 		missile.Team = self.Team;
 		missile.IgnoresTeamHits = true;
 
-		if self.target and IsMOSRotating(self.target) then
-			missile:SetNumberValue("TargetID", self.target.ID);
+		if target and IsMOSRotating(target) then
+			missile:SetNumberValue("TargetID", target.ID);
 		end
 		MovableMan:AddParticle(missile);
 	end

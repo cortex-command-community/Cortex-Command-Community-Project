@@ -222,7 +222,8 @@ function ThreadedUpdate(self)
 
 		if self.reloadCycle and self.reloadTimer:IsPastSimMS(self.reloadDelay) then
 			if self.parent then
-				self:Reload();
+				self.extinctionReloadPending = true;
+				self:RequestSyncedUpdate();
 			end
 		end
 		
@@ -351,5 +352,13 @@ function ThreadedUpdate(self)
 	
 	if self.InheritedRotAngleTarget > 0 then
 		self.InheritedRotAngleTarget = math.max(self.InheritedRotAngleTarget - TimerMan.DeltaTimeSecs, 0);
+	end
+end
+
+function SyncedUpdate(self)
+	--Reloading swaps the magazine, so it can't happen while other threads may be looking at them.
+	if self.extinctionReloadPending then
+		self.extinctionReloadPending = nil;
+		self:Reload();
 	end
 end

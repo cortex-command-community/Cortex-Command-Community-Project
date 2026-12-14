@@ -25,7 +25,8 @@ function ThreadedUpdate(self)
 
 	if self.fuze then
 		if self.fuze:IsPastSimMS(self.fuzeDelay) then
-			self:GibThis();
+			self.bossOilBombGibThisPending = true;
+			self:RequestSyncedUpdate();
 			local igniter = CreateMOSRotating("Browncoat Boss Oil Bomb Igniter", "Browncoats.rte");
 			igniter.Pos = self.Pos
 			igniter.HFlipped = self.HFlipped;
@@ -72,5 +73,13 @@ function ThreadedUpdate(self)
 	elseif self:IsAttached() and (self.controller:IsState(Controller.PRIMARY_ACTION) or self:IsActivated()) then
 		self.activated = true;
 		self.throwDelayTimer = Timer();
+	end
+end
+
+function SyncedUpdate(self)
+	--Gibbing makes and removes objects, so it can't happen while other threads may be looking at them.
+	if self.bossOilBombGibThisPending then
+		self.bossOilBombGibThisPending = nil;
+		self:GibThis();
 	end
 end

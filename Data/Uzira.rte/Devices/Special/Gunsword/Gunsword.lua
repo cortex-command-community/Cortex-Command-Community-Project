@@ -132,13 +132,17 @@ function Update(self)
 end
 
 function OnDetach(self, exParent)
+	--A deleted MO's memory goes to the next MO of its class, so the user is kept by UniqueID and found again here.
+	local user = self.userID and MovableMan:FindObjectByUniqueID(self.userID);
+	user = user and _G["To" .. user.ClassName](user);
 	if self.throwSpeed > 0 and IsArm(exParent) then
 		local throwAngle = exParent.RotAngle;
 		local actor = exParent:GetRootParent();
 		if actor and IsAHuman(actor) then
-			self.user = ToAHuman(actor);
-			throwAngle = self.user:GetAimAngle(false);
-			self.Team = self.user.Team;
+			user = ToAHuman(actor);
+			self.userID = user and user.UniqueID;
+			throwAngle = user:GetAimAngle(false);
+			self.Team = user.Team;
 			self.IgnoresTeamHits = true;
 		end
 
@@ -149,9 +153,11 @@ function OnDetach(self, exParent)
 end
 
 function OnCollideWithMO(self, mo, rootMO)
-	if self.user then
-		if self.throwSpeed > 1 and IsActor(self.user) and self.momentum > 10 then
-			self.Vel = (self.Vel + SceneMan:ShortestDistance(self.Pos, self.user.Pos, SceneMan.SceneWrapsX):SetMagnitude(self.throwSpeed)) * 0.3;
+	local user = self.userID and MovableMan:FindObjectByUniqueID(self.userID);
+	user = user and _G["To" .. user.ClassName](user);
+	if user then
+		if self.throwSpeed > 1 and IsActor(user) and self.momentum > 10 then
+			self.Vel = (self.Vel + SceneMan:ShortestDistance(self.Pos, user.Pos, SceneMan.SceneWrapsX):SetMagnitude(self.throwSpeed)) * 0.3;
 			self.AngularVel = self.AngularVel * -0.6;
 			
 			self.particle.Pos = self.Pos;
@@ -163,8 +169,9 @@ function OnCollideWithMO(self, mo, rootMO)
 			MovableMan:AddParticle(part);
 			mo:AddForce(self.PrevVel * (self.Mass + self.momentum), Vector());
 		else
-			self.Vel = (self.Vel + SceneMan:ShortestDistance(self.Pos, self.user.Pos, SceneMan.SceneWrapsX):SetMagnitude(self.throwSpeed)) * 0.3;
-			self.user = nil;
+			self.Vel = (self.Vel + SceneMan:ShortestDistance(self.Pos, user.Pos, SceneMan.SceneWrapsX):SetMagnitude(self.throwSpeed)) * 0.3;
+			user = nil;
+			self.userID = user and user.UniqueID;
 		end
 
 		self.throwSpeed = 1;

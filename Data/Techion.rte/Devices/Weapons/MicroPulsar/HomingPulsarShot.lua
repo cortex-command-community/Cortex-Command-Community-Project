@@ -1,4 +1,7 @@
 function Create(self)
+	--A deleted MO's memory goes to the next MO of its class, so the target is kept by UniqueID and found again here.
+	local target = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
+	target = target and _G["To" .. target.ClassName](target);
 	self.adjustmentAmount = 1;
 
 	self.delayTimer = Timer();
@@ -26,7 +29,8 @@ function Create(self)
 				if distCheck2.Magnitude - mo.Radius < shortDist then
 
 					if SceneMan:CastStrengthRay(self.Pos, toCheckPos, 0, Vector(), 3, rte.airID, SceneMan.SceneWrapsX) == false and SceneMan:CastStrengthRay(checkPos, distCheck2:SetMagnitude(distCheck2.Magnitude - mo.Radius), 0, Vector(), 3, 0, SceneMan.SceneWrapsX) == false then
-						self.target = mo;
+						target = mo;
+						self.targetID = target and target.UniqueID;
 						longDist = distCheck.Magnitude - mo.Radius;
 						shortDist = distCheck2.Magnitude - mo.Radius;
 					end
@@ -37,11 +41,13 @@ function Create(self)
 end
 
 function Update(self)
-	if self.delayTimer:IsPastSimMS(25) and self.target and self.target.ID ~= rte.NoMOID then
-		local checkVel = SceneMan:ShortestDistance(self.Pos, self.target.Pos, SceneMan.SceneWrapsX);
-		checkVel = checkVel:SetMagnitude(checkVel.Magnitude - self.target.Radius);
+	local target = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
+	target = target and _G["To" .. target.ClassName](target);
+	if self.delayTimer:IsPastSimMS(25) and target and target.ID ~= rte.NoMOID then
+		local checkVel = SceneMan:ShortestDistance(self.Pos, target.Pos, SceneMan.SceneWrapsX);
+		checkVel = checkVel:SetMagnitude(checkVel.Magnitude - target.Radius);
 		if SceneMan:CastStrengthRay(self.Pos, checkVel, 0, Vector(), 3, rte.airID, SceneMan.SceneWrapsX) == false then
-			local aimVel = Vector(self.Vel.X, self.Vel.Y):SetMagnitude(1) + SceneMan:ShortestDistance(self.Pos, self.target.Pos, SceneMan.SceneWrapsX):SetMagnitude(self.adjustmentAmount);
+			local aimVel = Vector(self.Vel.X, self.Vel.Y):SetMagnitude(1) + SceneMan:ShortestDistance(self.Pos, target.Pos, SceneMan.SceneWrapsX):SetMagnitude(self.adjustmentAmount);
 			self.Vel = Vector(self.Vel.Magnitude, 0):RadRotate(aimVel.AbsRadAngle);
 		end
 	end

@@ -9,6 +9,9 @@ function Create(self)
 end
 
 function Update(self)
+	--A deleted MO's memory goes to the next MO of its class, so the last magazine is kept by UniqueID and found again here.
+	local lastMag = self.lastMagID and MovableMan:FindObjectByUniqueID(self.lastMagID);
+	lastMag = lastMag and _G["To" .. lastMag.ClassName](lastMag);
 	-- The gun starts spinning down when it is let go of after having been activated. It keeps track of that by itself instead of going by whether its ActiveSound is still being played, since that is up to the audio system, which goes by real time.
 	if not self.currentlySpinningDown and not self:IsActivated() and not self:IsReloading() and self.wasActivated then
 		self.spinDownTimer:Reset();
@@ -24,19 +27,20 @@ function Update(self)
 	self.wasActivated = self:IsActivated() and not self:IsReloading();
 
 	if self.Magazine then
-		self.lastMag = self.Magazine;
+		lastMag = self.Magazine;
+		self.lastMagID = lastMag and lastMag.UniqueID;
 		self.dingSound = false;
 		if self.Magazine.RoundCount == 0 then
 			self:Reload();
 		end
 	else
 		if self.dingSound == false then
-			if MovableMan:IsParticle(self.lastMag) then
-				self.lastMag.Sharpness = 1;
-				self.lastMag.Vel = self.lastMag.Vel + Vector(-10 * self.FlipFactor, 0):RadRotate(self.RotAngle);
+			if MovableMan:IsParticle(lastMag) then
+				lastMag.Sharpness = 1;
+				lastMag.Vel = lastMag.Vel + Vector(-10 * self.FlipFactor, 0):RadRotate(self.RotAngle);
 
 				self.effect = self.ejectEffect:Clone();
-				self.effect.Pos = self.lastMag.Pos;
+				self.effect.Pos = lastMag.Pos;
 				self.effect.RotAngle = self.RotAngle;
 				self.effect.HFlipped = self.HFlipped;
 				self:RequestSyncedUpdate();

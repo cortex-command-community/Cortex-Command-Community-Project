@@ -1,6 +1,9 @@
 -- Incorporates Filipawn Industries code
 
 function Create(self)
+	--A deleted MO's memory goes to the next MO of its class, so the target is kept by UniqueID and found again here.
+	local target = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
+	target = target and _G["To" .. target.ClassName](target);
 	self.turnStrength = 3;
 	self.shake = 0.5;
 	self.lifeTimer = Timer();
@@ -8,7 +11,8 @@ function Create(self)
 	if self:NumberValueExists("TargetID") and self:GetNumberValue("TargetID") ~= rte.NoMOID then
 		local mo = MovableMan:GetMOFromID(self:GetNumberValue("TargetID"));
 		if mo and IsActor(mo) then
-			self.target = ToActor(mo);
+			target = ToActor(mo);
+			self.targetID = target and target.UniqueID;
 			self.targetPos = mo.Pos;
 			
 			local dif = SceneMan:ShortestDistance(self.Pos,self.targetPos,SceneMan.SceneWrapsX);
@@ -40,12 +44,14 @@ function Create(self)
 end
 
 function Update(self)
+	local target = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
+	target = target and _G["To" .. target.ClassName](target);
 	self.GlobalAccScalar = 1/math.sqrt(1 + math.abs(self.Vel.X) * 0.1);
 	if self.lifeTimer:IsPastSimMS(self.activationDelay) then
 		if self:IsEmitting() == false then
 			self:EnableEmission(true);
 		end
-		if self.target then
+		if target then
 			local dif = SceneMan:ShortestDistance(self.Pos,self.targetPos,SceneMan.SceneWrapsX);
 			
 			local angToTarget = dif.AbsRadAngle

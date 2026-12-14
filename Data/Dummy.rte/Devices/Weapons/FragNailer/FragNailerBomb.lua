@@ -8,6 +8,9 @@ function Create(self)
 end
 
 function Update(self)
+	--A deleted MO's memory goes to the next MO of its class, so the target is kept by UniqueID and found again here.
+	local target = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
+	target = target and _G["To" .. target.ClassName](target);
 	self.ToDelete = false;
 
 	if self.actionPhase == 0 then
@@ -21,9 +24,10 @@ function Update(self)
 			if checkPix ~= rte.NoMOID and (self.ID == rte.NoMOID or checkPix ~= self.ID) and MovableMan:GetMOFromID(checkPix).Team ~= self.Team then
 				checkPos = checkPos + SceneMan:ShortestDistance(checkPos, self.Pos, SceneMan.SceneWrapsX):SetMagnitude(3);
 
-				self.target = MovableMan:GetMOFromID(checkPix);
-				self.stickPosition = SceneMan:ShortestDistance(self.target.Pos, checkPos, SceneMan.SceneWrapsX);
-				self.stickRotation = self.target.RotAngle;
+				target = MovableMan:GetMOFromID(checkPix);
+				self.targetID = target and target.UniqueID;
+				self.stickPosition = SceneMan:ShortestDistance(target.Pos, checkPos, SceneMan.SceneWrapsX);
+				self.stickRotation = target.RotAngle;
 				self.stickDirection = self.RotAngle;
 
 				self.stuck = true;
@@ -45,9 +49,9 @@ function Update(self)
 			end
 		end
 	elseif self.actionPhase == 1 then
-		if self.target and self.target.ID ~= rte.NoMOID and not self.target.ToDelete then
-			self.Pos = self.target.Pos + Vector(self.stickPosition.X, self.stickPosition.Y):RadRotate(self.target.RotAngle - self.stickRotation);
-			self.RotAngle = self.stickDirection + (self.target.RotAngle - self.stickRotation);
+		if target and target.ID ~= rte.NoMOID and not target.ToDelete then
+			self.Pos = target.Pos + Vector(self.stickPosition.X, self.stickPosition.Y):RadRotate(target.RotAngle - self.stickRotation);
+			self.RotAngle = self.stickDirection + (target.RotAngle - self.stickRotation);
 			self.PinStrength = 1000;
 			self.Vel = Vector();
 			self.HitsMOs = false;

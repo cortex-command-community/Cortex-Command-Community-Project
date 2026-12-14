@@ -91,7 +91,8 @@ function ThreadedUpdate(self)
 					self.searchTimer:Reset();
 				end
 			else
-				self:Reload();
+				self.flashReloadPending = true;
+				self:RequestSyncedUpdate();
 			end
 		end
 		if parent:IsPlayerControlled() then
@@ -113,5 +114,13 @@ function ThreadedUpdate(self)
 	else
 		parent = nil;
 		self.targets = {};
+	end
+end
+
+function SyncedUpdate(self)
+	--Reloading swaps the magazine, so it can't happen while other threads may be looking at them.
+	if self.flashReloadPending then
+		self.flashReloadPending = nil;
+		self:Reload();
 	end
 end

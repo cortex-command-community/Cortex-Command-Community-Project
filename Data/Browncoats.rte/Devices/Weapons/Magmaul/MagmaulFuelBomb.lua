@@ -9,7 +9,8 @@ end
 
 function ThreadedUpdate(self)
 	if self.lifeTimer:IsPastSimMS(4000) then
-		self:GibThis();
+		self.magmaulFuelBombGibThisPending = true;
+		self:RequestSyncedUpdate();
 	end
 
 	for i = 1, self.dots do
@@ -28,11 +29,21 @@ function ThreadedUpdate(self)
 			if moCheck ~= rte.NoMOID then
 				local actor = MovableMan:GetMOFromID(MovableMan:GetMOFromID(moCheck).RootID);
 				if actor and actor.Team ~= self.Team then
-					self:GibThis();
+					self.magmaulFuelBombGibThisPending = true;
+					self:RequestSyncedUpdate();
 				end
 			end
 		else
-			self:GibThis();
+			self.magmaulFuelBombGibThisPending = true;
+			self:RequestSyncedUpdate();
 		end
+	end
+end
+
+function SyncedUpdate(self)
+	--Gibbing makes and removes objects, so it can't happen while other threads may be looking at them.
+	if self.magmaulFuelBombGibThisPending then
+		self.magmaulFuelBombGibThisPending = nil;
+		self:GibThis();
 	end
 end

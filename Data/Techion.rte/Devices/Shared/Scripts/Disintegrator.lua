@@ -1,6 +1,9 @@
 --This MOPixel handles the Actor-disintegrating effect of Techion weapons
 --TODO: Redo all of this convoluted crap
 function Create(self)
+	--A deleted MO's memory goes to the next MO of its class, so the target is kept by UniqueID and found again here.
+	local disintegrationTarget = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
+	disintegrationTarget = disintegrationTarget and _G["To" .. disintegrationTarget.ClassName](disintegrationTarget);
 	self.effectSpeed = 0.01;
 	self.setScale = 1;
 	self.minScale = 0.1;
@@ -38,11 +41,14 @@ function Create(self)
 				self.disintegrationSound:Play(actor.Pos);
 				
 				if IsAHuman(actor) then
-					self.target = ToAHuman(actor);
+					disintegrationTarget = ToAHuman(actor);
+					self.targetID = disintegrationTarget and disintegrationTarget.UniqueID;
 				elseif IsACrab(actor) then
-					self.target = ToACrab(actor);
+					disintegrationTarget = ToACrab(actor);
+					self.targetID = disintegrationTarget and disintegrationTarget.UniqueID;
 				else
-					self.target = actor;
+					disintegrationTarget = actor;
+					self.targetID = disintegrationTarget and disintegrationTarget.UniqueID;
 				end
 			end
 			--Flag this actor as being hit by a disintegrator particle
@@ -66,26 +72,28 @@ function Create(self)
 end
 
 function Update(self)
-	if self.target and self.target.ID ~= rte.NoMOID then
-		self.target.ToSettle = false;
-		self.target.Vel = (self.target.Vel * 0.9) - (SceneMan.GlobalAcc * TimerMan.DeltaTimeSecs);
-		self.target.AngularVel = self.target.AngularVel * 0.5;
+	local disintegrationTarget = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
+	disintegrationTarget = disintegrationTarget and _G["To" .. disintegrationTarget.ClassName](disintegrationTarget);
+	if disintegrationTarget and disintegrationTarget.ID ~= rte.NoMOID then
+		disintegrationTarget.ToSettle = false;
+		disintegrationTarget.Vel = (disintegrationTarget.Vel * 0.9) - (SceneMan.GlobalAcc * TimerMan.DeltaTimeSecs);
+		disintegrationTarget.AngularVel = disintegrationTarget.AngularVel * 0.5;
 
-		self.target.GlobalAccScalar = self.target.GlobalAccScalar * (1 - 1/(math.abs(self.target.Mass) + 1));
-		self.target:FlashWhite(10);
+		disintegrationTarget.GlobalAccScalar = disintegrationTarget.GlobalAccScalar * (1 - 1/(math.abs(disintegrationTarget.Mass) + 1));
+		disintegrationTarget:FlashWhite(10);
 
-		local flag = self.target:GetNumberValue("ToDisintegrate");
-		local woundCount = self.target:GetWoundCount(false, false, false);
+		local flag = disintegrationTarget:GetNumberValue("ToDisintegrate");
+		local woundCount = disintegrationTarget:GetWoundCount(false, false, false);
 		if woundCount > 0 then
 			flag = flag + 1;
-			self.target:SetNumberValue("ToDisintegrate", flag);
-			self.target:RemoveWounds(woundCount, false, false, false);
+			disintegrationTarget:SetNumberValue("ToDisintegrate", flag);
+			disintegrationTarget:RemoveWounds(woundCount, false, false, false);
 		end
 
-		local parts = {self.target};
+		local parts = {disintegrationTarget};
 
 		--Offset several Attachables in a floating fashion
-		for mo in self.target.Attachables do
+		for mo in disintegrationTarget.Attachables do
 			table.insert(parts, mo);
 			local inverseScale = 1 - self.setScale;
 
@@ -145,7 +153,7 @@ function Update(self)
 		self.setScale = self.setScale - (self.effectSpeed * flag);
 		if self.setScale < self.minScale then
 
-			self.target.ToDelete = true;
+			disintegrationTarget.ToDelete = true;
 		end
 	else
 		self.ToDelete = true;

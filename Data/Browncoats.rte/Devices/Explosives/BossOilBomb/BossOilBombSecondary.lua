@@ -1,6 +1,7 @@
 function ThreadedUpdate(self)
 	if self.Age > self.Lifetime - 100 then
-		self:GibThis();
+		self.bossOilBombSecondaryGibThisPending = true;
+		self:RequestSyncedUpdate();
 		local igniter = CreateMOSRotating("Browncoat Boss Oil Bomb Igniter", "Browncoats.rte");
 		igniter:SetNumberValue("Secondary", 1);
 		igniter.Pos = self.Pos
@@ -10,5 +11,13 @@ function ThreadedUpdate(self)
 		igniter.RotAngle = self.RotAngle
 		igniter.Team = self.Team;
 		MovableMan:AddParticle(igniter);
+	end
+end
+
+function SyncedUpdate(self)
+	--Gibbing makes and removes objects, so it can't happen while other threads may be looking at them.
+	if self.bossOilBombSecondaryGibThisPending then
+		self.bossOilBombSecondaryGibThisPending = nil;
+		self:GibThis();
 	end
 end

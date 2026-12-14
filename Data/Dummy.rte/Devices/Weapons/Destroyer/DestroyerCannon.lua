@@ -78,7 +78,8 @@ function ThreadedUpdate(self)
 				self.chargeTimer:Reset();
 			end
 		else
-			self:Reload();
+			self.destroyerCannonReloadPending = true;
+			self:RequestSyncedUpdate();
 		end
 	else
 		self.Frame = 0;
@@ -100,6 +101,11 @@ function ThreadedUpdate(self)
 end
 
 function SyncedUpdate(self)
+	--Reloading swaps the magazine, so it can't happen while other threads may be looking at them.
+	if self.destroyerCannonReloadPending then
+		self.destroyerCannonReloadPending = nil;
+		self:Reload();
+	end
 	if self.effect then
 		MovableMan:AddParticle(self.effect);
 		self.effect = nil;

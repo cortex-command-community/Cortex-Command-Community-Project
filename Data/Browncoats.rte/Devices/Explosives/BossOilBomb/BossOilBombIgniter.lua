@@ -9,17 +9,18 @@ function Create(self)
 	self:EraseFromTerrain();
 
 	for i = 1, self.numOfParticles do
-		self.partList[i] = CreateMOPixel("Browncoat Boss Oil Bomb Fuel");
-		self.partList[i].Pos = self.Pos;
-		self.partList[i].Vel = Vector(math.random(20), 0):RadRotate(math.pi * 2 * math.random()) + self.Vel;
-		MovableMan:AddParticle(self.partList[i]);
-		self.partList[i].queue = math.abs(self.partList[i].Vel.X - self.Vel.X) * TimerMan.DeltaTimeMS;
+		local fuel = CreateMOPixel("Browncoat Boss Oil Bomb Fuel");
+		fuel.Pos = self.Pos;
+		fuel.Vel = Vector(math.random(20), 0):RadRotate(math.pi * 2 * math.random()) + self.Vel;
+		MovableMan:AddParticle(fuel);
+		--A deleted MO's memory goes to the next MO of its class, so the fuel and what it sticks to are kept by UniqueID.
+		self.partList[i] = { uniqueID = fuel.UniqueID, queue = math.abs(fuel.Vel.X - self.Vel.X) * TimerMan.DeltaTimeMS };
 
 		if i < self.numOfParticles * 0.5 then
 			local part = CreateMOSParticle("Oil Spray Particle");
 			part.Pos = self.Pos;
 			part.Lifetime = part.Lifetime*RangeRand(0.8, 1.2);
-			part.Vel = self.partList[i].Vel;
+			part.Vel = fuel.Vel;
 			MovableMan:AddParticle(part);
 		end
 	end
@@ -30,7 +31,8 @@ function Create(self)
 	end
 end
 
-function ThreadedUpdate(self)
+--This moves and deletes the fuel it spilled, which other threads may be looking at, so it isn't a ThreadedUpdate.
+function Update(self)
 	self.ToSettle = false;
 	self.ToDelete = false;
 
@@ -45,15 +47,18 @@ function ThreadedUpdate(self)
 
 		local partsLeft = 0;
 		for i = 1, #self.partList do
-			if self.partList[i] and MovableMan:IsParticle(self.partList[i]) and self.partList[i].PresetName == "Browncoat Boss Oil Bomb Fuel" then
-				if self.explodeTimer:IsPastSimMS(self.explodeTime + self.partList[i].queue) then
+			local fuelEntry = self.partList[i];
+			local fuel = fuelEntry and MovableMan:FindObjectByUniqueID(fuelEntry.uniqueID);
+			if fuel then
+				local target = fuelEntry.targetID and MovableMan:FindObjectByUniqueID(fuelEntry.targetID);
+				if self.explodeTimer:IsPastSimMS(self.explodeTime + fuelEntry.queue) then
 					local fire = CreatePEmitter("Flame ".. math.random(2) .." Hurt Browncoat Boss Oil Bomb");
 					fire.Team = self.Team;
-					if self.partList[i].target and self.partList[i].target.ID ~= rte.NoMOID and not self.partList[i].target.ToDelete then
-						fire.Pos = self.partList[i].target.Pos + self.partList[i].stickOffset;
-						fire.Vel = Vector(-self.partList[i].stickOffset.X, -self.partList[i].stickOffset.Y):SetMagnitude(3);
+					if target and target.ID ~= rte.NoMOID and not target.ToDelete then
+						fire.Pos = target.Pos + fuelEntry.stickOffset;
+						fire.Vel = Vector(-fuelEntry.stickOffset.X, -fuelEntry.stickOffset.Y):SetMagnitude(3);
 					else
-						fire.Pos = Vector(self.partList[i].Pos.X, self.partList[i].Pos.Y);
+						fire.Pos = Vector(fuel.Pos.X, fuel.Pos.Y);
 						fire.Vel = self.Vel;
 						fire.Lifetime = math.random(14000, 16000);
 					end
@@ -73,11 +78,11 @@ function ThreadedUpdate(self)
 							firePar.Lifetime = math.random(500, 1000);
 							firePar.GlobalAccScalar = RangeRand(-0.6, -0.1);
 						end
-						firePar.Pos = Vector(self.partList[i].Pos.X, self.partList[i].Pos.Y);
+						firePar.Pos = Vector(fuel.Pos.X, fuel.Pos.Y);
 						MovableMan:AddParticle(firePar);
 					end
 					
-					self.partList[i].ToDelete = true;
+					fuel.ToDelete = true;
 				else
 					partsLeft = partsLeft + 1;
 				end
@@ -90,28 +95,31 @@ function ThreadedUpdate(self)
 	else
 		--Look for targets to douse with fuel
 		for i = 1, #self.partList do
-			if self.partList[i] and MovableMan:IsParticle(self.partList[i]) and self.partList[i].PresetName == "Browncoat Boss Oil Bomb Fuel" then
+			local fuelEntry = self.partList[i];
+			local fuel = fuelEntry and MovableMan:FindObjectByUniqueID(fuelEntry.uniqueID);
+			if fuel then
+				local target = fuelEntry.targetID and MovableMan:FindObjectByUniqueID(fuelEntry.targetID);
 
-				if self.partList[i].target and self.partList[i].target.ID ~= rte.NoMOID and not self.partList[i].target.ToDelete then
+				if target and target.ID ~= rte.NoMOID and not target.ToDelete then
 
 					if math.random() < 0.01 then
-						self.partList[i].Vel = self.partList[i].target.Vel;
-						self.partList[i].Pos = self.partList[i].target.Pos + Vector(self.partList[i].stickOffset.X, self.partList[i].stickOffset.Y):RadRotate(self.partList[i].target.RotAngle - self.partList[i].targetStickAngle);
+						fuel.Vel = target.Vel;
+						fuel.Pos = target.Pos + Vector(fuelEntry.stickOffset.X, fuelEntry.stickOffset.Y):RadRotate(target.RotAngle - fuelEntry.targetStickAngle);
 					end
 				else
-					self.partList[i].target = nil;
-					local velNum = math.ceil(math.sqrt(self.partList[i].Vel.Magnitude + 1));
+					fuelEntry.targetID = nil;
+					local velNum = math.ceil(math.sqrt(fuel.Vel.Magnitude + 1));
 
-					local mocheck = SceneMan:CastMORay(self.partList[i].Pos, Vector(velNum, 0):RadRotate(self.partList[i].Vel.AbsRadAngle), self.partList[i].ID, -2, rte.airID, true, 1);
+					local mocheck = SceneMan:CastMORay(fuel.Pos, Vector(velNum, 0):RadRotate(fuel.Vel.AbsRadAngle), fuel.ID, -2, rte.airID, true, 1);
 					if mocheck ~= rte.NoMOID then
 						local mo = MovableMan:GetMOFromID(MovableMan:GetMOFromID(mocheck).ID);
 						if mo and mo.Team ~= self.Team and mo.PresetName ~= self.PresetName then
 
-							self.partList[i].target = ToMOSRotating(mo);
+							fuelEntry.targetID = mo.UniqueID;
 
-							self.partList[i].targetStickAngle = mo.RotAngle;
+							fuelEntry.targetStickAngle = mo.RotAngle;
 
-							self.partList[i].stickOffset = SceneMan:ShortestDistance(mo.Pos, self.partList[i].Pos, SceneMan.SceneWrapsX) * 0.8;
+							fuelEntry.stickOffset = SceneMan:ShortestDistance(mo.Pos, fuel.Pos, SceneMan.SceneWrapsX) * 0.8;
 						end
 					end
 				end

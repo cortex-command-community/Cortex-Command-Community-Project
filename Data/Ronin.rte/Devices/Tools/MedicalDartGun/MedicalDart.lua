@@ -7,7 +7,10 @@ function Create(self)
 end
 
 function OnCollideWithMO(self, mo, rootMO)
-	if not self.target then
+	--A deleted MO's memory goes to the next MO of its class, so the target is kept by UniqueID and found again here.
+	local target = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
+	target = target and _G["To" .. target.ClassName](target);
+	if not target then
 		local trajectoryScalar = math.abs(math.cos(self.RotAngle - self.Vel.AbsRadAngle));
 
 		local dots = math.sqrt(self.PrevVel.Magnitude);
@@ -20,11 +23,12 @@ function OnCollideWithMO(self, mo, rootMO)
 				if self.Mass * self.PrevVel.Magnitude * self.Sharpness > foundMO.Material.StructuralIntegrity then
 					checkPos = checkPos + SceneMan:ShortestDistance(checkPos, self.PrevPos, SceneMan.SceneWrapsX):SetMagnitude(self.width);
 
-					self.target = ToMOSRotating(foundMO);
-					local dist = SceneMan:ShortestDistance(self.target.Pos, checkPos, SceneMan.SceneWrapsX);
-					local stickOffset = Vector(dist.X * self.target.FlipFactor, dist.Y):RadRotate(-self.target.RotAngle * self.target.FlipFactor);
+					target = ToMOSRotating(foundMO);
+					self.targetID = target and target.UniqueID;
+					local dist = SceneMan:ShortestDistance(target.Pos, checkPos, SceneMan.SceneWrapsX);
+					local stickOffset = Vector(dist.X * target.FlipFactor, dist.Y):RadRotate(-target.RotAngle * target.FlipFactor);
 
-					local woundName = self.target:GetEntryWoundPresetName();
+					local woundName = target:GetEntryWoundPresetName();
 					if woundName ~= "" then
 						local wound = CreateAEmitter(woundName);
 						wound.BurstDamage = wound.BurstDamage * self.WoundDamageMultiplier;
@@ -36,14 +40,14 @@ function OnCollideWithMO(self, mo, rootMO)
 							em.MinVelocity = em.MinVelocity * 0.75;
 						end
 						wound.InheritedRotAngleOffset = stickOffset.AbsRadAngle;
-						self.target:AddWound(wound, Vector(stickOffset.X, stickOffset.Y):SetMagnitude(stickOffset.Magnitude - self.width), math.random() < 0.5);
+						target:AddWound(wound, Vector(stickOffset.X, stickOffset.Y):SetMagnitude(stickOffset.Magnitude - self.width), math.random() < 0.5);
 					end
-					self.Team = self.target.Team;
-					self.InheritsHFlipped = (self.HFlipped == self.target.HFlipped) and 1 or -1;
-					self.DrawAfterParent = math.random() * self.target.Radius < self.Radius;
+					self.Team = target.Team;
+					self.InheritsHFlipped = (self.HFlipped == target.HFlipped) and 1 or -1;
+					self.DrawAfterParent = math.random() * target.Radius < self.Radius;
 
-					self.InheritedRotAngleOffset = (self.PrevRotAngle - self.target.RotAngle) * self.target.FlipFactor;
-					self.target:AddAttachable(self:Clone(), stickOffset);
+					self.InheritedRotAngleOffset = (self.PrevRotAngle - target.RotAngle) * target.FlipFactor;
+					target:AddAttachable(self:Clone(), stickOffset);
 					self.ToDelete = true;
 				end
 				break;
@@ -53,6 +57,8 @@ function OnCollideWithMO(self, mo, rootMO)
 end
 
 function OnAttach(self, parent)
+	local target = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
+	target = target and _G["To" .. target.ClassName](target);
 	if string.find(parent.Material.PresetName, "Flesh") then
 		parent.DamageMultiplier = parent.DamageMultiplier/self.damageResistanceMultiplier;
 		self:EnableEmission(true);
@@ -64,7 +70,8 @@ function OnAttach(self, parent)
 			MovableMan:AddParticle(cross);
 		end
 	end
-	self.target = parent;
+	target = parent;
+	self.targetID = target and target.UniqueID;
 end
 
 function OnDetach(self, parent)

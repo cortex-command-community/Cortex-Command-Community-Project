@@ -13,7 +13,8 @@ end
 
 function ThreadedUpdate(self)
 	if MovableMan:IsParticle(self) and self.lifeTimer:IsPastSimMS(self.detonationDelay) then
-		self:GibThis();
+		self.fireBombGibThisPending = true;
+		self:RequestSyncedUpdate();
 	else
 		if self.emitTimerA:IsPastSimMS(40) then
 			self.emitTimerA:Reset();
@@ -120,5 +121,13 @@ function ThreadedUpdate(self)
 				MovableMan:AddParticle(fireE);
 			end
 		end
+	end
+end
+
+function SyncedUpdate(self)
+	--Gibbing makes and removes objects, so it can't happen while other threads may be looking at them.
+	if self.fireBombGibThisPending then
+		self.fireBombGibThisPending = nil;
+		self:GibThis();
 	end
 end
