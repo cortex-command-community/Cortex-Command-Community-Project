@@ -94,8 +94,14 @@ end
 
 function Update(self)
 	local rootParent = self.rootParentID and MovableMan:FindObjectByUniqueID(self.rootParentID);
-	if rootParent and IsAHuman(rootParent) and rootParent.Health > 0 then
+	
+	if rootParent and IsAHuman(rootParent) then
 		rootParent = ToAHuman(rootParent);
+
+		if rootParent.Health <= 0 then
+			return;
+		end
+
 		local rootParentController = rootParent:GetController();
 		local rootParentEquippedItemModuleAndPresetName = rootParent.EquippedItem ~= nil and rootParent.EquippedItem:GetModuleAndPresetName() or nil;
 		local rootParentIsHoldingGrenade = rootParentEquippedItemModuleAndPresetName == self.grenadeObject:GetModuleAndPresetName();
