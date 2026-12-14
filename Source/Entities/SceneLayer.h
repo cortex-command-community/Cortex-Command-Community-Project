@@ -3,6 +3,7 @@
 #include "Entity.h"
 #include "ContentFile.h"
 #include "Box.h"
+#include "FrameMan.h"
 
 #include <future>
 #include <memory>
@@ -13,7 +14,7 @@ namespace RTE {
 
 	struct SceneLayerInfo {
 		std::string name;
-		std::unique_ptr<BITMAP> bitmap;
+		std::unique_ptr<BITMAP, BitmapDeleter> bitmap;
 	};
 
 	/// A scrolling layer of the Scene.
@@ -100,7 +101,7 @@ namespace RTE {
 
 		/// Copies the bitmap.
 		/// @return The copied bitmap.
-		std::unique_ptr<BITMAP> CopyBitmap() const;
+		std::unique_ptr<BITMAP, BitmapDeleter> CopyBitmap() const;
 #pragma endregion
 
 #pragma region Getters and Setters
