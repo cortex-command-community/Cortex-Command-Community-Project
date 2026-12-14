@@ -4,25 +4,11 @@ require("AI/SharedBehaviors");
 
 NativeCrabAI = {};
 
---A deleted MO's memory goes to the next MO of its class, so the MOs the AI keeps across frames are kept by UniqueID and found again each time they're read.
-NativeCrabAI.keptMOKeys = { Target = true, UnseenTarget = true };
-
-function NativeCrabAI.__index(members, key)
-	if NativeCrabAI.keptMOKeys[key] then
-		local uniqueID = rawget(members, key .. "UniqueID");
-		local mo = uniqueID and MovableMan:FindObjectByUniqueID(uniqueID);
-		local cast = mo and _G["To" .. mo.ClassName];
-		return cast and cast(mo) or mo;
-	end
-	return NativeCrabAI[key];
-end
-
-function NativeCrabAI.__newindex(members, key, value)
-	if NativeCrabAI.keptMOKeys[key] then
-		rawset(members, key .. "UniqueID", value and value.UniqueID);
-	else
-		rawset(members, key, value);
-	end
+--A deleted MO's memory goes to the next MO of its class, so an MO kept by UniqueID is found again and cast here.
+local function findMO(uniqueID)
+	local mo = uniqueID and MovableMan:FindObjectByUniqueID(uniqueID);
+	local cast = mo and _G["To" .. mo.ClassName];
+	return cast and cast(mo) or mo;
 end
 
 function NativeCrabAI:Create(Owner)
@@ -73,6 +59,7 @@ function NativeCrabAI:Create(Owner)
 	end
 
 	setmetatable(Members, self);
+	self.__index = self;
 	return Members;
 end
 
@@ -99,8 +86,8 @@ function NativeCrabAI:Update(Owner)
 				self.BehaviorCleanup = nil;
 			end
 
-			self.Target = nil;
-			self.UnseenTarget = nil;
+			self.TargetUniqueID = nil;
+			self.UnseenTargetUniqueID = nil;
 			self.OldTargetPos = nil;
 			self.fire = false;
 			self.SentryFacing = Owner.HFlipped;
@@ -110,12 +97,12 @@ function NativeCrabAI:Update(Owner)
 		self.PlayerInterferedTimer:Reset();
 	end
 
-	if self.Target and not MovableMan:ValidMO(self.Target) then
-		self.Target = nil;
+	if findMO(self.TargetUniqueID) and not MovableMan:ValidMO(findMO(self.TargetUniqueID)) then
+		self.TargetUniqueID = nil;
 	end
 
-	if self.UnseenTarget and not MovableMan:ValidMO(self.UnseenTarget) then
-		self.UnseenTarget = nil;
+	if findMO(self.UnseenTargetUniqueID) and not MovableMan:ValidMO(findMO(self.UnseenTargetUniqueID)) then
+		self.UnseenTargetUniqueID = nil;
 	end
 
 	-- switch to the next behavior, if avaliable
@@ -205,7 +192,7 @@ function NativeCrabAI:Update(Owner)
 								if IsHDFirearm(Owner.EquippedItem) and Leader:GetController():IsState(Controller.WEAPON_FIRE) then
 									local OwnerWeapon = ToHDFirearm(Owner.EquippedItem);
 									if not OwnerWeapon:IsTool() and LeaderWeapon:GetAIBlastRadius() >= OwnerWeapon:GetAIBlastRadius() * 0.5 and OwnerWeapon:CompareTrajectories(LeaderWeapon) < math.max(100, OwnerWeapon:GetAIBlastRadius()) then
-										self.Target = nil;
+										self.TargetUniqueID = nil;
 										self.squadShoot = true;
 									end
 								end
@@ -243,7 +230,7 @@ function NativeCrabAI:Update(Owner)
 
 			if Owner.AIMode == Actor.AIMODE_SQUAD then
 				-- look where the SL looks, if not moving
-				if not self.Target and self.lateralMoveState == Actor.LAT_STILL then
+				if not findMO(self.TargetUniqueID) and self.lateralMoveState == Actor.LAT_STILL then
 					local Leader = ToActor(Owner.MOMoveTarget);
 					if Leader and SceneMan:ShortestDistance(Owner.Pos, Leader.Pos, false).Largest < Owner.Height then
 						self.deviceState = AHuman.AIMING;
@@ -291,7 +278,7 @@ function NativeCrabAI:Update(Owner)
 		end
 
 		-- listen and react to relevant AlarmEvents
-		if not self.Target and not self.UnseenTarget then
+		if not findMO(self.TargetUniqueID) and not findMO(self.UnseenTargetUniqueID) then
 			if self.AlarmTimer:IsPastSimTimeLimit() and SharedBehaviors.ProcessAlarmEvent(self, Owner) then
 				self.AlarmTimer:Reset();
 			end
@@ -417,7 +404,7 @@ function NativeCrabAI:CreateAttackBehavior(Owner)
 
 	self.NextCleanup = function(AI)
 		AI.fire = false;
-		AI.Target = nil;
+		AI.TargetUniqueID = nil;
 		AI.deviceState = ACrab.STILL;
 	end
 end
@@ -435,7 +422,7 @@ function NativeCrabAI:CreateSuppressBehavior(Owner)
 
 	self.NextCleanup = function(AI)
 		AI.fire = false;
-		AI.UnseenTarget = nil;
+		AI.UnseenTargetUniqueID = nil;
 		AI.deviceState = ACrab.STILL;
 	end
 end

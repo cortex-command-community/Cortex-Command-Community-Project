@@ -387,12 +387,16 @@ function DoainarMission:UpdateActivity()
 	end
 
 	--Reading the console
+	--A deleted MO's memory goes to the next MO of its class, so the lit screen is kept by UniqueID and found again here.
+	local litscreen = self.litscreenID and MovableMan:FindObjectByUniqueID(self.litscreenID);
+	litscreen = litscreen and _G["To" .. litscreen.ClassName](litscreen);
 	if playerInsideConsoleArea == 1 or self.WinnerTeam == self.PlayerTeam then
-		if MovableMan:IsParticle(self.litscreen) == false then
-			self.litscreen = CreateAEmitter("Lit Screen");
-			self.litscreen:EnableEmission(true);
-			self.litscreen.Pos = Vector(1104, 612);
-			MovableMan:AddParticle(self.litscreen);
+		if not MovableMan:IsParticle(litscreen) then
+			litscreen = CreateAEmitter("Lit Screen");
+			litscreen:EnableEmission(true);
+			litscreen.Pos = Vector(1104, 612);
+			self.litscreenID = litscreen.UniqueID;
+			MovableMan:AddParticle(litscreen);
 		end
 		if self.decipherTimer:LeftTillSimMS(3000) > 0 then
 			self:AddObjectivePoint("Loading... " .. math.ceil(self.decipherTimer:LeftTillSimMS(3000)/1000) .. " seconds left.", Vector(1104, 600), self.PlayerTeam, GameActivity.ARROWDOWN);
@@ -412,8 +416,8 @@ function DoainarMission:UpdateActivity()
 		end
 	else
 		self.decipherTimer:Reset();
-		if MovableMan:IsParticle(self.litscreen) then
-			self.litscreen.Lifetime = 1;
+		if MovableMan:IsParticle(litscreen) then
+			litscreen.Lifetime = 1;
 		end
 	end
 

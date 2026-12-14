@@ -5,25 +5,11 @@ require("AI/CrabBehaviors");
 
 NativeTurretAI = {};
 
---A deleted MO's memory goes to the next MO of its class, so the MOs the AI keeps across frames are kept by UniqueID and found again each time they're read.
-NativeTurretAI.keptMOKeys = { Target = true, UnseenTarget = true };
-
-function NativeTurretAI.__index(members, key)
-	if NativeTurretAI.keptMOKeys[key] then
-		local uniqueID = rawget(members, key .. "UniqueID");
-		local mo = uniqueID and MovableMan:FindObjectByUniqueID(uniqueID);
-		local cast = mo and _G["To" .. mo.ClassName];
-		return cast and cast(mo) or mo;
-	end
-	return NativeTurretAI[key];
-end
-
-function NativeTurretAI.__newindex(members, key, value)
-	if NativeTurretAI.keptMOKeys[key] then
-		rawset(members, key .. "UniqueID", value and value.UniqueID);
-	else
-		rawset(members, key, value);
-	end
+--A deleted MO's memory goes to the next MO of its class, so an MO kept by UniqueID is found again and cast here.
+local function findMO(uniqueID)
+	local mo = uniqueID and MovableMan:FindObjectByUniqueID(uniqueID);
+	local cast = mo and _G["To" .. mo.ClassName];
+	return cast and cast(mo) or mo;
 end
 
 function NativeTurretAI:Create(Owner)
@@ -58,6 +44,7 @@ function NativeTurretAI:Create(Owner)
 	Members.aimSpeed, Members.aimSkill = SharedBehaviors.GetTeamShootingSkill(Owner.Team);
 
 	setmetatable(Members, self);
+	self.__index = self;
 	return Members;
 end
 
@@ -78,7 +65,7 @@ function NativeTurretAI:Update(Owner)
 				self.BehaviorCleanup = nil;
 			end
 
-			self.Target = nil;
+			self.TargetUniqueID = nil;
 			self.fire = false;
 			self.lastAIMode = Actor.AIMODE_NONE;
 		end
@@ -86,12 +73,12 @@ function NativeTurretAI:Update(Owner)
 		self.PlayerInterferedTimer:Reset();
 	end
 
-	if self.Target and not MovableMan:ValidMO(self.Target) then
-		self.Target = nil;
+	if findMO(self.TargetUniqueID) and not MovableMan:ValidMO(findMO(self.TargetUniqueID)) then
+		self.TargetUniqueID = nil;
 	end
 
-	if self.UnseenTarget and not MovableMan:ValidMO(self.UnseenTarget) then
-		self.UnseenTarget = nil;
+	if findMO(self.UnseenTargetUniqueID) and not MovableMan:ValidMO(findMO(self.UnseenTargetUniqueID)) then
+		self.UnseenTargetUniqueID = nil;
 	end
 
 	-- switch to the next behavior, if avaliable
@@ -150,7 +137,7 @@ function NativeTurretAI:Update(Owner)
 				Owner:AddToMovePathEnd(Owner.MOMoveTarget.Pos);
 
 				-- look where the SL looks, if not moving
-				if not self.Target and self.lateralMoveState == Actor.LAT_STILL then
+				if not findMO(self.TargetUniqueID) and self.lateralMoveState == Actor.LAT_STILL then
 					local Leader = ToActor(Owner.MOMoveTarget);
 					if SceneMan:ShortestDistance(Owner.Pos, Leader.Pos, false).Largest < Owner.Height then
 						self.deviceState = ACrab.POINTING;
@@ -187,7 +174,7 @@ function NativeTurretAI:Update(Owner)
 	end
 
 	-- listen and react to relevant AlarmEvents
-	if not self.Target and not self.UnseenTarget then
+	if not findMO(self.TargetUniqueID) and not findMO(self.UnseenTargetUniqueID) then
 		if self.AlarmTimer:IsPastSimTimeLimit() and SharedBehaviors.ProcessAlarmEvent(self, Owner) then
 			self.AlarmTimer:Reset();
 		end
@@ -240,7 +227,7 @@ function NativeTurretAI:CreateAttackBehavior(Owner)
 
 	self.NextCleanup = function(AI)
 		AI.fire = false;
-		AI.Target = nil;
+		AI.TargetUniqueID = nil;
 		AI.deviceState = ACrab.STILL;
 	end
 end
@@ -258,7 +245,7 @@ function NativeTurretAI:CreateSuppressBehavior(Owner)
 
 	self.NextCleanup = function(AI)
 		AI.fire = false;
-		AI.UnseenTarget = nil;
+		AI.UnseenTargetUniqueID = nil;
 		AI.deviceState = ACrab.STILL;
 	end
 end

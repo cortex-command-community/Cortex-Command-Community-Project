@@ -1,5 +1,12 @@
 SharedBehaviors = {};
 
+--A deleted MO's memory goes to the next MO of its class, so an MO kept by UniqueID is found again and cast here.
+local function findMO(uniqueID)
+	local mo = uniqueID and MovableMan:FindObjectByUniqueID(uniqueID);
+	local cast = mo and _G["To" .. mo.ClassName];
+	return cast and cast(mo) or mo;
+end
+
 function SharedBehaviors.GetTeamShootingSkill(team)
 	local skill = 80;
 	local Activ = ActivityMan:GetActivity();
@@ -83,7 +90,7 @@ function SharedBehaviors.ProcessAlarmEvent(AI, Owner)
 									AI.TargetLostTimer:Reset();
 
 									-- try to shoot back
-									AI.UnseenTarget = FoundMO;
+									AI.UnseenTargetUniqueID = FoundMO.UniqueID;
 									AI:CreateSuppressBehavior(Owner);
 
 									AI.AlarmPos = Event.ScenePos;
@@ -652,7 +659,7 @@ function SharedBehaviors.GoToWpt(AI, Owner, Abort)
 
 						-- digging
 						if digState ~= AHuman.NOTDIGGING then
-							if not AI.Target and Owner:EquipDiggingTool(true) then	-- switch to the digger if we have one
+							if not findMO(AI.TargetUniqueID) and Owner:EquipDiggingTool(true) then	-- switch to the digger if we have one
 								if Owner.FirearmIsEmpty then	-- reload if it's empty
 									AI.fire = false;
 									AI.Ctrl:SetState(Controller.WEAPON_RELOAD, true);
@@ -742,7 +749,7 @@ function SharedBehaviors.GoToWpt(AI, Owner, Abort)
 								Owner:EquipFirearm(true);
 							end
 						else	-- not digging
-							if not AI.Target then
+							if not findMO(AI.TargetUniqueID) then
 								AI.fire = false;
 							end
 
@@ -845,7 +852,7 @@ function SharedBehaviors.GoToWpt(AI, Owner, Abort)
 										end
 									else
 										-- do we have a target we want to shoot at?
-										if Owner.Head and AI.Target and AI.canHitTarget and AI.BehaviorName ~= "AttackTarget" then
+										if Owner.Head and findMO(AI.TargetUniqueID) and AI.canHitTarget and AI.BehaviorName ~= "AttackTarget" then
 											-- are we also flying
 											if AI.flying and Owner.Jetpack.JetpackType == AEJetpack.Standard then
 												-- predict jetpack movement when jumping and there is a target (check one direction)
@@ -1009,7 +1016,7 @@ function SharedBehaviors.GoToWpt(AI, Owner, Abort)
 		end
 
 		-- movement commands
-		if (AI.Target and AI.BehaviorName ~= "AttackTarget" and not AI.PickupHD) or (Owner.AIMode ~= Actor.AIMODE_SQUAD and (AI.BehaviorName == "ShootArea" or AI.BehaviorName == "FaceAlarm")) then
+		if (findMO(AI.TargetUniqueID) and AI.BehaviorName ~= "AttackTarget" and not findMO(AI.PickupHDUniqueID)) or (Owner.AIMode ~= Actor.AIMODE_SQUAD and (AI.BehaviorName == "ShootArea" or AI.BehaviorName == "FaceAlarm")) then
 			if Owner.aggressive then	-- the aggressive behavior setting makes the AI pursue waypoint at all times
 				AI.lateralMoveState = nextLatMove;
 			else
