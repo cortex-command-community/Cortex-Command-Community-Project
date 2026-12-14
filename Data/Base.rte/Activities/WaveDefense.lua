@@ -192,6 +192,9 @@ function WaveDefense:InitWave()
 end
 
 function WaveDefense:UpdateActivity()
+	--A deleted MO's memory goes to the next MO of its class, so the attack target is kept by UniqueID and found again here.
+	local attackTarget = self.AI.AttackTargetID and MovableMan:FindObjectByUniqueID(self.AI.AttackTargetID);
+	attackTarget = attackTarget and _G["To" .. attackTarget.ClassName](attackTarget);
 	if self.ActivityState == Activity.OVER then
 		return;
 	end
@@ -439,7 +442,8 @@ function WaveDefense:UpdateActivity()
 							if obstacleHeight > 200 and math.random() < 0.4 then
 								-- This target is very difficult to reach: cancel this attack and search for another target again soon
 								self.AI.timeToSpawn = 500;
-								self.AI.AttackTarget = nil;
+								attackTarget = nil;
+								self.AI.AttackTargetID = attackTarget and attackTarget.UniqueID;
 								self.AI.AttackPos = nil;
 							else
 								self.AI.timeToSpawn = (self.AI.baseSpawnTime + math.random(self.AI.randomSpawnTime)) * rte.SpawnIntervalScale;
@@ -454,16 +458,18 @@ function WaveDefense:UpdateActivity()
 									self:CreateScoutDrop(xPosLZ, self.AI.AttackPos);
 
 									-- This target is very difficult to reach: change target for the next attack
-									self.AI.AttackTarget = nil;
+									attackTarget = nil;
+									self.AI.AttackTargetID = attackTarget and attackTarget.UniqueID;
 									self.AI.AttackPos = nil;
 								end
 
-								if not MovableMan:IsActor(self.AI.AttackTarget) or math.random() < 0.4 then
+								if not MovableMan:IsActor(attackTarget) or math.random() < 0.4 then
 									-- Change target for the next attack
-									self.AI.AttackTarget = nil;
+									attackTarget = nil;
+									self.AI.AttackTargetID = attackTarget and attackTarget.UniqueID;
 									self.AI.AttackPos = nil;
 								else
-									self.AI.AttackPos = Vector(self.AI.AttackTarget.Pos.X, self.AI.AttackTarget.Pos.Y);
+									self.AI.AttackPos = Vector(attackTarget.Pos.X, attackTarget.Pos.Y);
 								end
 							end
 						end
@@ -483,9 +489,10 @@ function WaveDefense:UpdateActivity()
 							end
 						end
 
-						self.AI.AttackTarget = self:SelectTarget(TargetActors);
-						if self.AI.AttackTarget then
-							self.AI.AttackPos = Vector(self.AI.AttackTarget.Pos.X, self.AI.AttackTarget.Pos.Y);
+						attackTarget = self:SelectTarget(TargetActors);
+						self.AI.AttackTargetID = attackTarget and attackTarget.UniqueID;
+						if attackTarget then
+							self.AI.AttackPos = Vector(attackTarget.Pos.X, attackTarget.Pos.Y);
 						else
 							-- No target found
 							self.AI.SpawnTimer:Reset();

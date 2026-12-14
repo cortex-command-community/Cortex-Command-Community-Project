@@ -133,7 +133,8 @@ function BunkerBreach:SetupDefenderBrains()
 			end
 		end
 	elseif self.AI.isDefenderTeam then
-		self.AI.brain = defenderBrain;
+		--A deleted MO's memory goes to the next MO of its class, so the brain is kept by UniqueID and found again where it's used.
+		self.AI.brainID = defenderBrain.UniqueID;
 	end
 end
 
@@ -729,8 +730,8 @@ function BunkerBreach:CreateDrop(loadout, aiMode, passengerCount, avoidPreviousC
 	local landingZoneArea = self:GetLZArea(team);
 	if landingZoneArea then
 		craft.Pos.X = landingZoneArea:GetRandomPoint().X;
-	elseif self.AI.isDefenderTeam and self.AI.brain then
-		craft.Pos.X = math.max(math.min(self.AI.brain.Pos.X + math.random(-100, 100), SceneMan.SceneWidth - 100), 100);
+	elseif self.AI.isDefenderTeam and self.AI.brainID and MovableMan:FindObjectByUniqueID(self.AI.brainID) then
+		craft.Pos.X = math.max(math.min(MovableMan:FindObjectByUniqueID(self.AI.brainID).Pos.X + math.random(-100, 100), SceneMan.SceneWidth - 100), 100);
 	else
 		craft.Pos.X = math.random(100, SceneMan.SceneWidth - 100);
 	end

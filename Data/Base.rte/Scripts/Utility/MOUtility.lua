@@ -48,8 +48,14 @@ function MOUtility:OnLoad(saveLoadHandler)
 	
 	-- just get back to where we were! simple
 	
-	for _, actor in pairs(self.saveTable.actorsToSetFrozenHP) do
-		MOUtility:SetFreezeActorHP(actor, true);
+	-- Saved actors come back under new UniqueIDs, so the tables keyed by them are rebuilt.
+	local actorsToSetFrozenHP = self.saveTable.actorsToSetFrozenHP;
+	self.saveTable.actorsToSetFrozenHP = {};
+	for _, reference in pairs(actorsToSetFrozenHP) do
+		local actor = MovableMan:FindObjectByUniqueID(reference.saveLoadHandlerMOUniqueID);
+		if actor and IsActor(actor) then
+			self:SetFreezeActorHP(ToActor(actor), true);
+		end
 	end
 
 	print("INFO: MOUtility state loaded!");
@@ -119,7 +125,7 @@ function MOUtility:SetMOUnhittable(mo, unhittable)
 			-- reset to original values
 			self:RecurseUnhittable(mo, unhittable, true);
 		elseif unhittable == true then
-			self.saveTable.MOsToSetUnhittable[mo.UniqueID] = mo;
+			self.saveTable.MOsToSetUnhittable[mo.UniqueID] = true;
 			self:RecurseUnhittable(mo, unhittable, false);
 		end
 	else
@@ -159,7 +165,8 @@ function MOUtility:SetFreezeActorHP(actor, toggle)
 	if actor then
 		if toggle == true then
 			self.saveTable.frozenHPs[actor.UniqueID] = actor.Health;
-			self.saveTable.actorsToSetFrozenHP[actor.UniqueID] = actor;
+			-- Kept as a SaveLoadHandler MO reference, since a deleted MO's memory goes to the next MO of its class.
+			self.saveTable.actorsToSetFrozenHP[actor.UniqueID] = { saveLoadHandlerMOUniqueID = actor.UniqueID };
 		elseif toggle == false and self.saveTable.actorsToSetFrozenHP[actor.UniqueID] then
 			self.saveTable.frozenHPs[actor.UniqueID] = nil;
 			self.saveTable.actorsToSetFrozenHP[actor.UniqueID] = nil;
@@ -188,7 +195,8 @@ function MOUtility:Update()
 				actor.Status = 1;
 			end
 		else
-			table.remove(self.saveTable.frozenHPs, uniqueID);
+			self.saveTable.frozenHPs[uniqueID] = nil;
+			self.saveTable.actorsToSetFrozenHP[uniqueID] = nil;
 		end
 	end
 

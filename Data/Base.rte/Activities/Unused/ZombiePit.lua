@@ -17,6 +17,9 @@ end
 -----------------------------------------------------------------------------------------
 
 function ZombiePitMission:StartActivity()
+	--A deleted MO's memory goes to the next MO of its class, so the CPU brain is kept by UniqueID and found again here.
+	local cpuBrain = self.CPUBrainID and MovableMan:FindObjectByUniqueID(self.CPUBrainID);
+	cpuBrain = cpuBrain and _G["To" .. cpuBrain.ClassName](cpuBrain);
 	print("START! -- ZombiePitMission:StartActivity()!");
 
 	self.FightStage = { NOFIGHT = 0, DEFENDING = 1, ATTACK = 2, FIGHTSTAGECOUNT = 3 };
@@ -27,7 +30,8 @@ function ZombiePitMission:StartActivity()
 	self.ScreenChange = false;
 
 	self.CurrentFightStage = self.FightStage.NOFIGHT;
-	self.CPUBrain = nil;
+	cpuBrain = nil;
+	self.CPUBrainID = cpuBrain and cpuBrain.UniqueID;
 
 	--------------------------
 	-- Set up teams
@@ -100,6 +104,8 @@ end
 -----------------------------------------------------------------------------------------
 
 function ZombiePitMission:UpdateActivity()
+	local cpuBrain = self.CPUBrainID and MovableMan:FindObjectByUniqueID(self.CPUBrainID);
+	cpuBrain = cpuBrain and _G["To" .. cpuBrain.ClassName](cpuBrain);
 	-- Avoid game logic when we're editing
 	if (self.ActivityState == Activity.EDITING) then
 -- Don't update the editing, it's being done already by GameActivity
@@ -225,8 +231,9 @@ function ZombiePitMission:UpdateActivity()
 	-- Check for victory conditions
 --[[
 	-- Check if the CPU brain is dead
-	if not MovableMan:IsActor(self.CPUBrain) and ActivityMan:ActivityRunning() then
-		self.CPUBrain = nil;
+	if not MovableMan:IsActor(cpuBrain) and ActivityMan:ActivityRunning() then
+		cpuBrain = nil;
+		self.CPUBrainID = cpuBrain and cpuBrain.UniqueID;
 		-- Proclaim player winner end
 		self.WinnerTeam = Activity.TEAM_1;
 		-- Finito!

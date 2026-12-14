@@ -68,6 +68,21 @@ function SignalHunt:OnSave()
 end
 
 function SignalHunt:StartNewGame()
+	--A deleted MO's memory goes to the next MO of its class, so the inner bomb maker is kept by UniqueID and found again here.
+	local innerBombMaker = self.innerBombMakerID and MovableMan:FindObjectByUniqueID(self.innerBombMakerID);
+	innerBombMaker = innerBombMaker and _G["To" .. innerBombMaker.ClassName](innerBombMaker);
+	--A deleted MO's memory goes to the next MO of its class, so the inner zombie generator is kept by UniqueID and found again here.
+	local innerZombieGenerator = self.innerZombieGeneratorID and MovableMan:FindObjectByUniqueID(self.innerZombieGeneratorID);
+	innerZombieGenerator = innerZombieGenerator and _G["To" .. innerZombieGenerator.ClassName](innerZombieGenerator);
+	--A deleted MO's memory goes to the next MO of its class, so the outer bomb maker is kept by UniqueID and found again here.
+	local outerBombMaker = self.outerBombMakerID and MovableMan:FindObjectByUniqueID(self.outerBombMakerID);
+	outerBombMaker = outerBombMaker and _G["To" .. outerBombMaker.ClassName](outerBombMaker);
+	--A deleted MO's memory goes to the next MO of its class, so the outer zombie generator is kept by UniqueID and found again here.
+	local outerZombieGenerator = self.outerZombieGeneratorID and MovableMan:FindObjectByUniqueID(self.outerZombieGeneratorID);
+	outerZombieGenerator = outerZombieGenerator and _G["To" .. outerZombieGenerator.ClassName](outerZombieGenerator);
+	--A deleted MO's memory goes to the next MO of its class, so the control case is kept by UniqueID and found again here.
+	local controlCase = self.controlCaseID and MovableMan:FindObjectByUniqueID(self.controlCaseID);
+	controlCase = controlCase and _G["To" .. controlCase.ClassName](controlCase);
 
 	MusicMan:PlayDynamicSong("Generic Battle Music");
 
@@ -110,50 +125,55 @@ function SignalHunt:StartNewGame()
 		-- Zombies are dumb so they get NO advance knowledge.
 	end
 
-	self.outerZombieGenerator = CreateAEmitter("Zombie Generator");
-	self.outerZombieGenerator.Pos = self.outerZombieGeneratorArea:GetCenterPoint();
-	self.outerZombieGenerator.Team = self.zombieTeam;
-	self.outerZombieGenerator:EnableEmission(false);
-	for emission in self.outerZombieGenerator.Emissions do
+	outerZombieGenerator = CreateAEmitter("Zombie Generator");
+	self.outerZombieGeneratorID = outerZombieGenerator and outerZombieGenerator.UniqueID;
+	outerZombieGenerator.Pos = self.outerZombieGeneratorArea:GetCenterPoint();
+	outerZombieGenerator.Team = self.zombieTeam;
+	outerZombieGenerator:EnableEmission(false);
+	for emission in outerZombieGenerator.Emissions do
 		emission.ParticlesPerMinute = emission.ParticlesPerMinute * self.zombieSpawnDifficultyMultiplier;
 	end
-	self.outerZombieGenerator.SpriteAnimDuration = self.outerZombieGenerator.SpriteAnimDuration / self.zombieSpawnDifficultyMultiplier;
-	MovableMan:AddParticle(self.outerZombieGenerator);
+	outerZombieGenerator.SpriteAnimDuration = outerZombieGenerator.SpriteAnimDuration / self.zombieSpawnDifficultyMultiplier;
+	MovableMan:AddParticle(outerZombieGenerator);
 
-	self.outerBombMaker = CreateAEmitter("Bomb Maker");
-	self.outerBombMaker.Pos = self.outerBombMakerArea:GetCenterPoint();
-	self.outerBombMaker.RotAngle = 5.9;
-	self.outerBombMaker.Team = self.zombieTeam;
-	self.outerBombMaker:EnableEmission(false);
-	for emission in self.outerBombMaker.Emissions do
+	outerBombMaker = CreateAEmitter("Bomb Maker");
+	self.outerBombMakerID = outerBombMaker and outerBombMaker.UniqueID;
+	outerBombMaker.Pos = self.outerBombMakerArea:GetCenterPoint();
+	outerBombMaker.RotAngle = 5.9;
+	outerBombMaker.Team = self.zombieTeam;
+	outerBombMaker:EnableEmission(false);
+	for emission in outerBombMaker.Emissions do
 		emission.ParticlesPerMinute = emission.ParticlesPerMinute * self.zombieSpawnDifficultyMultiplier;
 	end
-	MovableMan:AddParticle(self.outerBombMaker);
+	MovableMan:AddParticle(outerBombMaker);
 
-	self.innerZombieGenerator = CreateAEmitter("Zombie Generator");
-	self.innerZombieGenerator.Pos = self.innerZombieGeneratorArea:GetCenterPoint();
-	self.innerZombieGenerator.Team = self.zombieTeam;
-	self.innerZombieGenerator:EnableEmission(false);
-	for emission in self.innerZombieGenerator.Emissions do
+	innerZombieGenerator = CreateAEmitter("Zombie Generator");
+	self.innerZombieGeneratorID = innerZombieGenerator and innerZombieGenerator.UniqueID;
+	innerZombieGenerator.Pos = self.innerZombieGeneratorArea:GetCenterPoint();
+	innerZombieGenerator.Team = self.zombieTeam;
+	innerZombieGenerator:EnableEmission(false);
+	for emission in innerZombieGenerator.Emissions do
 		emission.ParticlesPerMinute = emission.ParticlesPerMinute * self.zombieSpawnDifficultyMultiplier;
 	end
-	self.innerZombieGenerator.SpriteAnimDuration = self.innerZombieGenerator.SpriteAnimDuration / self.zombieSpawnDifficultyMultiplier;
-	MovableMan:AddParticle(self.innerZombieGenerator);
+	innerZombieGenerator.SpriteAnimDuration = innerZombieGenerator.SpriteAnimDuration / self.zombieSpawnDifficultyMultiplier;
+	MovableMan:AddParticle(innerZombieGenerator);
 
-	self.innerBombMaker = CreateAEmitter("Bomb Maker");
-	self.innerBombMaker.Pos = self.innerBombMakerArea:GetCenterPoint();
-	self.innerBombMaker.RotAngle = 5.1;
-	self.innerBombMaker.Team = self.zombieTeam;
-	self.innerBombMaker:EnableEmission(false);
-	for emission in self.innerBombMaker.Emissions do
+	innerBombMaker = CreateAEmitter("Bomb Maker");
+	self.innerBombMakerID = innerBombMaker and innerBombMaker.UniqueID;
+	innerBombMaker.Pos = self.innerBombMakerArea:GetCenterPoint();
+	innerBombMaker.RotAngle = 5.1;
+	innerBombMaker.Team = self.zombieTeam;
+	innerBombMaker:EnableEmission(false);
+	for emission in innerBombMaker.Emissions do
 		emission.ParticlesPerMinute = emission.ParticlesPerMinute * self.zombieSpawnDifficultyMultiplier;
 	end
-	MovableMan:AddParticle(self.innerBombMaker);
+	MovableMan:AddParticle(innerBombMaker);
 
-	self.controlCase = CreateMOSRotating("Control Chip Case");
-	self.controlCase.Pos = self.controlCaseArea:GetCenterPoint();
-	self.controlCase.Team = self.zombieTeam;
-	MovableMan:AddParticle(self.controlCase);
+	controlCase = CreateMOSRotating("Control Chip Case");
+	self.controlCaseID = controlCase and controlCase.UniqueID;
+	controlCase.Pos = self.controlCaseArea:GetCenterPoint();
+	controlCase.Team = self.zombieTeam;
+	MovableMan:AddParticle(controlCase);
 
 	self:SetupHumanPlayerBrains();
 end
@@ -227,6 +247,19 @@ function SignalHunt:SetupHumanPlayerBrains()
 end
 
 function SignalHunt:ResumeLoadedGame()
+	local innerBombMaker = self.innerBombMakerID and MovableMan:FindObjectByUniqueID(self.innerBombMakerID);
+	innerBombMaker = innerBombMaker and _G["To" .. innerBombMaker.ClassName](innerBombMaker);
+	local innerZombieGenerator = self.innerZombieGeneratorID and MovableMan:FindObjectByUniqueID(self.innerZombieGeneratorID);
+	innerZombieGenerator = innerZombieGenerator and _G["To" .. innerZombieGenerator.ClassName](innerZombieGenerator);
+	local outerBombMaker = self.outerBombMakerID and MovableMan:FindObjectByUniqueID(self.outerBombMakerID);
+	outerBombMaker = outerBombMaker and _G["To" .. outerBombMaker.ClassName](outerBombMaker);
+	local outerZombieGenerator = self.outerZombieGeneratorID and MovableMan:FindObjectByUniqueID(self.outerZombieGeneratorID);
+	outerZombieGenerator = outerZombieGenerator and _G["To" .. outerZombieGenerator.ClassName](outerZombieGenerator);
+	--A deleted MO's memory goes to the next MO of its class, so the evacuation rocket is kept by UniqueID and found again here.
+	local evacuationRocket = self.evacuationRocketID and MovableMan:FindObjectByUniqueID(self.evacuationRocketID);
+	evacuationRocket = evacuationRocket and _G["To" .. evacuationRocket.ClassName](evacuationRocket);
+	local controlCase = self.controlCaseID and MovableMan:FindObjectByUniqueID(self.controlCaseID);
+	controlCase = controlCase and _G["To" .. controlCase.ClassName](controlCase);
 	self.screenTextTimer.ElapsedSimTimeMS = self:LoadNumber("screenTextTimer.ElapsedSimTimeMS");
 
 	self.currentFightStage = self:LoadNumber("currentFightStage");
@@ -246,24 +279,30 @@ function SignalHunt:ResumeLoadedGame()
 	for particle in MovableMan.AddedParticles do
 		if particle.PresetName == "Zombie Generator" then
 			if self.innerZombieGeneratorArea:IsInside(particle.Pos) then
-				self.innerZombieGenerator = ToAEmitter(particle);
+				innerZombieGenerator = ToAEmitter(particle);
+				self.innerZombieGeneratorID = innerZombieGenerator and innerZombieGenerator.UniqueID;
 			elseif self.outerZombieGeneratorArea:IsInside(particle.Pos) then
-				self.outerZombieGenerator = ToAEmitter(particle);
+				outerZombieGenerator = ToAEmitter(particle);
+				self.outerZombieGeneratorID = outerZombieGenerator and outerZombieGenerator.UniqueID;
 			end
 		elseif particle.PresetName == "Bomb Maker" then
 			if (particle.Pos - Vector(468, 276)):MagnitudeIsLessThan(5) then
-				self.innerBombMaker = ToAEmitter(particle);
+				innerBombMaker = ToAEmitter(particle);
+				self.innerBombMakerID = innerBombMaker and innerBombMaker.UniqueID;
 			elseif (particle.Pos - Vector(1128, 276)):MagnitudeIsLessThan(5) then
-				self.outerBombMaker = ToAEmitter(particle);
+				outerBombMaker = ToAEmitter(particle);
+				self.outerBombMakerID = outerBombMaker and outerBombMaker.UniqueID;
 			end
 		elseif particle.PresetName == "Control Chip Case" then
-			self.controlCase = ToMOSRotating(particle);
+			controlCase = ToMOSRotating(particle);
+			self.controlCaseID = controlCase and controlCase.UniqueID;
 		end
 	end
 
 	for actor in MovableMan.AddedActors do
-		if self.evacuationRocketSpawned and not self.evacuationRocket and actor.Team == self.humanTeam and actor.ClassName == "ACRocket" then
-			self.evacuationRocket = ToACRocket(actor);
+		if self.evacuationRocketSpawned and not evacuationRocket and actor.Team == self.humanTeam and actor.ClassName == "ACRocket" then
+			evacuationRocket = ToACRocket(actor);
+			self.evacuationRocketID = evacuationRocket and evacuationRocket.UniqueID;
 		end
 	end
 end
@@ -338,6 +377,14 @@ function SignalHunt:DoGameOverCheck()
 end
 	
 function SignalHunt:DoSpeedrunMode()
+	local innerBombMaker = self.innerBombMakerID and MovableMan:FindObjectByUniqueID(self.innerBombMakerID);
+	innerBombMaker = innerBombMaker and _G["To" .. innerBombMaker.ClassName](innerBombMaker);
+	local innerZombieGenerator = self.innerZombieGeneratorID and MovableMan:FindObjectByUniqueID(self.innerZombieGeneratorID);
+	innerZombieGenerator = innerZombieGenerator and _G["To" .. innerZombieGenerator.ClassName](innerZombieGenerator);
+	local outerBombMaker = self.outerBombMakerID and MovableMan:FindObjectByUniqueID(self.outerBombMakerID);
+	outerBombMaker = outerBombMaker and _G["To" .. outerBombMaker.ClassName](outerBombMaker);
+	local outerZombieGenerator = self.outerZombieGeneratorID and MovableMan:FindObjectByUniqueID(self.outerZombieGeneratorID);
+	outerZombieGenerator = outerZombieGenerator and _G["To" .. outerZombieGenerator.ClassName](outerZombieGenerator);
 	self.Difficulty = Activity.MAXDIFFICULTY;
 	self:SetTeamFunds(0, self.humanTeam);
 	
@@ -366,21 +413,21 @@ function SignalHunt:DoSpeedrunMode()
 	self:SetTeamAISkill(self.humanTeam, Activity.UNFAIRSKILL);
 	self:SetTeamAISkill(self.zombieTeam, Activity.UNFAIRSKILL);
 	self:SetTeamAISkill(self.ambusherTeam, Activity.UNFAIRSKILL);
-	for emission in self.outerZombieGenerator.Emissions do
+	for emission in outerZombieGenerator.Emissions do
 		emission.ParticlesPerMinute = emission.ParticlesPerMinute / currentZombieSpawnDifficultyMultiplier * self.zombieSpawnDifficultyMultiplier;
 	end
-	self.outerZombieGenerator.SpriteAnimDuration = self.outerZombieGenerator.SpriteAnimDuration * currentZombieSpawnDifficultyMultiplier / self.zombieSpawnDifficultyMultiplier;
+	outerZombieGenerator.SpriteAnimDuration = outerZombieGenerator.SpriteAnimDuration * currentZombieSpawnDifficultyMultiplier / self.zombieSpawnDifficultyMultiplier;
 	
-	for emission in self.outerBombMaker.Emissions do
+	for emission in outerBombMaker.Emissions do
 		emission.ParticlesPerMinute = emission.ParticlesPerMinute / currentZombieSpawnDifficultyMultiplier * self.zombieSpawnDifficultyMultiplier;
 	end
 	
-	for emission in self.innerZombieGenerator.Emissions do
+	for emission in innerZombieGenerator.Emissions do
 		emission.ParticlesPerMinute = emission.ParticlesPerMinute / currentZombieSpawnDifficultyMultiplier * self.zombieSpawnDifficultyMultiplier;
 	end
-	self.innerZombieGenerator.SpriteAnimDuration = self.innerZombieGenerator.SpriteAnimDuration * currentZombieSpawnDifficultyMultiplier / self.zombieSpawnDifficultyMultiplier;
+	innerZombieGenerator.SpriteAnimDuration = innerZombieGenerator.SpriteAnimDuration * currentZombieSpawnDifficultyMultiplier / self.zombieSpawnDifficultyMultiplier;
 	
-	for emission in self.innerBombMaker.Emissions do
+	for emission in innerBombMaker.Emissions do
 		emission.ParticlesPerMinute = emission.ParticlesPerMinute / currentZombieSpawnDifficultyMultiplier * self.zombieSpawnDifficultyMultiplier;
 	end
 end
@@ -454,10 +501,18 @@ function SignalHunt:DoSecret(playersWhoCompletedCode)
 end
 
 function SignalHunt:DoZombieAndBombSpawns(zombieActorCount)
+	local innerBombMaker = self.innerBombMakerID and MovableMan:FindObjectByUniqueID(self.innerBombMakerID);
+	innerBombMaker = innerBombMaker and _G["To" .. innerBombMaker.ClassName](innerBombMaker);
+	local innerZombieGenerator = self.innerZombieGeneratorID and MovableMan:FindObjectByUniqueID(self.innerZombieGeneratorID);
+	innerZombieGenerator = innerZombieGenerator and _G["To" .. innerZombieGenerator.ClassName](innerZombieGenerator);
+	local outerBombMaker = self.outerBombMakerID and MovableMan:FindObjectByUniqueID(self.outerBombMakerID);
+	outerBombMaker = outerBombMaker and _G["To" .. outerBombMaker.ClassName](outerBombMaker);
+	local outerZombieGenerator = self.outerZombieGeneratorID and MovableMan:FindObjectByUniqueID(self.outerZombieGeneratorID);
+	outerZombieGenerator = outerZombieGenerator and _G["To" .. outerZombieGenerator.ClassName](outerZombieGenerator);
 	for i = 1, 2 do
-		local generatorToUse = i == 1 and self.outerZombieGenerator or self.innerZombieGenerator;
-		local generatorEnabled = i == 1 and (self.currentFightStage >= self.fightStage.inOuterCaveArea) or (self.currentFightStage >= self.fightStage.inInnerCaveArea or self.outerZombieGenerator == nil or (self.Difficulty == Activity.MAXDIFFICULTY and self.currentFightStage >= self.fightStage.inOuterCaveArea));
-		local bombMakerToUse = i == 1 and self.outerBombMaker or self.innerBombMaker;
+		local generatorToUse = i == 1 and outerZombieGenerator or innerZombieGenerator;
+		local generatorEnabled = i == 1 and (self.currentFightStage >= self.fightStage.inOuterCaveArea) or (self.currentFightStage >= self.fightStage.inInnerCaveArea or outerZombieGenerator == nil or (self.Difficulty == Activity.MAXDIFFICULTY and self.currentFightStage >= self.fightStage.inOuterCaveArea));
+		local bombMakerToUse = i == 1 and outerBombMaker or innerBombMaker;
 		local bombPickupAreaToUse = i == 1 and self.outerBombPickupArea or self.innerBombPickupArea;
 
 		if generatorToUse and MovableMan:ValidMO(generatorToUse) then
@@ -478,6 +533,16 @@ function SignalHunt:DoZombieAndBombSpawns(zombieActorCount)
 end
 
 function SignalHunt:UpdateScreenTextAndObjectiveArrows(humanActorCount)
+	local evacuationRocket = self.evacuationRocketID and MovableMan:FindObjectByUniqueID(self.evacuationRocketID);
+	evacuationRocket = evacuationRocket and _G["To" .. evacuationRocket.ClassName](evacuationRocket);
+	--A deleted MO's memory goes to the next MO of its class, so the actor holding the control chip is kept by UniqueID and found again here.
+	local actorHoldingControlChip = self.actorHoldingControlChipID and MovableMan:FindObjectByUniqueID(self.actorHoldingControlChipID);
+	actorHoldingControlChip = actorHoldingControlChip and _G["To" .. actorHoldingControlChip.ClassName](actorHoldingControlChip);
+	--A deleted MO's memory goes to the next MO of its class, so the control chip is kept by UniqueID and found again here.
+	local controlChip = self.controlChipID and MovableMan:FindObjectByUniqueID(self.controlChipID);
+	controlChip = controlChip and _G["To" .. controlChip.ClassName](controlChip);
+	local controlCase = self.controlCaseID and MovableMan:FindObjectByUniqueID(self.controlCaseID);
+	controlCase = controlCase and _G["To" .. controlCase.ClassName](controlCase);
 	if self.speedrunData and ActivitySpeedrunHelper.SpeedrunActive(self.speedrunData) then
 		FrameMan:ClearScreenText(0);
 		FrameMan:SetScreenText(ActivitySpeedrunHelper.GetSpeedrunDuration(self.speedrunData), 0, 0, 1, ActivitySpeedrunHelper.SpeedrunCompleted(self.speedrunData));
@@ -487,7 +552,7 @@ function SignalHunt:UpdateScreenTextAndObjectiveArrows(humanActorCount)
 		for player = Activity.PLAYER_1, Activity.MAXPLAYERCOUNT - 1 do
 			if self:PlayerActive(player) and self:PlayerHuman(player) then
 				local brain = self:GetPlayerBrain(player);
-				if brain and self.currentFightStage > self.fightStage.beginFight and (not self.actorHoldingControlChip or self.actorHoldingControlChip.UniqueID ~= brain.UniqueID) and (not self.evacuationRocket or self.evacuationRocket.UniqueID ~= brain.UniqueID) then
+				if brain and self.currentFightStage > self.fightStage.beginFight and (not actorHoldingControlChip or actorHoldingControlChip.UniqueID ~= brain.UniqueID) and (not evacuationRocket or evacuationRocket.UniqueID ~= brain.UniqueID) then
 					self:AddObjectivePoint("Protect!", brain.AboveHUDPos, self.humanTeam, GameActivity.ARROWDOWN);
 				elseif not brain then
 					local screen = self:ScreenOfPlayer(player);
@@ -524,9 +589,9 @@ function SignalHunt:UpdateScreenTextAndObjectiveArrows(humanActorCount)
 					end
 				end
 			else
-				self:AddObjectivePoint("The signal is getting stronger, proceed farther into the cave!", self.controlCase.Pos + Vector(0, -100), self.humanTeam, GameActivity.ARROWDOWN);
+				self:AddObjectivePoint("The signal is getting stronger, proceed farther into the cave!", controlCase.Pos + Vector(0, -100), self.humanTeam, GameActivity.ARROWDOWN);
 			end
-		elseif self.currentFightStage < self.fightStage.ambushAndExtraction and self.controlCase then
+		elseif self.currentFightStage < self.fightStage.ambushAndExtraction and controlCase then
 			if not self.screenTextTimer:IsPastSimMS(self.screenTextTimeLimit) then
 				for player = Activity.PLAYER_1, Activity.MAXPLAYERCOUNT - 1 do
 					if self:PlayerActive(player) and self:PlayerHuman(player) then
@@ -536,7 +601,7 @@ function SignalHunt:UpdateScreenTextAndObjectiveArrows(humanActorCount)
 					end
 				end
 			end
-			self:AddObjectivePoint("Destroy the case and retrieve the control chip inside!", self.controlCase.Pos, self.humanTeam, GameActivity.ARROWDOWN);
+			self:AddObjectivePoint("Destroy the case and retrieve the control chip inside!", controlCase.Pos, self.humanTeam, GameActivity.ARROWDOWN);
 		elseif self.currentFightStage == self.fightStage.ambushAndExtraction then
 			if self.secretIndex == nil and not self.screenTextTimer:IsPastSimMS(self.screenTextTimeLimit) then
 				for player = Activity.PLAYER_1, Activity.MAXPLAYERCOUNT - 1 do
@@ -559,17 +624,17 @@ function SignalHunt:UpdateScreenTextAndObjectiveArrows(humanActorCount)
 					end
 				end
 			end
-			if self.controlChip and not self.actorHoldingControlChip then
-				self:AddObjectivePoint("Pick up the Cloning Control Chip!", self.controlChip.Pos, self.humanTeam, GameActivity.ARROWDOWN);
-			elseif self.actorHoldingControlChip then
-				if self.actorHoldingControlChip.Team == self.humanTeam and (not self.evacuationRocket or self.actorHoldingControlChip.UniqueID ~= self.evacuationRocket.UniqueID) then
-					self:AddObjectivePoint("Evacuate the Cloning Control Chip!", self.actorHoldingControlChip.AboveHUDPos, self.humanTeam, GameActivity.ARROWDOWN);
-				elseif self.actorHoldingControlChip.Team ~= self.humanTeam then
-					self:AddObjectivePoint("Kill to retrieve the Cloning Control Chip!", self.actorHoldingControlChip.AboveHUDPos, self.humanTeam, GameActivity.ARROWDOWN);
+			if controlChip and not actorHoldingControlChip then
+				self:AddObjectivePoint("Pick up the Cloning Control Chip!", controlChip.Pos, self.humanTeam, GameActivity.ARROWDOWN);
+			elseif actorHoldingControlChip then
+				if actorHoldingControlChip.Team == self.humanTeam and (not evacuationRocket or actorHoldingControlChip.UniqueID ~= evacuationRocket.UniqueID) then
+					self:AddObjectivePoint("Evacuate the Cloning Control Chip!", actorHoldingControlChip.AboveHUDPos, self.humanTeam, GameActivity.ARROWDOWN);
+				elseif actorHoldingControlChip.Team ~= self.humanTeam then
+					self:AddObjectivePoint("Kill to retrieve the Cloning Control Chip!", actorHoldingControlChip.AboveHUDPos, self.humanTeam, GameActivity.ARROWDOWN);
 				end
 			end
-			if self.evacuationRocket and (not self.actorHoldingControlChip or self.actorHoldingControlChip.UniqueID ~= self.evacuationRocket.UniqueID) then
-				self:AddObjectivePoint(self.secretIndex == nil and "Get To The Rocket!!!" or "Get the Cloning Control Chip to the rocket!", self.evacuationRocket.AboveHUDPos, self.humanTeam, GameActivity.ARROWDOWN);
+			if evacuationRocket and (not actorHoldingControlChip or actorHoldingControlChip.UniqueID ~= evacuationRocket.UniqueID) then
+				self:AddObjectivePoint(self.secretIndex == nil and "Get To The Rocket!!!" or "Get the Cloning Control Chip to the rocket!", evacuationRocket.AboveHUDPos, self.humanTeam, GameActivity.ARROWDOWN);
 			end
 		end
 	elseif self.WinnerTeam == self.humanTeam and not self.screenTextTimer:IsPastSimMS(self.screenTextTimeLimit) then
@@ -598,6 +663,14 @@ function SignalHunt:UpdateScreenTextAndObjectiveArrows(humanActorCount)
 end
 
 function SignalHunt:UpdateActivity()
+	local evacuationRocket = self.evacuationRocketID and MovableMan:FindObjectByUniqueID(self.evacuationRocketID);
+	evacuationRocket = evacuationRocket and _G["To" .. evacuationRocket.ClassName](evacuationRocket);
+	local actorHoldingControlChip = self.actorHoldingControlChipID and MovableMan:FindObjectByUniqueID(self.actorHoldingControlChipID);
+	actorHoldingControlChip = actorHoldingControlChip and _G["To" .. actorHoldingControlChip.ClassName](actorHoldingControlChip);
+	local controlChip = self.controlChipID and MovableMan:FindObjectByUniqueID(self.controlChipID);
+	controlChip = controlChip and _G["To" .. controlChip.ClassName](controlChip);
+	local controlCase = self.controlCaseID and MovableMan:FindObjectByUniqueID(self.controlCaseID);
+	controlCase = controlCase and _G["To" .. controlCase.ClassName](controlCase);
 	self:ClearObjectivePoints();
 
 	if (self.ActivityState == Activity.OVER) then
@@ -645,7 +718,7 @@ function SignalHunt:UpdateActivity()
 				break;
 			end
 		end
-	elseif self.currentFightStage < self.fightStage.ambushAndExtraction and self.controlChip then
+	elseif self.currentFightStage < self.fightStage.ambushAndExtraction and controlChip then
 		self.currentFightStage = self.fightStage.ambushAndExtraction;
 		self.screenTextTimer:Reset();
 		self:DoAmbush();
@@ -656,28 +729,31 @@ function SignalHunt:UpdateActivity()
 			end
 		end
 
-		if self.actorHoldingControlChip and self.actorHoldingControlChip.Team == self.humanTeam then
+		if actorHoldingControlChip and actorHoldingControlChip.Team == self.humanTeam then
 			if not self.speedrunData and self.secretIndex and SecretCodeEntry.IsValid(self.secretIndex) then
 				SecretCodeEntry.Update(self.secretIndex);
 			end
-			if not self.evacuationRocketSpawned and not self.caveArea:IsInside(self.actorHoldingControlChip.Pos) then
+			if not self.evacuationRocketSpawned and not self.caveArea:IsInside(actorHoldingControlChip.Pos) then
 				self:SpawnEvacuationRocket();
 			end
 		end
 	end
 
-	if self.controlCase and not MovableMan:ValidMO(self.controlCase) then
-		self.controlCase = nil;
+	if controlCase and not MovableMan:ValidMO(controlCase) then
+		controlCase = nil;
+		self.controlCaseID = controlCase and controlCase.UniqueID;
 		self.noControlChipTimer:Reset();
-	elseif not self.controlCase and not self.controlChip then
+	elseif not controlCase and not controlChip then
 		for item in MovableMan.Items do
 			if item.PresetName == "Control Chip" then
-				self.controlChip = item;
+				controlChip = item;
+				self.controlChipID = controlChip and controlChip.UniqueID;
 				break;
 			end
 		end
-	elseif self.controlChip and not MovableMan:ValidMO(self.controlChip) then
-		self.controlChip = nil;
+	elseif controlChip and not MovableMan:ValidMO(controlChip) then
+		controlChip = nil;
+		self.controlChipID = controlChip and controlChip.UniqueID;
 	end
 
 	local humanActorCount = 0;
@@ -690,30 +766,34 @@ function SignalHunt:UpdateActivity()
 			zombieActorCount = zombieActorCount + 1;
 		end
 		if actor:HasObject("Control Chip") then
-			self.actorHoldingControlChip = actor;
+			actorHoldingControlChip = actor;
+			self.actorHoldingControlChipID = actorHoldingControlChip and actorHoldingControlChip.UniqueID;
 		end
 	end
-	if self.actorHoldingControlChip and (not MovableMan:ValidMO(self.actorHoldingControlChip) or not self.actorHoldingControlChip:HasObject("Control Chip")) then
-		self.actorHoldingControlChip = nil;
+	if actorHoldingControlChip and (not MovableMan:ValidMO(actorHoldingControlChip) or not actorHoldingControlChip:HasObject("Control Chip")) then
+		actorHoldingControlChip = nil;
+		self.actorHoldingControlChipID = actorHoldingControlChip and actorHoldingControlChip.UniqueID;
 	end
 
-	if self.evacuationRocket and not MovableMan:ValidMO(self.evacuationRocket) then
-		self.evacuationRocket = nil;
+	if evacuationRocket and not MovableMan:ValidMO(evacuationRocket) then
+		evacuationRocket = nil;
+		self.evacuationRocketID = evacuationRocket and evacuationRocket.UniqueID;
 		self.evacuationRocketSpawned = false;
-	elseif self.evacuationRocket then
-		local rocketShouldEvacuate = self.evacuationRocket:HasObject("Control Chip") or (self.secretIndex == nil and self.evacuationRocket:HasObjectInGroup("Brains"));
-		if not rocketShouldEvacuate and self.evacuationRocket.Vel:MagnitudeIsLessThan(1) then
-			self.evacuationRocket:OpenHatch();
+	elseif evacuationRocket then
+		local rocketShouldEvacuate = evacuationRocket:HasObject("Control Chip") or (self.secretIndex == nil and evacuationRocket:HasObjectInGroup("Brains"));
+		if not rocketShouldEvacuate and evacuationRocket.Vel:MagnitudeIsLessThan(1) then
+			evacuationRocket:OpenHatch();
 		elseif rocketShouldEvacuate then
-			self.evacuationRocket.AIMode = Actor.AIMODE_RETURN;
+			evacuationRocket.AIMode = Actor.AIMODE_RETURN;
 		end
 	end
 
-	if not self.controlCase and not self.controlChip and not self.actorHoldingControlChip then
+	if not controlCase and not controlChip and not actorHoldingControlChip then
 		if self.noControlChipTimer:IsPastSimMS(100) then
-			self.controlChip = CreateHeldDevice("Control Chip", "Missions.rte");
-			self.controlChip.Pos = self.controlCaseArea:GetCenterPoint();
-			MovableMan:AddItem(self.controlChip);
+			controlChip = CreateHeldDevice("Control Chip", "Missions.rte");
+			self.controlChipID = controlChip and controlChip.UniqueID;
+			controlChip.Pos = self.controlCaseArea:GetCenterPoint();
+			MovableMan:AddItem(controlChip);
 		end
 	else
 		self.noControlChipTimer:Reset();
@@ -735,17 +815,20 @@ function SignalHunt:CraftEnteredOrbit(orbitedCraft)
 end
 
 function SignalHunt:SpawnEvacuationRocket()
-	self.evacuationRocket = CreateACRocket("Rocket MK2", "Base.rte");
-	self.evacuationRocket.Pos = Vector(self.humanLZ:GetCenterPoint().X, -100);
+	local evacuationRocket = self.evacuationRocketID and MovableMan:FindObjectByUniqueID(self.evacuationRocketID);
+	evacuationRocket = evacuationRocket and _G["To" .. evacuationRocket.ClassName](evacuationRocket);
+	evacuationRocket = CreateACRocket("Rocket MK2", "Base.rte");
+	self.evacuationRocketID = evacuationRocket and evacuationRocket.UniqueID;
+	evacuationRocket.Pos = Vector(self.humanLZ:GetCenterPoint().X, -100);
 	if self.speedrunData then
-		self.evacuationRocket.Pos.Y = 0; -- Start the rocket lower for speedruns, so it's more likely to be on the ground if the rush to it.
+		evacuationRocket.Pos.Y = 0; -- Start the rocket lower for speedruns, so it's more likely to be on the ground if the rush to it.
 	end
-	self.evacuationRocket.Team = self.humanTeam;
-	self.evacuationRocket:SetControllerMode(Controller.CIM_AI, -1);
-	self.evacuationRocket.HUDVisible = false;
-	self.evacuationRocket.PlayerControllable = false;
-	self.evacuationRocket.AIMode = Actor.AIMODE_STAY;
-	self.evacuationRocket:SetGoldValue(0);
-	MovableMan:AddActor(self.evacuationRocket);
+	evacuationRocket.Team = self.humanTeam;
+	evacuationRocket:SetControllerMode(Controller.CIM_AI, -1);
+	evacuationRocket.HUDVisible = false;
+	evacuationRocket.PlayerControllable = false;
+	evacuationRocket.AIMode = Actor.AIMODE_STAY;
+	evacuationRocket:SetGoldValue(0);
+	MovableMan:AddActor(evacuationRocket);
 	self.evacuationRocketSpawned = true;
 end

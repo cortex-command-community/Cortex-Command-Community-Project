@@ -25,7 +25,7 @@ function AIBattle:StartActivity()
 		end
 	end
 
-	self.brains = {};
+	self.brainIDs = {};
 	self.reinforcementTimers = {};
 	for index, team in ipairs(teams) do
 		local brain = PresetMan:GetLoadout("Infantry Brain", PresetMan:GetModuleID(self:GetTeamTech(team)), false);
@@ -36,7 +36,8 @@ function AIBattle:StartActivity()
 		local brainX = #openXs > 0 and openXs[math.ceil(#openXs * (index - 0.5) / #teams)] or SceneMan.SceneWidth * (index - 0.5) / #teams;
 		brain.Pos = SceneMan:MovePointToGround(Vector(brainX, 0), brain.Height * 0.3, 2);
 		MovableMan:AddActor(brain);
-		self.brains[team] = brain;
+		--A deleted MO's memory goes to the next MO of its class, so the brains are kept by UniqueID and found again where they're used.
+		self.brainIDs[team] = brain.UniqueID;
 
 		self.reinforcementTimers[team] = Timer();
 		self:SendReinforcements(team);
@@ -45,14 +46,15 @@ function AIBattle:StartActivity()
 	for player = Activity.PLAYER_1, Activity.MAXPLAYERCOUNT - 1 do
 		if self:PlayerActive(player) and self:PlayerHuman(player) then
 			local team = self:GetTeamOfPlayer(player);
+			local brain = ToActor(MovableMan:FindObjectByUniqueID(self.brainIDs[team]));
 			if self:TeamIsCPU(team) then
 				-- A human player on a CPU team is only there to watch, so they get put in observation mode. That keeps them from being given an actor to control, which would then stand around waiting for input.
 				self:SetViewState(Activity.OBSERVE, player);
-				self:SetObservationTarget(self.brains[team].Pos, player);
+				self:SetObservationTarget(brain.Pos, player);
 			else
 				-- A human player who took a team for themselves plays it, starting out in control of its brain.
-				self:SetPlayerBrain(self.brains[team], player);
-				self:SwitchToActor(self.brains[team], player, team);
+				self:SetPlayerBrain(brain, player);
+				self:SwitchToActor(brain, player, team);
 			end
 		end
 	end
@@ -68,8 +70,9 @@ function AIBattle:UpdateActivity()
 	local teamsLeft = 0;
 	local lastTeamLeft = Activity.NOTEAM;
 	for team = Activity.TEAM_1, Activity.MAXTEAMCOUNT - 1 do
-		if self.brains[team] then
-			if MovableMan:IsActor(self.brains[team]) then
+		if self.brainIDs[team] then
+			local brain = MovableMan:FindObjectByUniqueID(self.brainIDs[team]);
+			if MovableMan:IsActor(brain) then
 				teamsLeft = teamsLeft + 1;
 				lastTeamLeft = team;
 				if self.reinforcementTimers[team]:IsPastSimMS(self.reinforcementInterval) then
@@ -77,7 +80,7 @@ function AIBattle:UpdateActivity()
 					self:SendReinforcements(team);
 				end
 			else
-				self.brains[team] = nil;
+				self.brainIDs[team] = nil;
 				MovableMan:KillAllTeamActors(team);
 			end
 		end
@@ -116,7 +119,7 @@ function AIBattle:SendReinforcements(team)
 	-- The units come set to hunt for brains. Nothing is paid for them, so no team can run out of funds.
 	local craft = self.deliveryCreationHandler:CreateSquadWithCraft(team);
 	-- They get dropped off somewhere around their own brain.
-	local landingX = self.brains[team].Pos.X + math.random(-200, 200);
+	local landingX = MovableMan:FindObjectByUniqueID(self.brainIDs[team]).Pos.X + math.random(-200, 200);
 	craft.Pos = Vector(math.max(100, math.min(SceneMan.SceneWidth - 100, landingX)), -30);
 	MovableMan:AddActor(craft);
 end

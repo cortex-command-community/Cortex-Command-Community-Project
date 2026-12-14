@@ -126,6 +126,9 @@ function MaginotMission:SetupHumanPlayerBrains()
 end
 
 function MaginotMission:ResumeLoadedGame()
+	--A deleted MO's memory goes to the next MO of its class, so the evacuation rocket is kept by UniqueID and found again here.
+	local evacuationRocket = self.evacuationRocketID and MovableMan:FindObjectByUniqueID(self.evacuationRocketID);
+	evacuationRocket = evacuationRocket and _G["To" .. evacuationRocket.ClassName](evacuationRocket);
 	self.screenTextTimer.ElapsedSimTimeMS = self:LoadNumber("screenTextTimer.ElapsedSimTimeMS");
 	self.roundTimer.ElapsedSimTimeMS = self:LoadNumber("roundTimer.ElapsedSimTimeMS");
 	self.spawnTimer.ElapsedSimTimeMS = self:LoadNumber("spawnTimer.ElapsedSimTimeMS");
@@ -138,7 +141,8 @@ function MaginotMission:ResumeLoadedGame()
 	if self.evacuationRocketSpawned then
 		for actor in MovableMan.AddedActors do
 			if actor.Team == self.defenderTeam and actor.PresetName == "Rocket MK2" and self.rescueLZ:IsInside(Vector(actor.Pos.X, self.rescueLZ:GetCenterPoint().Y)) then
-				self.evacuationRocket = ToACRocket(actor);
+				evacuationRocket = ToACRocket(actor);
+				self.evacuationRocketID = evacuationRocket and evacuationRocket.UniqueID;
 				break;
 			end
 		end
@@ -162,6 +166,8 @@ function MaginotMission:EndActivity()
 end
 
 function MaginotMission:DoGameOverCheck()
+	local evacuationRocket = self.evacuationRocketID and MovableMan:FindObjectByUniqueID(self.evacuationRocketID);
+	evacuationRocket = evacuationRocket and _G["To" .. evacuationRocket.ClassName](evacuationRocket);
 	if self.WinnerTeam ~= self.defenderTeam then
 		for player = Activity.PLAYER_1, Activity.MAXPLAYERCOUNT - 1 do
 			if self:PlayerActive(player) and self:PlayerHuman(player) then
@@ -197,7 +203,7 @@ function MaginotMission:DoGameOverCheck()
 							self:ResetMessageTimer(player);
 						end
 					else
-						if self.evacuationRocket and brain.UniqueID ~= self.evacuationRocket.UniqueID then
+						if evacuationRocket and brain.UniqueID ~= evacuationRocket.UniqueID then
 							self:AddObjectivePoint("Protect!", brain.AboveHUDPos, self.defenderTeam, GameActivity.ARROWDOWN);
 						end
 
@@ -249,15 +255,18 @@ function MaginotMission:SwapBrainsToRobots()
 end
 
 function MaginotMission:SpawnEvacuationRocket()
-	self.evacuationRocket = CreateACRocket("Rocket MK2", "Base.rte");
-	self.evacuationRocket.Pos = Vector(self.rescueLZ:GetCenterPoint().X, -100);
-	self.evacuationRocket.Team = self.defenderTeam;
-	self.evacuationRocket:SetControllerMode(Controller.CIM_AI, -1);
-	self.evacuationRocket.HUDVisible = false;
-	self.evacuationRocket.PlayerControllable = false;
-	self.evacuationRocket.AIMode = Actor.AIMODE_STAY;
-	self.evacuationRocket:SetGoldValue(0);
-	MovableMan:AddActor(self.evacuationRocket);
+	local evacuationRocket = self.evacuationRocketID and MovableMan:FindObjectByUniqueID(self.evacuationRocketID);
+	evacuationRocket = evacuationRocket and _G["To" .. evacuationRocket.ClassName](evacuationRocket);
+	evacuationRocket = CreateACRocket("Rocket MK2", "Base.rte");
+	self.evacuationRocketID = evacuationRocket and evacuationRocket.UniqueID;
+	evacuationRocket.Pos = Vector(self.rescueLZ:GetCenterPoint().X, -100);
+	evacuationRocket.Team = self.defenderTeam;
+	evacuationRocket:SetControllerMode(Controller.CIM_AI, -1);
+	evacuationRocket.HUDVisible = false;
+	evacuationRocket.PlayerControllable = false;
+	evacuationRocket.AIMode = Actor.AIMODE_STAY;
+	evacuationRocket:SetGoldValue(0);
+	MovableMan:AddActor(evacuationRocket);
 	self.evacuationRocketSpawned = true;
 end
 
@@ -374,6 +383,8 @@ function MaginotMission:UpdateAttackerSpawns()
 end
 
 function MaginotMission:UpdateActivity()
+	local evacuationRocket = self.evacuationRocketID and MovableMan:FindObjectByUniqueID(self.evacuationRocketID);
+	evacuationRocket = evacuationRocket and _G["To" .. evacuationRocket.ClassName](evacuationRocket);
 	self:ClearObjectivePoints();
 
 	if (self.ActivityState == Activity.OVER) then
@@ -427,24 +438,25 @@ function MaginotMission:UpdateActivity()
 	if self.currentFightStage == self.fightStage.evacuateBrain then
 		self:AddObjectivePoint("Get to the LZ!", self.rescueLZ:GetCenterPoint() + Vector(0, 20), self.defenderTeam, GameActivity.ARROWDOWN);
 	elseif self.currentFightStage == self.fightStage.enterEvacuationRocket then
-		if not self.evacuationRocket or not MovableMan:IsActor(self.evacuationRocket) then
-			self.evacuationRocket = nil;
-		elseif self.evacuationRocket then
+		if not evacuationRocket or not MovableMan:IsActor(evacuationRocket) then
+			evacuationRocket = nil;
+			self.evacuationRocketID = evacuationRocket and evacuationRocket.UniqueID;
+		elseif evacuationRocket then
 			local evacuationRocketHasAllBrains = true;
 			for player = Activity.PLAYER_1, Activity.MAXPLAYERCOUNT - 1 do
 				if self:PlayerActive(player) and self:PlayerHuman(player) and not self.brainDead[player] then
 					local brain = self:GetPlayerBrain(player);
-					if brain and brain.UniqueID ~= self.evacuationRocket.UniqueID then
+					if brain and brain.UniqueID ~= evacuationRocket.UniqueID then
 						evacuationRocketHasAllBrains = false;
 						break;
 					end
 				end
 			end
 			if not evacuationRocketHasAllBrains then
-				self:AddObjectivePoint("Get in the rocket!", self.evacuationRocket.AboveHUDPos, self.defenderTeam, GameActivity.ARROWDOWN);
-				self.evacuationRocket:OpenHatch();
+				self:AddObjectivePoint("Get in the rocket!", evacuationRocket.AboveHUDPos, self.defenderTeam, GameActivity.ARROWDOWN);
+				evacuationRocket:OpenHatch();
 			else
-				self.evacuationRocket.AIMode = Actor.AIMODE_RETURN;
+				evacuationRocket.AIMode = Actor.AIMODE_RETURN;
 			end
 		end
 	end

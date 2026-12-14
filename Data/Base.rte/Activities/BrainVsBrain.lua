@@ -65,6 +65,9 @@ function BrainvsBrain:OnSave()
 end
 
 function BrainvsBrain:StartNewGame()
+	--A deleted MO's memory goes to the next MO of its class, so the CPU brain is kept by UniqueID and found again here.
+	local cpuBrain = self.CPUBrainID and MovableMan:FindObjectByUniqueID(self.CPUBrainID);
+	cpuBrain = cpuBrain and _G["To" .. cpuBrain.ClassName](cpuBrain);
 	self.first_update = true;
 
 	-- Add a CPU team if we only have one player
@@ -201,44 +204,46 @@ function BrainvsBrain:StartNewGame()
 
 		local techID = PresetMan:GetModuleID(self:GetTeamTech(self.CPUTeam));
 		if techID ~= -1 then
-			self.CPUBrain = PresetMan:GetLoadout("Infantry Brain", techID, false);
-			if self.CPUBrain then
-				self.CPUBrain:RemoveInventoryItem("Constructor");
+			cpuBrain = PresetMan:GetLoadout("Infantry Brain", techID, false);
+			self.CPUBrainID = cpuBrain and cpuBrain.UniqueID;
+			if cpuBrain then
+				cpuBrain:RemoveInventoryItem("Constructor");
 			end
 		end
-		if not self.CPUBrain then
-			self.CPUBrain = RandomAHuman("Brains", techID);
-			if self.CPUBrain then
+		if not cpuBrain then
+			cpuBrain = RandomAHuman("Brains", techID);
+			self.CPUBrainID = cpuBrain and cpuBrain.UniqueID;
+			if cpuBrain then
 				local Weapon = CreateHDFirearm("SMG", "Base.rte");
 				if Weapon then
-					self.CPUBrain:AddInventoryItem(Weapon);
+					cpuBrain:AddInventoryItem(Weapon);
 				end
 			end
 		end
 
-		if self.CPUBrain then
-			self.CPUBrain.AIMode = Actor.AIMODE_SENTRY;
-			self.CPUBrain.Team = self.CPUTeam;
+		if cpuBrain then
+			cpuBrain.AIMode = Actor.AIMODE_SENTRY;
+			cpuBrain.Team = self.CPUTeam;
 
-			if self.CPUBrain.Team == Activity.TEAM_1 then
-				self.CPUBrain.Pos = SceneMan.Scene:GetArea("Red Brain"):GetRandomPoint();
+			if cpuBrain.Team == Activity.TEAM_1 then
+				cpuBrain.Pos = SceneMan.Scene:GetArea("Red Brain"):GetRandomPoint();
 			else
-				self.CPUBrain.Pos = SceneMan.Scene:GetArea("Green Brain"):GetRandomPoint();
+				cpuBrain.Pos = SceneMan.Scene:GetArea("Green Brain"):GetRandomPoint();
 			end
 
 			-- Make sure we are inside the scene
 			if SceneMan.SceneWrapsX then
-				if self.CPUBrain.Pos.X < 0 then
-					self.CPUBrain.Pos.X = self.CPUBrain.Pos.X + SceneMan.SceneWidth;
-				elseif self.CPUBrain.Pos.X >= SceneMan.SceneWidth then
-					self.CPUBrain.Pos.X = self.CPUBrain.Pos.X - SceneMan.SceneWidth;
+				if cpuBrain.Pos.X < 0 then
+					cpuBrain.Pos.X = cpuBrain.Pos.X + SceneMan.SceneWidth;
+				elseif cpuBrain.Pos.X >= SceneMan.SceneWidth then
+					cpuBrain.Pos.X = cpuBrain.Pos.X - SceneMan.SceneWidth;
 				end
 			else
-				self.CPUBrain.Pos.X = math.max(math.min(self.CPUBrain.Pos.X, SceneMan.SceneWidth-5), 5);
+				cpuBrain.Pos.X = math.max(math.min(cpuBrain.Pos.X, SceneMan.SceneWidth-5), 5);
 			end
 
-			self.CPUBrain.Pos = SceneMan:MovePointToGround(self.CPUBrain.Pos, self.CPUBrain.Height*0.3, 2);
-			MovableMan:AddActor(self.CPUBrain);
+			cpuBrain.Pos = SceneMan:MovePointToGround(cpuBrain.Pos, cpuBrain.Height*0.3, 2);
+			MovableMan:AddActor(cpuBrain);
 		end
 
 		self.spawnDelay = (6500 - self.Difficulty * 60) * rte.SpawnIntervalScale;
@@ -271,6 +276,8 @@ function BrainvsBrain:StartNewGame()
 end
 
 function BrainvsBrain:ResumeLoadedGame()
+	local cpuBrain = self.CPUBrainID and MovableMan:FindObjectByUniqueID(self.CPUBrainID);
+	cpuBrain = cpuBrain and _G["To" .. cpuBrain.ClassName](cpuBrain);
 	if self.CPUTeam ~= Activity.NOTEAM then
 		self.bombChance = self:LoadNumber("bombChance");
 		self.spawnDelay = self:LoadNumber("spawnDelay");
@@ -278,8 +285,9 @@ function BrainvsBrain:ResumeLoadedGame()
 		self.hunterDelay = self:LoadNumber("hunterDelay");
 		self.hunterTimer.ElapsedSimTimeMS = self:LoadNumber("hunterTimerElapsedSimTimeMS");
 
-		if not self.CPUBrain then
-			self.CPUBrain = MovableMan:GetUnassignedBrain(self.CPUTeam);
+		if not cpuBrain then
+			cpuBrain = MovableMan:GetUnassignedBrain(self.CPUTeam);
+			self.CPUBrainID = cpuBrain and cpuBrain.UniqueID;
 		end
 	end
 
@@ -316,6 +324,11 @@ function BrainvsBrain:EndActivity()
 end
 
 function BrainvsBrain:UpdateActivity()
+	--A deleted MO's memory goes to the next MO of its class, so the actor under attack is kept by UniqueID and found again here.
+	local attackActor = self.AttackActorID and MovableMan:FindObjectByUniqueID(self.AttackActorID);
+	attackActor = attackActor and _G["To" .. attackActor.ClassName](attackActor);
+	local cpuBrain = self.CPUBrainID and MovableMan:FindObjectByUniqueID(self.CPUBrainID);
+	cpuBrain = cpuBrain and _G["To" .. cpuBrain.ClassName](cpuBrain);
 	if self.ActivityState == Activity.OVER then
 		return;
 	elseif self.ActivityState == Activity.EDITING then
@@ -379,7 +392,7 @@ function BrainvsBrain:UpdateActivity()
 				local red_players = 0;
 				local green_players = 0;
 				if self.CPUTeam ~= Activity.NOTEAM then
-					if MovableMan:IsActor(self.CPUBrain) then
+					if MovableMan:IsActor(cpuBrain) then
 						if self.CPUTeam == Activity.TEAM_1 then
 							red_players = red_players + 1;
 						else
@@ -451,8 +464,8 @@ function BrainvsBrain:UpdateActivity()
 				end
 
 				if self:GetTeamFunds(self.CPUTeam) > 0 then
-					if self.spawnTimer:IsPastSimMS(self.spawnDelay) and MovableMan:IsActor(self.CPUBrain) then
-						if self.AttackActor and MovableMan:IsActor(self.AttackActor) then
+					if self.spawnTimer:IsPastSimMS(self.spawnDelay) and MovableMan:IsActor(cpuBrain) then
+						if attackActor and MovableMan:IsActor(attackActor) then
 							-- We have a target actor, search for a suitable LZ;
 							local easyPathLZx, easyPathLZobst, closeLZx, closeLZobst = self.LZMap:FindLZ(self.CPUTeam, self.AttackPos);
 							if closeLZx then	-- Search done
@@ -482,12 +495,13 @@ function BrainvsBrain:UpdateActivity()
 
 								if obstacleHeight > 200 and math.random() < 0.4 then
 									-- This target is very difficult to reach: cancel this attack and search for another target
-									self.AttackActor = nil;
+									attackActor = nil;
+									self.AttackActorID = attackActor and attackActor.UniqueID;
 									self.AttackPos = nil;
 								else
 									-- Attack target
 									self.spawnTimer:Reset();
-									if MovableMan:IsActor(self.CPUBrain) and SceneMan:ShortestDistance(self.AttackActor.Pos, self.CPUBrain.Pos, false):MagnitudeIsLessThan(1000) then
+									if MovableMan:IsActor(cpuBrain) and SceneMan:ShortestDistance(attackActor.Pos, cpuBrain.Pos, false):MagnitudeIsLessThan(1000) then
 										-- The player is close to the AI brain so spawn again soon
 										self.spawnDelay = (25000 - self.Difficulty * 150) * rte.SpawnIntervalScale;
 									else
@@ -504,30 +518,33 @@ function BrainvsBrain:UpdateActivity()
 										self:CreateScoutDrop(xPosLZ);
 
 										-- This target is very difficult to reach: change target for the next attack
-										self.AttackActor = nil;
+										attackActor = nil;
+										self.AttackActorID = attackActor and attackActor.UniqueID;
 										self.AttackPos = nil;
 									end
 
-									if self.AttackActor then
+									if attackActor then
 										if math.random() < 0.4 then
 											-- Change target for the next attack
-											self.AttackActor = nil;
+											attackActor = nil;
+											self.AttackActorID = attackActor and attackActor.UniqueID;
 											self.AttackPos = nil;
 										else
-											self.AttackPos = Vector(self.AttackActor.Pos.X, self.AttackActor.Pos.Y);
+											self.AttackPos = Vector(attackActor.Pos.X, attackActor.Pos.Y);
 										end
 									end
 								end
 							end
 						else
-							self.AttackActor = nil;
+							attackActor = nil;
+							self.AttackActorID = attackActor and attackActor.UniqueID;
 
 							-- Find an enemy actor to attack
 							local Intruders = {};
 							local intruder_tally = 0;
 							for Act in MovableMan.Actors do
 								if self.OnPlayerTeam[Act.Team] and (Act.ClassName == "AHuman" or Act.ClassName == "ACrab" or Act.ClassName == "Actor") and not SceneMan:IsUnseen(Act.Pos.X, Act.Pos.Y, self.CPUTeam) then
-									local distance = 20 * (SceneMan:ShortestDistance(self.CPUBrain.Pos, Act.Pos, false).Largest / SceneMan.SceneWidth);
+									local distance = 20 * (SceneMan:ShortestDistance(cpuBrain.Pos, Act.Pos, false).Largest / SceneMan.SceneWidth);
 									table.insert(Intruders, {Act=Act, score=self.LZMap:SurfaceProximity(Act.Pos)+distance+math.random(300)});
 									intruder_tally = intruder_tally + 1;
 								end
@@ -538,12 +555,13 @@ function BrainvsBrain:UpdateActivity()
 								self.spawnDelay = 10000;
 							else
 								table.sort(Intruders, function(A, B) return A.score > B.score end);	-- the nearest intruder last
-								self.AttackActor = table.remove(Intruders).Act;
-								self.AttackPos = Vector(self.AttackActor.Pos.X, self.AttackActor.Pos.Y);
+								attackActor = table.remove(Intruders).Act;
+								self.AttackActorID = attackActor and attackActor.UniqueID;
+								self.AttackPos = Vector(attackActor.Pos.X, attackActor.Pos.Y);
 
 
 								-- try bombing if no targets close to CPU brain
-								if math.random() < self.bombChance and (SceneMan:ShortestDistance(self.CPUBrain.Pos, self.AttackPos, false).Largest/SceneMan.SceneWidth) > 0.2 then
+								if math.random() < self.bombChance and (SceneMan:ShortestDistance(cpuBrain.Pos, self.AttackPos, false).Largest/SceneMan.SceneWidth) > 0.2 then
 									local bombPosX = self.LZMap:FindBombTarget(self.CPUTeam);
 									if bombPosX then
 										self.spawnTimer:Reset();
@@ -562,6 +580,8 @@ function BrainvsBrain:UpdateActivity()
 end
 
 function BrainvsBrain:CreateHeavyDrop(xPosLZ)
+	local attackActor = self.AttackActorID and MovableMan:FindObjectByUniqueID(self.AttackActorID);
+	attackActor = attackActor and _G["To" .. attackActor.ClassName](attackActor);
 	local Craft = RandomACDropShip("Craft", self.TechName[self.CPUTeam]);	-- Pick a craft to deliver with
 	if Craft then
 		-- The max allowed weight of this craft plus cargo
@@ -586,8 +606,8 @@ function BrainvsBrain:CreateHeavyDrop(xPosLZ)
 			end
 
 			if Passenger then
-				if self.AttackActor and MovableMan:IsActor(self.AttackActor) then
-					Passenger:AddAIMOWaypoint(self.AttackActor);
+				if attackActor and MovableMan:IsActor(attackActor) then
+					Passenger:AddAIMOWaypoint(attackActor);
 				else
 					Passenger.AIMode = Actor.AIMODE_BRAINHUNT;
 				end
@@ -609,6 +629,8 @@ function BrainvsBrain:CreateHeavyDrop(xPosLZ)
 end
 
 function BrainvsBrain:CreateMediumDrop(xPosLZ)
+	local attackActor = self.AttackActorID and MovableMan:FindObjectByUniqueID(self.AttackActorID);
+	attackActor = attackActor and _G["To" .. attackActor.ClassName](attackActor);
 	-- Pick a craft to deliver with
 	local Craft;
 	if math.random() < self.Difficulty*0.0025 then
@@ -646,8 +668,8 @@ function BrainvsBrain:CreateMediumDrop(xPosLZ)
 			end
 
 			if Passenger then
-				if self.AttackActor and MovableMan:IsActor(self.AttackActor) then
-					Passenger:AddAIMOWaypoint(self.AttackActor);
+				if attackActor and MovableMan:IsActor(attackActor) then
+					Passenger:AddAIMOWaypoint(attackActor);
 				else
 					Passenger.AIMode = Actor.AIMODE_BRAINHUNT;
 				end
@@ -669,6 +691,8 @@ function BrainvsBrain:CreateMediumDrop(xPosLZ)
 end
 
 function BrainvsBrain:CreateLightDrop(xPosLZ)
+	local attackActor = self.AttackActorID and MovableMan:FindObjectByUniqueID(self.AttackActorID);
+	attackActor = attackActor and _G["To" .. attackActor.ClassName](attackActor);
 	-- Pick a craft to deliver with
 	local Craft;
 	if math.random() < self.Difficulty*0.004 then
@@ -704,8 +728,8 @@ function BrainvsBrain:CreateLightDrop(xPosLZ)
 			end
 
 			if Passenger then
-				if self.AttackActor and MovableMan:IsActor(self.AttackActor) then
-					Passenger:AddAIMOWaypoint(self.AttackActor);
+				if attackActor and MovableMan:IsActor(attackActor) then
+					Passenger:AddAIMOWaypoint(attackActor);
 				else
 					Passenger.AIMode = Actor.AIMODE_BRAINHUNT;
 				end
@@ -727,6 +751,8 @@ function BrainvsBrain:CreateLightDrop(xPosLZ)
 end
 
 function BrainvsBrain:CreateScoutDrop(xPosLZ)
+	local attackActor = self.AttackActorID and MovableMan:FindObjectByUniqueID(self.AttackActorID);
+	attackActor = attackActor and _G["To" .. attackActor.ClassName](attackActor);
 	-- Pick a craft to deliver with
 	local Craft;
 	if math.random() < self.Difficulty*0.005 then
@@ -762,8 +788,8 @@ function BrainvsBrain:CreateScoutDrop(xPosLZ)
 			end
 
 			if Passenger then
-				if self.AttackActor and MovableMan:IsActor(self.AttackActor) then
-					Passenger:AddAIMOWaypoint(self.AttackActor);
+				if attackActor and MovableMan:IsActor(attackActor) then
+					Passenger:AddAIMOWaypoint(attackActor);
 				else
 					Passenger.AIMode = Actor.AIMODE_BRAINHUNT;
 				end

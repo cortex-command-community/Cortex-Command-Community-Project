@@ -25,6 +25,9 @@ function DoainarMission:StartActivity(isNewGame)
 end
 
 function DoainarMission:OnSave()
+	--A deleted MO's memory goes to the next MO of its class, so the mother crab is kept by UniqueID and found again here.
+	local motherCrab = self.mamaCrabID and MovableMan:FindObjectByUniqueID(self.mamaCrabID);
+	motherCrab = motherCrab and _G["To" .. motherCrab.ClassName](motherCrab);
 	self:SaveNumber("spawnTimer.ElapsedSimTimeMS", self.spawnTimer.ElapsedSimTimeMS);
 	self:SaveNumber("mamaJumpTimer.ElapsedSimTimeMS", self.mamaJumpTimer.ElapsedSimTimeMS);
 	self:SaveNumber("decipherTimer.ElapsedSimTimeMS", self.decipherTimer.ElapsedSimTimeMS);
@@ -41,12 +44,17 @@ function DoainarMission:OnSave()
 	self:SaveNumber("mamaDead", self.mamaDead and 1 or 0);
 	self:SaveNumber("passedPitfall", self.passedPitfall and 1 or 0);
 
-	if not self.mamaDead and self.mamaCrab and MovableMan:IsActor(self.mamaCrab) then
-		self:SaveNumber("mamaCrab.Status", self.mamaCrab.Status);
+	if not self.mamaDead and motherCrab and MovableMan:IsActor(motherCrab) then
+		self:SaveNumber("mamaCrab.Status", motherCrab.Status);
 	end
 end
 
 function DoainarMission:StartNewGame()
+	--A deleted MO's memory goes to the next MO of its class, so the egg sac is kept by UniqueID and found again here.
+	local eggSac = self.eggSacID and MovableMan:FindObjectByUniqueID(self.eggSacID);
+	eggSac = eggSac and _G["To" .. eggSac.ClassName](eggSac);
+	local motherCrab = self.mamaCrabID and MovableMan:FindObjectByUniqueID(self.mamaCrabID);
+	motherCrab = motherCrab and _G["To" .. motherCrab.ClassName](motherCrab);
 
 	MusicMan:PlayDynamicSong("Generic Battle Music");
 
@@ -57,18 +65,20 @@ function DoainarMission:StartNewGame()
 	self.mamaDead = false;
 	self.passedPitfall = false;
 
-	self.eggSac = CreateAEmitter("Eggsac");
-	self.eggSac.Pos = Vector(1274, 315);
-	self.eggSac.Team = self.CPUTeam;
-	MovableMan:AddParticle(self.eggSac);
+	eggSac = CreateAEmitter("Eggsac");
+	self.eggSacID = eggSac and eggSac.UniqueID;
+	eggSac.Pos = Vector(1274, 315);
+	eggSac.Team = self.CPUTeam;
+	MovableMan:AddParticle(eggSac);
 
-	self.mamaCrab = CreateACrab("Mega Crab");
-	self.mamaCrab.Pos = Vector(1176, 368);
-	self.mamaCrab.Team = self.CPUTeam;
-	self.mamaCrab.SpriteAnimDuration = self.mamaCrab.SpriteAnimDuration * 10;
-	self.mamaCrab.PinStrength = 1;
-	MovableMan:AddActor(self.mamaCrab);
-	self.mamaCrab.Status = Actor.INACTIVE; -- Note: This must be set after adding the Actor to MovableMan so it doesn't get overwritten by the game.
+	motherCrab = CreateACrab("Mega Crab");
+	self.mamaCrabID = motherCrab and motherCrab.UniqueID;
+	motherCrab.Pos = Vector(1176, 368);
+	motherCrab.Team = self.CPUTeam;
+	motherCrab.SpriteAnimDuration = motherCrab.SpriteAnimDuration * 10;
+	motherCrab.PinStrength = 1;
+	MovableMan:AddActor(motherCrab);
+	motherCrab.Status = Actor.INACTIVE; -- Note: This must be set after adding the Actor to MovableMan so it doesn't get overwritten by the game.
 
 	--Set all the underground doors to be quiet so that we don't ruin the surprise!
 	for actor in MovableMan.AddedActors do
@@ -143,6 +153,10 @@ function DoainarMission:SetupHumanPlayerBrains()
 end
 
 function DoainarMission:ResumeLoadedGame()
+	local eggSac = self.eggSacID and MovableMan:FindObjectByUniqueID(self.eggSacID);
+	eggSac = eggSac and _G["To" .. eggSac.ClassName](eggSac);
+	local motherCrab = self.mamaCrabID and MovableMan:FindObjectByUniqueID(self.mamaCrabID);
+	motherCrab = motherCrab and _G["To" .. motherCrab.ClassName](motherCrab);
 	self.spawnTimer.ElapsedSimTimeMS = self:LoadNumber("spawnTimer.ElapsedSimTimeMS");
 	self.mamaJumpTimer.ElapsedSimTimeMS = self:LoadNumber("mamaJumpTimer.ElapsedSimTimeMS");
 	self.decipherTimer.ElapsedSimTimeMS = self:LoadNumber("decipherTimer.ElapsedSimTimeMS");
@@ -161,15 +175,17 @@ function DoainarMission:ResumeLoadedGame()
 
 	for actor in MovableMan.AddedActors do
 		if actor.PresetName == "Mega Crab" then
-			self.mamaCrab = ToACrab(actor);
-			self.mamaCrab.Status = self:LoadNumber("mamaCrab.Status"); -- Note: This must be handled specially, because inactive status is overwritten when an Actor is added to MovableMan.
+			motherCrab = ToACrab(actor);
+			self.mamaCrabID = motherCrab and motherCrab.UniqueID;
+			motherCrab.Status = self:LoadNumber("mamaCrab.Status"); -- Note: This must be handled specially, because inactive status is overwritten when an Actor is added to MovableMan.
 			break;
 		end
 	end
 
 	for particle in MovableMan.AddedParticles do
 		if particle.PresetName == "Eggsac" then
-			self.eggSac = ToAEmitter(particle);
+			eggSac = ToAEmitter(particle);
+			self.eggSacID = eggSac and eggSac.UniqueID;
 			break;
 		end
 	end
@@ -197,14 +213,23 @@ function DoainarMission:EndActivity()
 end
 
 function DoainarMission:UpdateActivity()
+	local eggSac = self.eggSacID and MovableMan:FindObjectByUniqueID(self.eggSacID);
+	eggSac = eggSac and _G["To" .. eggSac.ClassName](eggSac);
+	--A deleted MO's memory goes to the next MO of its class, so the target is kept by UniqueID and found again here.
+	local crabTarget = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
+	crabTarget = crabTarget and _G["To" .. crabTarget.ClassName](crabTarget);
+	local motherCrab = self.mamaCrabID and MovableMan:FindObjectByUniqueID(self.mamaCrabID);
+	motherCrab = motherCrab and _G["To" .. motherCrab.ClassName](motherCrab);
 	-- Clear all objective markers, they get re-added each frame
 	self:ClearObjectivePoints();
-	if self.mamaCrab and MovableMan:IsActor(self.mamaCrab) then
-		if not MovableMan:IsActor(self.target) then
-			self.target = MovableMan:GetClosestTeamActor(self.PlayerTeam, Activity.PLAYER_NONE, self.mamaCrab.Pos, SceneMan.SceneWidth, Vector(), self.mamaCrab);
+	if motherCrab and MovableMan:IsActor(motherCrab) then
+		if not MovableMan:IsActor(crabTarget) then
+			crabTarget = MovableMan:GetClosestTeamActor(self.PlayerTeam, Activity.PLAYER_NONE, motherCrab.Pos, SceneMan.SceneWidth, Vector(), motherCrab);
+			self.targetID = crabTarget and crabTarget.UniqueID;
 		end
 	else
-		self.mamaCrab = nil;
+		motherCrab = nil;
+		self.mamaCrabID = motherCrab and motherCrab.UniqueID;
 	end
 
 	local crabcount = 0;
@@ -213,7 +238,7 @@ function DoainarMission:UpdateActivity()
 		for actor in actorCollection do
 			if actor.PresetName == "Crab" then
 				crabcount = crabcount + 1;
-				if not self.mamaCrab then
+				if not motherCrab then
 					self:AddObjectivePoint("Kill!", actor.AboveHUDPos, self.PlayerTeam, GameActivity.ARROWDOWN);
 				elseif not self.mamaAggressive and not self.caveAreaA:IsInside(actor.Pos) and not self.caveAreaB:IsInside(actor.Pos) then
 					self:AddObjectivePoint("Kill!", actor.AboveHUDPos, self.PlayerTeam, GameActivity.ARROWDOWN);
@@ -263,14 +288,15 @@ function DoainarMission:UpdateActivity()
 					if (-self.spawnTimer:LeftTillSimMS(0) >= 25) then
 						--Check if all the outside crabs have died, and if so, enter the "aggression" stage, where all the crabs try to kill you.
 						if self.mamaAggressive == false then
-							if MovableMan:IsActor(self.mamaCrab) and (crabsOutside == 0 or self.mamaCrab.PinStrength == 0 or self.mamaCrab.Health < self.mamaCrab.MaxHealth) then
-								self.mamaCrab.SpriteAnimDuration = self.mamaCrab.SpriteAnimDuration * 0.1;
+							if MovableMan:IsActor(motherCrab) and (crabsOutside == 0 or motherCrab.PinStrength == 0 or motherCrab.Health < motherCrab.MaxHealth) then
+								motherCrab.SpriteAnimDuration = motherCrab.SpriteAnimDuration * 0.1;
 								self.mamaAggressive = true;
 
-								self.mamaCrab.PinStrength = 0;
-								self.mamaCrab.Status = Actor.UNSTABLE;
+								motherCrab.PinStrength = 0;
+								motherCrab.Status = Actor.UNSTABLE;
 
-								self.target = MovableMan:GetClosestTeamActor(self.PlayerTeam, Activity.PLAYER_NONE, self.mamaCrab.Pos, SceneMan.SceneWidth, Vector(), self.mamaCrab);
+								crabTarget = MovableMan:GetClosestTeamActor(self.PlayerTeam, Activity.PLAYER_NONE, motherCrab.Pos, SceneMan.SceneWidth, Vector(), motherCrab);
+								self.targetID = crabTarget and crabTarget.UniqueID;
 
 								self:ResetMessageTimer(player);
 								FrameMan:ClearScreenText(screen);
@@ -287,7 +313,7 @@ function DoainarMission:UpdateActivity()
 							FrameMan:SetScreenText("Looks like there's a crab den down here.  We'll have to clear them out first.", screen, 0, 7500, true);
 						end
 
-						if not self.mamaCrab and self.mamaDead == false and self.mamaAggressive == true then
+						if not motherCrab and self.mamaDead == false and self.mamaAggressive == true then
 							self.mamaDead = true;
 							self:ResetMessageTimer(player);
 							FrameMan:ClearScreenText(screen);
@@ -295,7 +321,7 @@ function DoainarMission:UpdateActivity()
 							MusicMan:PlayDynamicSong("Generic Ambient Music", "Default", true);
 						end
 
-						if MovableMan:IsParticle(self.eggSac) == false and self.sacDestroyed == false then
+						if MovableMan:IsParticle(eggSac) == false and self.sacDestroyed == false then
 							self:ResetMessageTimer(player);
 							FrameMan:ClearScreenText(screen);
 							FrameMan:SetScreenText("Looks like a cave-in happened down here.  Dig through that sand, there might be something under it.", screen, 0, 7500, true);
@@ -341,22 +367,23 @@ function DoainarMission:UpdateActivity()
 		end
 	end
 
-	if self.mamaDead == false and MovableMan:IsActor(self.mamaCrab) and self.mamaCrab.Status ~= Actor.INACTIVE then
-		self:AddObjectivePoint("Kill!", self.mamaCrab.AboveHUDPos+Vector(0, -16), self.PlayerTeam, GameActivity.ARROWDOWN);
-		if self.mamaJumpTimer:LeftTillSimMS(3000) < 0 and MovableMan:IsActor(self.target) and SceneMan:GetTerrMatter(self.mamaCrab.Pos.X, self.mamaCrab.Pos.Y + self.mamaCrab:GetSpriteHeight() * 0.5) then
-			local jumpVector = Vector((self.target.Pos.X - self.mamaCrab.Pos.X) * 0.045, -15 + ((self.target.Pos.Y - self.mamaCrab.Pos.Y) * 0.025));
-			self.mamaCrab.Vel = self.mamaCrab.Vel + jumpVector:SetMagnitude(math.min(jumpVector.Magnitude, 30));
-			self.mamaCrab.Status = Actor.UNSTABLE;
+	if self.mamaDead == false and MovableMan:IsActor(motherCrab) and motherCrab.Status ~= Actor.INACTIVE then
+		self:AddObjectivePoint("Kill!", motherCrab.AboveHUDPos+Vector(0, -16), self.PlayerTeam, GameActivity.ARROWDOWN);
+		if self.mamaJumpTimer:LeftTillSimMS(3000) < 0 and MovableMan:IsActor(crabTarget) and SceneMan:GetTerrMatter(motherCrab.Pos.X, motherCrab.Pos.Y + motherCrab:GetSpriteHeight() * 0.5) then
+			local jumpVector = Vector((crabTarget.Pos.X - motherCrab.Pos.X) * 0.045, -15 + ((crabTarget.Pos.Y - motherCrab.Pos.Y) * 0.025));
+			motherCrab.Vel = motherCrab.Vel + jumpVector:SetMagnitude(math.min(jumpVector.Magnitude, 30));
+			motherCrab.Status = Actor.UNSTABLE;
 			self.mamaJumpTimer:Reset();
 		end
-	elseif self.mamaAggressive == true and MovableMan:IsParticle(self.eggSac) then
-		self:AddObjectivePoint("Destroy!", self.eggSac.Pos+Vector(0,-16), self.PlayerTeam, GameActivity.ARROWDOWN);
+	elseif self.mamaAggressive == true and MovableMan:IsParticle(eggSac) then
+		self:AddObjectivePoint("Destroy!", eggSac.Pos+Vector(0,-16), self.PlayerTeam, GameActivity.ARROWDOWN);
 	end
-	if self.eggSac and MovableMan:IsParticle(self.eggSac) then
-		self.eggSac.Throttle = 2/(1 + (crabcount + self.eggSac.WoundCount) * 0.1) - 1;
-		self.eggSac.SpriteAnimDuration = 600 - 300 * self.eggSac.Throttle;
+	if eggSac and MovableMan:IsParticle(eggSac) then
+		eggSac.Throttle = 2/(1 + (crabcount + eggSac.WoundCount) * 0.1) - 1;
+		eggSac.SpriteAnimDuration = 600 - 300 * eggSac.Throttle;
 	else
-		self.eggSac = nil;
+		eggSac = nil;
+		self.eggSacID = eggSac and eggSac.UniqueID;
 	end
 
 	--Reading the console

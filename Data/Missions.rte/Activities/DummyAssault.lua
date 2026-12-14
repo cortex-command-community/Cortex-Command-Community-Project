@@ -27,6 +27,9 @@ function DummyAssault:OnSave()
 end
 
 function DummyAssault:StartNewGame()
+	--A deleted MO's memory goes to the next MO of its class, so the CPU brain is kept by UniqueID and found again here.
+	local cpuBrain = self.CPUBrainID and MovableMan:FindObjectByUniqueID(self.CPUBrainID);
+	cpuBrain = cpuBrain and _G["To" .. cpuBrain.ClassName](cpuBrain);
 
 	MusicMan:PlayDynamicSong("Generic Battle Music");
 
@@ -39,7 +42,8 @@ function DummyAssault:StartNewGame()
 		if actor.Team == self.CPUTeam then
 			actor.AIMode = Actor.AIMODE_SENTRY;
 			if actor.PresetName == "Dummy Controller" then
-				self.CPUBrain = actor;
+				cpuBrain = actor;
+				self.CPUBrainID = cpuBrain and cpuBrain.UniqueID;
 			end
 		end
 	end
@@ -104,13 +108,16 @@ function DummyAssault:SetupFogOfWar()
 end
 
 function DummyAssault:ResumeLoadedGame()
+	local cpuBrain = self.CPUBrainID and MovableMan:FindObjectByUniqueID(self.CPUBrainID);
+	cpuBrain = cpuBrain and _G["To" .. cpuBrain.ClassName](cpuBrain);
 	self.spawnTimer.ElapsedSimTimeMS = self:LoadNumber("spawnTimer.ElapsedSimTimeMS");
 
 	self.alarmTriggered = self:LoadNumber("alarmTriggered") ~= 0;
 
 	for actor in MovableMan.AddedActors do
 		if actor.Team == self.CPUTeam and actor.PresetName == "Dummy Controller" then
-			self.CPUBrain = actor;
+			cpuBrain = actor;
+			self.CPUBrainID = cpuBrain and cpuBrain.UniqueID;
 			break;
 		end
 	end
@@ -142,6 +149,8 @@ function DummyAssault:EndActivity()
 end
 
 function DummyAssault:UpdateActivity()
+	local cpuBrain = self.CPUBrainID and MovableMan:FindObjectByUniqueID(self.CPUBrainID);
+	cpuBrain = cpuBrain and _G["To" .. cpuBrain.ClassName](cpuBrain);
 	self:ClearObjectivePoints();
 
 	if self.ActivityState ~= Activity.OVER then
@@ -176,8 +185,8 @@ function DummyAssault:UpdateActivity()
 			end
 		end
 
-		if MovableMan:IsActor(self.CPUBrain) then
-			self:AddObjectivePoint("Destroy!", self.CPUBrain.AboveHUDPos+Vector(0,-16), Activity.TEAM_1, GameActivity.ARROWDOWN);
+		if MovableMan:IsActor(cpuBrain) then
+			self:AddObjectivePoint("Destroy!", cpuBrain.AboveHUDPos+Vector(0,-16), Activity.TEAM_1, GameActivity.ARROWDOWN);
 		else
 			self.WinnerTeam = Activity.TEAM_1;
 			ActivityMan:EndActivity();

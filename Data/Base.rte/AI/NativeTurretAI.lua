@@ -5,6 +5,27 @@ require("AI/CrabBehaviors");
 
 NativeTurretAI = {};
 
+--A deleted MO's memory goes to the next MO of its class, so the MOs the AI keeps across frames are kept by UniqueID and found again each time they're read.
+NativeTurretAI.keptMOKeys = { Target = true, UnseenTarget = true };
+
+function NativeTurretAI.__index(members, key)
+	if NativeTurretAI.keptMOKeys[key] then
+		local uniqueID = rawget(members, key .. "UniqueID");
+		local mo = uniqueID and MovableMan:FindObjectByUniqueID(uniqueID);
+		local cast = mo and _G["To" .. mo.ClassName];
+		return cast and cast(mo) or mo;
+	end
+	return NativeTurretAI[key];
+end
+
+function NativeTurretAI.__newindex(members, key, value)
+	if NativeTurretAI.keptMOKeys[key] then
+		rawset(members, key .. "UniqueID", value and value.UniqueID);
+	else
+		rawset(members, key, value);
+	end
+end
+
 function NativeTurretAI:Create(Owner)
 	local Members = {};
 
@@ -37,7 +58,6 @@ function NativeTurretAI:Create(Owner)
 	Members.aimSpeed, Members.aimSkill = SharedBehaviors.GetTeamShootingSkill(Owner.Team);
 
 	setmetatable(Members, self);
-	self.__index = self;
 	return Members;
 end
 
