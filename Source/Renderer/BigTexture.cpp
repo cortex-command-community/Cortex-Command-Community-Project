@@ -84,7 +84,7 @@ void BigTexture::Draw(Rectangle source, Rectangle dest) {
 #endif
 			DrawTexturePro(
 			    m_Textures[i],
-			    sourceIntersect,
+			    Box(sourceIntersect.m_Corner - m_Regions[i].m_Corner, sourceIntersect.m_Width, sourceIntersect.m_Height),
 			    {dest.x + sourceIntersect.m_Corner.m_X * scaleX,
 			     dest.y + sourceIntersect.m_Corner.m_Y * scaleY,
 			     sourceIntersect.m_Width * scaleX,
