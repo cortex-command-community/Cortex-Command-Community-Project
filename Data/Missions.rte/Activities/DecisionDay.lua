@@ -2424,10 +2424,15 @@ function DecisionDay:CreateInternalReinforcements(loadout, internalReinforcement
 				else
 					internalReinforcement.AIMode = Actor.AIMODE_GOTO;
 					local internalReinforcementTarget = enemyTargetsForPosition[math.random(#enemyTargetsForPosition)];
-					if internalReinforcementTarget.ClassName == "Vector" then
+					
+					if type(internalReinforcementTarget) == "userdata" then
 						internalReinforcement:AddAISceneWaypoint(internalReinforcementTarget);
 					else
-						internalReinforcement:AddAIMOWaypoint(internalReinforcementTarget);
+						local actor = MovableMan:FindObjectByUniqueID(internalReinforcementTarget);
+						
+						if actor then
+							internalReinforcement:AddAIMOWaypoint(actor);
+						end
 					end
 				end
 
