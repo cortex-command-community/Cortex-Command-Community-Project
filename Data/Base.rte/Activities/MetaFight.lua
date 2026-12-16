@@ -522,6 +522,7 @@ function MetaFight:StartActivity()
 		self.AI.LZmap:Initialize(CPUTeams);
 		self.AI.SpawnTimer = Timer();
 		self.AI.SpawnTimer:SetSimTimeLimitMS(16000);
+		--A deleted MO's memory goes to the next MO of its class, so these are kept by UniqueID.
 		self.AI.AttackTargetIDs = {};
 		self.AI.AttackPos = {};
 		self.AI.DefenderIDs = {};
@@ -1074,17 +1075,13 @@ end
 -- Use the LZmap to search for a good LZ to drop troops
 function MetaFight:SearchLZ(player)
 	local team = self:GetTeamOfPlayer(player);
-	--A deleted MO's memory goes to the next MO of its class, so the attack target and LZ defender are kept by UniqueID and found again here.
-	local attackTarget = self.AI.AttackTargetIDs[team] and MovableMan:FindObjectByUniqueID(self.AI.AttackTargetIDs[team]);
-	attackTarget = attackTarget and IsActor(attackTarget) and ToActor(attackTarget) or nil;
-	local defender = self.AI.DefenderIDs[team] and MovableMan:FindObjectByUniqueID(self.AI.DefenderIDs[team]);
-	defender = defender and IsActor(defender) and ToActor(defender) or nil;
 	if self:GetTeamFunds(team) <= self.EvacThreshold[player] then
 		return true;
 	end
 
 	-- Spawn LZ defender
-	if self.InvadingPlayer[player] and (not defender or not MovableMan:IsActor(defender) or defender:IsDead()) then
+	local defender = self.AI.DefenderIDs[team] and MovableMan:FindObjectByUniqueID(self.AI.DefenderIDs[team]);
+	if self.InvadingPlayer[player] and (not MovableMan:IsActor(defender) or ToActor(defender):IsDead()) then
 		local BrainPos = self:GetPlayerBrainPos(player);
 		if BrainPos then
 			-- Mark all LZs to the left of our brain as occupied
@@ -1115,8 +1112,7 @@ function MetaFight:SearchLZ(player)
 							Passenger:AddAISceneWaypoint(SceneMan:MovePointToGround(Vector(lzX, 0), Passenger.Height*0.25, 9));
 							Passenger.AIMode = Actor.AIMODE_GOTO;
 							Passenger.Team = team;
-							defender = Passenger;
-							self.AI.DefenderIDs[team] = defender and defender.UniqueID;
+							self.AI.DefenderIDs[team] = Passenger.UniqueID;
 							Craft:AddInventoryItem(Passenger);
 						end
 
@@ -1134,6 +1130,7 @@ function MetaFight:SearchLZ(player)
 	end
 
 	if self.AI.AttackPos[team] then	-- Search for a LZ from where to attack the target
+		local attackTarget = self.AI.AttackTargetIDs[team] and MovableMan:FindObjectByUniqueID(self.AI.AttackTargetIDs[team]);
 		local easyPathLZx, easyPathLZobst, closeLZx, closeLZobst = self.AI.LZmap:FindLZ(team, self.AI.AttackPos[team]);
 		if easyPathLZx then	-- Search done
 
@@ -1162,7 +1159,6 @@ function MetaFight:SearchLZ(player)
 
 			if obstacleHeight > 200 and math.random() < 0.25 then
 				-- This target is very difficult to reach: cancel this attack and search for another target again soon
-				attackTarget = nil;
 				self.AI.AttackTargetIDs[team] = nil;
 				self.AI.AttackPos[team] = nil;
 			else
@@ -1222,8 +1218,8 @@ function MetaFight:SearchLZ(player)
 					self:SetLandingZone(SceneMan:MovePointToGround(Vector(lzX, -1), 10, 3), player);
 
 					-- Create the actual delivery so it'll come down soon
-					if attackTarget and MovableMan:IsActor(attackTarget) then
-						self:CreateDelivery(player, Actor.AIMODE_GOTO, attackTarget);
+					if MovableMan:IsActor(attackTarget) then
+						self:CreateDelivery(player, Actor.AIMODE_GOTO, ToActor(attackTarget));
 					else
 						self:CreateDelivery(player, Actor.AIMODE_BRAINHUNT);
 					end
@@ -1256,7 +1252,7 @@ function MetaFight:SearchLZ(player)
 				end
 			end
 
-			attackTarget = self:SelectTarget(TargetActors); -- Select the target based on distance from our brain
+			local attackTarget = self:SelectTarget(TargetActors); -- Select the target based on distance from our brain
 			self.AI.AttackTargetIDs[team] = attackTarget and attackTarget.UniqueID;
 			if attackTarget then
 				self.AI.AttackPos[team] = Vector(attackTarget.Pos.X, attackTarget.Pos.Y);

@@ -728,10 +728,11 @@ function BunkerBreach:CreateDrop(loadout, aiMode, passengerCount, avoidPreviousC
 
 	craft.Pos = Vector(0, -30);
 	local landingZoneArea = self:GetLZArea(team);
+	local brain = self.AI.brainID and MovableMan:FindObjectByUniqueID(self.AI.brainID);
 	if landingZoneArea then
 		craft.Pos.X = landingZoneArea:GetRandomPoint().X;
-	elseif self.AI.isDefenderTeam and self.AI.brainID and MovableMan:FindObjectByUniqueID(self.AI.brainID) then
-		craft.Pos.X = math.max(math.min(MovableMan:FindObjectByUniqueID(self.AI.brainID).Pos.X + math.random(-100, 100), SceneMan.SceneWidth - 100), 100);
+	elseif self.AI.isDefenderTeam and brain then
+		craft.Pos.X = math.max(math.min(brain.Pos.X + math.random(-100, 100), SceneMan.SceneWidth - 100), 100);
 	else
 		craft.Pos.X = math.random(100, SceneMan.SceneWidth - 100);
 	end

@@ -1,13 +1,6 @@
 
 HumanBehaviors = {};
 
---A deleted MO's memory goes to the next MO of its class, so an MO kept by UniqueID is found again and cast here.
-local function findMO(uniqueID)
-	local mo = uniqueID and MovableMan:FindObjectByUniqueID(uniqueID);
-	local cast = mo and _G["To" .. mo.ClassName];
-	return cast and cast(mo) or mo;
-end
-
 -- spot targets by casting a ray in a random direction
 function HumanBehaviors.LookForTargets(AI, Owner, Skill)
 	local viewAngDeg = RangeRand(50, 120) * Owner.Perceptiveness * (0.5 + Skill/200);
@@ -657,6 +650,7 @@ function HumanBehaviors.WeaponSearch(AI, Owner, Abort)
 			if _abrt then return true end
 		end
 		
+		local pickupHD;
 		AI.PickupHDUniqueID = nil;
 		-- Tie-break on deviceId so ordering is stable when scores collide.
 		table.sort(devicesToPickUp, function(A,B)
@@ -666,12 +660,13 @@ function HumanBehaviors.WeaponSearch(AI, Owner, Abort)
 		for _, deviceToPickupEntry in ipairs(devicesToPickUp) do
 			local device = MovableMan:FindObjectByUniqueID(deviceToPickupEntry.deviceId);
 			if MovableMan:ValidMO(device) and device:IsDevice() then
+				pickupHD = device;
 				AI.PickupHDUniqueID = device.UniqueID;
 				break;
 			end
 		end
 
-		if findMO(AI.PickupHDUniqueID) then
+		if pickupHD then
 			-- where do we move after pick up?
 			local prevMoveTarget, prevSceneWaypoint;
 			if Owner.MOMoveTarget and MovableMan:ValidMO(Owner.MOMoveTarget) then
@@ -682,7 +677,7 @@ function HumanBehaviors.WeaponSearch(AI, Owner, Abort)
 			end
 
 			Owner:ClearAIWaypoints();
-			Owner:AddAIMOWaypoint(findMO(AI.PickupHDUniqueID));
+			Owner:AddAIMOWaypoint(pickupHD);
 
 			if prevMoveTarget then
 				Owner:AddAIMOWaypoint(prevMoveTarget);
@@ -777,6 +772,7 @@ function HumanBehaviors.ToolSearch(AI, Owner, Abort)
 			if _abrt then return true end
 		end
 
+		local pickupHD;
 		AI.PickupHDUniqueID = nil;
 		-- Tie-break on deviceId so ordering is stable when scores collide.
 		table.sort(devicesToPickUp, function(A,B)
@@ -786,12 +782,13 @@ function HumanBehaviors.ToolSearch(AI, Owner, Abort)
 		for _, deviceToPickupEntry in ipairs(devicesToPickUp) do
 			local device = MovableMan:FindObjectByUniqueID(deviceToPickupEntry.deviceId);
 			if MovableMan:ValidMO(device) and device:IsDevice() then
+				pickupHD = device;
 				AI.PickupHDUniqueID = device.UniqueID;
 				break;
 			end
 		end
 
-		if findMO(AI.PickupHDUniqueID) then
+		if pickupHD then
 			-- where do we move after pick up?
 			local prevMoveTarget, prevSceneWaypoint;
 			if Owner.MOMoveTarget and MovableMan:ValidMO(Owner.MOMoveTarget) then
@@ -802,7 +799,7 @@ function HumanBehaviors.ToolSearch(AI, Owner, Abort)
 			end
 
 			Owner:ClearAIWaypoints();
-			Owner:AddAIMOWaypoint(findMO(AI.PickupHDUniqueID));
+			Owner:AddAIMOWaypoint(pickupHD);
 
 			if Owner.AIMode ~= Actor.AIMODE_GOLDDIG then
 				if prevMoveTarget then
@@ -907,7 +904,7 @@ end
 
 -- open fire on the selected target
 function HumanBehaviors.ShootTarget(AI, Owner, Abort)
-	local target = findMO(AI.TargetUniqueID);
+	local target = AI.TargetUniqueID and MovableMan:FindObjectByUniqueID(AI.TargetUniqueID);
 	if not MovableMan:ValidMO(target) then
 		return true;
 	end
@@ -955,7 +952,9 @@ function HumanBehaviors.ShootTarget(AI, Owner, Abort)
 	local f1, f2 = 0.5, 0.5; -- aim noise filter
 
 	while true do
-		if not findMO(AI.TargetUniqueID) or findMO(AI.TargetUniqueID):IsDead() then
+		target = AI.TargetUniqueID and MovableMan:FindObjectByUniqueID(AI.TargetUniqueID);
+		if not target or ToActor(target):IsDead() then
+			target = nil;
 			AI.TargetUniqueID = nil;
 
 			-- the target is gone, try to find another right away
@@ -975,9 +974,10 @@ function HumanBehaviors.ShootTarget(AI, Owner, Abort)
 					if (math.abs(ViewDist.X) - ClosestEnemy.Radius < FrameMan.PlayerScreenWidth * 0.5) and (math.abs(ViewDist.Y) - ClosestEnemy.Radius < FrameMan.PlayerScreenHeight * 0.5) then
 						if not AI.isPlayerOwned or not SceneMan:IsUnseen(ClosestEnemy.Pos.X, ClosestEnemy.Pos.Y, Owner.Team) then	-- AI-teams ignore the fog
 							if SceneMan:CastStrengthSumRay(Owner.EyePos, ClosestEnemy.Pos, 6, rte.grassID) < 120 then
-								AI.TargetUniqueID = ClosestEnemy.UniqueID;
+								target = ClosestEnemy;
+								AI.TargetUniqueID = target.UniqueID;
 								AI.TargetOffset = Vector();
-								AimPoint = AimPoint * 0.3 + findMO(AI.TargetUniqueID).Pos * 0.7;
+								AimPoint = AimPoint * 0.3 + target.Pos * 0.7;
 							end
 						end
 					end
@@ -985,7 +985,7 @@ function HumanBehaviors.ShootTarget(AI, Owner, Abort)
 			end
 
 			-- no new target found
-			if not findMO(AI.TargetUniqueID) then
+			if not target then
 				break;
 			end
 		end
@@ -998,7 +998,7 @@ function HumanBehaviors.ShootTarget(AI, Owner, Abort)
 
 				-- uncomment these to get the range of the weapon
 				--ConsoleMan:PrintString(Weapon.PresetName .. " range = " .. PrjDat.rng .. " px");
-				--ConsoleMan:PrintString(findMO(AI.TargetUniqueID).PresetName .. " range = " .. SceneMan:ShortestDistance(Owner.Pos, findMO(AI.TargetUniqueID).Pos, false).Magnitude .. " px");
+				--ConsoleMan:PrintString(target.PresetName .. " range = " .. SceneMan:ShortestDistance(Owner.Pos, target.Pos, false).Magnitude .. " px");
 
 				-- Aim longer with low capacity weapons
 				if ((Weapon.Magazine.Capacity > -1 and Weapon.Magazine.Capacity < 10) or Weapon:HasObjectInGroup("Weapons - Sniper")) and Dist.Largest > 100 then
@@ -1008,10 +1008,10 @@ function HumanBehaviors.ShootTarget(AI, Owner, Abort)
 					shootDelay = shootDelay + Clamp(2*mag-200, 600, 50);
 				end
 			else
-				AimPoint = findMO(AI.TargetUniqueID).Pos + AI.TargetOffset + ErrorOffset;
+				AimPoint = target.Pos + AI.TargetOffset + ErrorOffset;
 
 				-- TODO: make low skill AI lead worse
-				TargetAvgVel = TargetAvgVel * 0.8 + findMO(AI.TargetUniqueID).Vel * 0.2; -- smooth the target's velocity
+				TargetAvgVel = TargetAvgVel * 0.8 + target.Vel * 0.2; -- smooth the target's velocity
 				Dist = SceneMan:ShortestDistance(Weapon.Pos, AimPoint, false);
 				local range = Dist.Magnitude;
 				if range < 100 then
@@ -1070,10 +1070,10 @@ function HumanBehaviors.ShootTarget(AI, Owner, Abort)
 
 							-- the target is too far away
 							if not AI.isPlayerOwned or Owner.AIMode ~= Actor.AIMODE_SENTRY then
-								if not Owner.MOMoveTarget or not MovableMan:ValidMO(Owner.MOMoveTarget) or Owner.MOMoveTarget.RootID ~= findMO(AI.TargetUniqueID).RootID then	-- move towards the target
+								if not Owner.MOMoveTarget or not MovableMan:ValidMO(Owner.MOMoveTarget) or Owner.MOMoveTarget.RootID ~= target.RootID then	-- move towards the target
 									local OldWaypoint = SceneMan:MovePointToGround(Owner:GetLastAIWaypoint(), Owner.Height/5, 4); -- move back here later
 									Owner:ClearAIWaypoints();
-									Owner:AddAIMOWaypoint(findMO(AI.TargetUniqueID));
+									Owner:AddAIMOWaypoint(target);
 									Owner:AddAISceneWaypoint(OldWaypoint);
 									AI:CreateGoToBehavior(Owner);
 									AI.proneState = AHuman.NOTPRONE;
@@ -1103,10 +1103,10 @@ function HumanBehaviors.ShootTarget(AI, Owner, Abort)
 						end
 					elseif not AI.isPlayerOwned or not (Owner.AIMode == Actor.AIMODE_SENTRY or Owner.AIMode == Actor.AIMODE_SQUAD) then -- target out of reach; move towards it
 						-- check if we are already moving towards an actor
-						if not Owner.MOMoveTarget or not MovableMan:ValidMO(Owner.MOMoveTarget) or Owner.MOMoveTarget.RootID ~= findMO(AI.TargetUniqueID).RootID then	-- move towards the target
+						if not Owner.MOMoveTarget or not MovableMan:ValidMO(Owner.MOMoveTarget) or Owner.MOMoveTarget.RootID ~= target.RootID then	-- move towards the target
 							local OldWaypoint = SceneMan:MovePointToGround(Owner:GetLastAIWaypoint(), Owner.Height/5, 4); -- move back here later
 							Owner:ClearAIWaypoints();
-							Owner:AddAIMOWaypoint(findMO(AI.TargetUniqueID));
+							Owner:AddAIMOWaypoint(target);
 							Owner:AddAISceneWaypoint(OldWaypoint);
 							AI:CreateGoToBehavior(Owner);
 							AI.proneState = AHuman.NOTPRONE;
@@ -1120,7 +1120,7 @@ function HumanBehaviors.ShootTarget(AI, Owner, Abort)
 					if LOSTimer:IsPastSimTimeLimit() then
 						LOSTimer:Reset();
 						AI.TargetLostTimer:SetSimTimeLimitMS(700);
-						local TargetPoint = findMO(AI.TargetUniqueID).Pos + AI.TargetOffset;
+						local TargetPoint = target.Pos + AI.TargetOffset;
 
 						if (range < Owner.AimDistance + Weapon.SharpLength + FrameMan.PlayerScreenWidth*0.5) and
 							(not AI.isPlayerOwned or not SceneMan:IsUnseen(TargetPoint.X, TargetPoint.Y, Owner.Team))
@@ -1128,12 +1128,12 @@ function HumanBehaviors.ShootTarget(AI, Owner, Abort)
 							if PrjDat.pen > 0 then
 								if SceneMan:CastStrengthSumRay(Weapon.Pos, TargetPoint, 6, rte.grassID) * 5 < PrjDat.pen then
 									AI.TargetLostTimer:Reset(); -- we can shoot at the target
-									AI.OldTargetPos = Vector(findMO(AI.TargetUniqueID).Pos.X, findMO(AI.TargetUniqueID).Pos.Y);
+									AI.OldTargetPos = Vector(target.Pos.X, target.Pos.Y);
 								end
 							else
 								if SceneMan:CastStrengthSumRay(Weapon.Pos, TargetPoint, 6, rte.grassID) < 120 then
 									AI.TargetLostTimer:Reset(); -- we can shoot at the target
-									AI.OldTargetPos = Vector(findMO(AI.TargetUniqueID).Pos.X, findMO(AI.TargetUniqueID).Pos.Y);
+									AI.OldTargetPos = Vector(target.Pos.X, target.Pos.Y);
 								end
 							end
 						end
@@ -1182,7 +1182,7 @@ function HumanBehaviors.ShootTarget(AI, Owner, Abort)
 					end
 
 					if AI.canHitTarget and angDiff < 0.7 then
-						local overlap = findMO(AI.TargetUniqueID).Diameter * math.max(AI.aimSkill, 0.4);
+						local overlap = target.Diameter * math.max(AI.aimSkill, 0.4);
 						if Weapon.FullAuto then	-- open fire if our aim overlap the target
 							if math.abs(angDiff) < math.tanh((overlap*2)/(range+10)) then
 								openFire = 5; -- don't stop shooting just because we lose the target for a few frames
@@ -1238,7 +1238,7 @@ function HumanBehaviors.ShootTarget(AI, Owner, Abort)
 		else
 			if Owner.EquippedItem and ToHeldDevice(Owner.EquippedItem):IsReloading() then
 				ShootTimer:Reset();
-				AI.Ctrl.AnalogAim = SceneMan:ShortestDistance(Owner.Pos, findMO(AI.TargetUniqueID).Pos, false).Normalized;
+				AI.Ctrl.AnalogAim = SceneMan:ShortestDistance(Owner.Pos, target.Pos, false).Normalized;
 				if AI.lateralMoveState == Actor.LAT_STILL then
 					AI.proneState = AHuman.PRONE;
 					--AI.Ctrl:SetState(Controller.BODY_PRONE, true);
@@ -1253,13 +1253,14 @@ function HumanBehaviors.ShootTarget(AI, Owner, Abort)
 					AI.fire = false;
 					openFire = 0;
 
-					if findMO(AI.TargetUniqueID) then
+					target = AI.TargetUniqueID and MovableMan:FindObjectByUniqueID(AI.TargetUniqueID);
+					if target then
 						-- equip another primary if possible
 						if Owner:EquipLoadedFirearmInGroup("Weapons - Primary", "None", true) then
 							PrjDat = nil;
 						else
 							-- select a secondary instead of reloading if the target is within half a screen
-							if Dist.Largest < (FrameMan.PlayerScreenWidth * 0.5 + findMO(AI.TargetUniqueID).Radius + Owner.AimDistance) then
+							if Dist.Largest < (FrameMan.PlayerScreenWidth * 0.5 + target.Radius + Owner.AimDistance) then
 								-- select a primary if we have an empty secondary equipped
 								if Owner:EquipLoadedFirearmInGroup("Weapons - Secondary", "None", true) then
 									PrjDat = nil;
@@ -1339,15 +1340,15 @@ function HumanBehaviors.ThrowTarget(AI, Owner, Abort)
 	local scan = 0;
 	local miss = 0; -- stop scanning after a few missed attempts
 	local AimPoint, Dist, MO, ID, rootID, LOS, aim;
-	local target;
 
 	AI.TargetLostTimer:SetSimTimeLimitMS(1500);
 
 	while true do
-		target = findMO(AI.TargetUniqueID);
+		local target = AI.TargetUniqueID and MovableMan:FindObjectByUniqueID(AI.TargetUniqueID);
 		if not MovableMan:ValidMO(target) then
 			break;
 		end
+		target = ToActor(target);
 
 		if LOS then	-- don't sharp aim until LOS has been confirmed
 			if Owner.ThrowableIsReady then
@@ -1365,8 +1366,8 @@ function HumanBehaviors.ThrowTarget(AI, Owner, Abort)
 			end
 		else
 			if scan < 1 then
-				if target.Door then
-					AimPoint = target.Door.Pos;
+				if IsADoor(target) and ToADoor(target).Door then
+					AimPoint = ToADoor(target).Door.Pos;
 				else
 					AimPoint = target.Pos; -- look for the center
 					if target.EyePos then
@@ -1384,7 +1385,7 @@ function HumanBehaviors.ThrowTarget(AI, Owner, Abort)
 						if AimPoint then
 							local _ai, _ownr, _abrt = coroutine.yield(); -- wait until next frame
 							if _abrt then return true end
-							target = findMO(AI.TargetUniqueID);
+							target = AI.TargetUniqueID and MovableMan:FindObjectByUniqueID(AI.TargetUniqueID);
 							if not MovableMan:ValidMO(target) then	-- must verify that the target exist after a yield
 								break;
 							end
@@ -1396,12 +1397,12 @@ function HumanBehaviors.ThrowTarget(AI, Owner, Abort)
 						if ID < 1 or ID == rte.NoMOID then
 							local _ai, _ownr, _abrt = coroutine.yield(); -- wait until next frame
 							if _abrt then return true end
-							target = findMO(AI.TargetUniqueID);
+							target = AI.TargetUniqueID and MovableMan:FindObjectByUniqueID(AI.TargetUniqueID);
 							if not MovableMan:ValidMO(target) then	-- must verify that the target exist after a yield
 								break;
 							end
 
-							local Legs = target.FGLeg or target.BGLeg; -- the legs
+							local Legs = IsAHuman(target) and (ToAHuman(target).FGLeg or ToAHuman(target).BGLeg); -- the legs
 							if Legs then
 								AimPoint = Legs.Pos;
 								Dist = SceneMan:ShortestDistance(Owner.EyePos, AimPoint, false);
@@ -1421,31 +1422,27 @@ function HumanBehaviors.ThrowTarget(AI, Owner, Abort)
 						if MovableMan:ValidMO(MO) then
 							if MO.Team ~= Owner.Team then
 								if MO.ClassName == "AHuman" then
-									target = ToAHuman(MO);
-									AI.TargetUniqueID = target.UniqueID;
-									local Legs = target.FGLeg or target.BGLeg; -- the legs
+									MO = ToAHuman(MO);
+									AI.TargetUniqueID = MO.UniqueID;
+									local Legs = MO.FGLeg or MO.BGLeg; -- the legs
 									if Legs then
 										AimPoint = Legs.Pos;
 									end
 								elseif MO.ClassName == "ACrab" then
-									target = ToACrab(MO);
-									AI.TargetUniqueID = target.UniqueID;
-									local Legs = target.LeftFGLeg or target.RightFGLeg or target.LeftBGLeg or target.RightFGLeg; -- the legs
+									MO = ToACrab(MO);
+									AI.TargetUniqueID = MO.UniqueID;
+									local Legs = MO.LeftFGLeg or MO.RightFGLeg or MO.LeftBGLeg or MO.RightFGLeg; -- the legs
 									if Legs then
 										AimPoint = Legs.Pos;
 									end
 								elseif MO.ClassName == "ACRocket" then
-									target = ToACRocket(MO);
-									AI.TargetUniqueID = target.UniqueID;
+									AI.TargetUniqueID = MO.UniqueID;
 								elseif MO.ClassName == "ACDropShip" then
-									target = ToACDropShip(MO);
-									AI.TargetUniqueID = target.UniqueID;
+									AI.TargetUniqueID = MO.UniqueID;
 								elseif MO.ClassName == "ADoor" then
-									target = ToADoor(MO);
-									AI.TargetUniqueID = target.UniqueID;
+									AI.TargetUniqueID = MO.UniqueID;
 								elseif MO.ClassName == "Actor" then
-									target = ToActor(MO);
-									AI.TargetUniqueID = target.UniqueID;
+									AI.TargetUniqueID = MO.UniqueID;
 								else
 									break;
 								end
@@ -1513,8 +1510,8 @@ end
 
 -- attack the target in hand-to-hand
 function HumanBehaviors.AttackTarget(AI, Owner, Abort)
-	local target = findMO(AI.TargetUniqueID);
-	if not target or not MovableMan:ValidMO(target) then
+	local target = AI.TargetUniqueID and MovableMan:FindObjectByUniqueID(AI.TargetUniqueID);
+	if not MovableMan:ValidMO(target) then
 		return true;
 	end
 
@@ -1559,8 +1556,8 @@ function HumanBehaviors.AttackTarget(AI, Owner, Abort)
 		local _ai, _ownr, _abrt = coroutine.yield(); -- wait until next frame
 		if _abrt then return true end
 
-		target = findMO(AI.TargetUniqueID);
-		if not target or not MovableMan:ValidMO(target) then
+		target = AI.TargetUniqueID and MovableMan:FindObjectByUniqueID(AI.TargetUniqueID);
+		if not MovableMan:ValidMO(target) then
 			break;
 		end
 
@@ -1652,7 +1649,7 @@ end
 
 -- open fire on the area around the selected target
 function HumanBehaviors.ShootArea(AI, Owner, Abort)
-	local unseenTarget = findMO(AI.UnseenTargetUniqueID);
+	local unseenTarget = AI.UnseenTargetUniqueID and MovableMan:FindObjectByUniqueID(AI.UnseenTargetUniqueID);
 	if not MovableMan:ValidMO(unseenTarget) or not Owner.FirearmIsReady then
 		return true;
 	end
@@ -1753,9 +1750,10 @@ function HumanBehaviors.ShootArea(AI, Owner, Abort)
 		local _ai, _ownr, _abrt = coroutine.yield(); -- wait until next frame
 		if _abrt then return true end
 
-		unseenTarget = findMO(AI.UnseenTargetUniqueID);
-		if unseenTarget and CheckTargetTimer:IsPastSimMS(400*AI.aimSkill) then
+		if AI.UnseenTargetUniqueID and CheckTargetTimer:IsPastSimMS(400*AI.aimSkill) then
+			unseenTarget = MovableMan:FindObjectByUniqueID(AI.UnseenTargetUniqueID);
 			if MovableMan:ValidMO(unseenTarget) and (unseenTarget.ClassName == "AHuman" or unseenTarget.ClassName == "ACrab") then
+				unseenTarget = ToActor(unseenTarget);
 				CheckTargetTimer:Reset();
 				if unseenTarget:GetController() and unseenTarget:GetController():IsState(Controller.WEAPON_FIRE) then
 					-- compare the enemy aim angle with the angle to us

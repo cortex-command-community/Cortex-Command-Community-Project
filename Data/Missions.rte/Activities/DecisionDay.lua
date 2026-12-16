@@ -1254,7 +1254,7 @@ function DecisionDay:SpawnAndUpdateInitialDropShips()
 	for i = #self.initialDropShipsAndVelocities, 1, -1 do
 		local initialDropShipAndVelocity = self.initialDropShipsAndVelocities[i];
 		local dropShip = MovableMan:FindObjectByUniqueID(initialDropShipAndVelocity.dropShipID);
-		if not (dropShip and MovableMan:ValidMO(dropShip)) then
+		if not MovableMan:ValidMO(dropShip) then
 			table.remove(self.initialDropShipsAndVelocities, i);
 			if i == 1 and not self.initialDropShipDestroyed then
 				self.initialDropShipDestroyed = true;
@@ -1465,7 +1465,7 @@ function DecisionDay:UpdateRegionCapturing()
 							self:UpdateAndCleanupDataTables(bunkerRegionData.ownerTeam == self.humanTeam and self.aiTeam or self.humanTeam);
 							for key in pairs(self.aiData.actors.internalTurrets) do
 								local actor = key ~= "count" and MovableMan:FindObjectByUniqueID(key);
-								actor = actor and _G["To" .. actor.ClassName](actor);
+								actor = actor and ToActor(actor);
 								if actor then
 									MovableMan:ChangeActorTeam(actor, bunkerRegionData.ownerTeam);
 								end
@@ -1649,7 +1649,9 @@ function DecisionDay:UpdateAIInternalReinforcements(forceInstantSpawning)
 		end
 	end
 
-	for internalReinforcementDoor, actorsToSpawn in pairs(self.internalReinforcementsData.doorsAndActorsToSpawn) do
+	for internalReinforcementDoorID, actorsToSpawn in pairs(self.internalReinforcementsData.doorsAndActorsToSpawn) do
+		local internalReinforcementDoor = MovableMan:FindObjectByUniqueID(internalReinforcementDoorID);
+		internalReinforcementDoor = internalReinforcementDoor and ToMOSRotating(internalReinforcementDoor);
 		if MovableMan:ValidMO(internalReinforcementDoor) and (forceInstantSpawning or internalReinforcementDoor.Frame == internalReinforcementDoor.FrameCount - 1) then
 			for _, actorToSpawn in pairs(actorsToSpawn) do
 				actorToSpawn.Team = internalReinforcementDoor.Team;
@@ -1658,7 +1660,7 @@ function DecisionDay:UpdateAIInternalReinforcements(forceInstantSpawning)
 				self.aiData.actors.internalReinforcements.count = self.aiData.actors.internalReinforcements.count + 1;
 				MovableMan:AddActor(actorToSpawn);
 			end
-			self.internalReinforcementsData.doorsAndActorsToSpawn[internalReinforcementDoor] = nil;
+			self.internalReinforcementsData.doorsAndActorsToSpawn[internalReinforcementDoorID] = nil;
 		end
 	end
 end
@@ -1722,7 +1724,7 @@ function DecisionDay:UpdateAIDecisions()
 
 		for key in pairs(self.aiData.actors.attackers) do
 			local actor = key ~= "count" and MovableMan:FindObjectByUniqueID(key);
-			actor = actor and _G["To" .. actor.ClassName](actor);
+			actor = actor and ToActor(actor);
 			if actor and actor.HasEverBeenAddedToMovableMan then
 				local shouldChangeTarget = false;
 				if actor.AIMode == Actor.AIMODE_BRAINHUNT then
@@ -1794,7 +1796,7 @@ function DecisionDay:SpawnBunkerAlliedDefenders(bunkerId)
 		spawnedActor.PlayerControllable = false;
 		spawnedActor.HUDVisible = false;
 		spawnedActor:AddToGroup("Allied Sentries");
-		self.alliedData.actors.sentries[spawnedActor.UniqueID] = spawnedActor;
+		self.alliedData.actors.sentries[spawnedActor.UniqueID] = true;
 		self.alliedData.actors.sentries.count = self.alliedData.actors.sentries.count + 1;
 	end
 	if bunkerId == self.bunkerIds.frontBunker then
@@ -1819,7 +1821,7 @@ function DecisionDay:UpdateAlliedAttackersWaypoint(optionalSpecificActorToUpdate
 		self:UpdateAndCleanupDataTables(self.humanTeam);
 		for key in pairs(self.alliedData.actors.attackers) do
 			local actor = key ~= "count" and MovableMan:FindObjectByUniqueID(key);
-			actor = actor and _G["To" .. actor.ClassName](actor);
+			actor = actor and ToActor(actor);
 			if actor then
 				actor:ClearAIWaypoints();
 				actor:AddAISceneWaypoint(targetPosition + Vector(math.random(-25, 25), 0));
@@ -1866,7 +1868,7 @@ function DecisionDay:DoHumanBrainPieSliceHandling()
 		self:UpdateAndCleanupDataTables(self.humanTeam);
 		for key in pairs(self.alliedData.actors.attackers) do
 			local actor = key ~= "count" and MovableMan:FindObjectByUniqueID(key);
-			actor = actor and _G["To" .. actor.ClassName](actor);
+			actor = actor and ToActor(actor);
 			if actor then
 				actor.PlayerControllable = self.humansAreControllingAlliedActors;
 				actor.HUDVisible = self.humansAreControllingAlliedActors;
@@ -2342,19 +2344,20 @@ function DecisionDay:CalculateInternalReinforcementPositionsToEnemyTargets(bunke
 
 	--Enemies are kept by UniqueID and found again after every yield, since a deleted MO's memory goes to the next MO of its class.
 	for _, enemyToTargetID in ipairs(enemiesToTarget) do
-		if MovableMan:FindObjectByUniqueID(enemyToTargetID) then
+		local enemyToTarget = MovableMan:FindObjectByUniqueID(enemyToTargetID);
+		if enemyToTarget then
 			local internalReinforcementPositionForEnemy;
 			local shortestPathCoroutine = coroutine.create(FindStartPositionWithShortestPathToEndPosition);
 			while coroutine.status(shortestPathCoroutine) ~= "dead" do
-				local enemyToTarget = MovableMan:FindObjectByUniqueID(enemyToTargetID);
-				if not enemyToTarget then
-					break;
-				end
 				local _, result = coroutine.resume(shortestPathCoroutine, self.internalReinforcementsData[bunkerId].positions, enemyToTarget.Pos, self.aiTeam);
 				if result then
 					internalReinforcementPositionForEnemy = result.position;
 				else
 					coroutine.yield();
+					enemyToTarget = MovableMan:FindObjectByUniqueID(enemyToTargetID);
+					if not enemyToTarget then
+						break;
+					end
 				end
 			end
 
@@ -2393,7 +2396,7 @@ function DecisionDay:CreateInternalReinforcements(loadout, internalReinforcement
 			doorParticle.Pos = internalReinforcementPosition;
 			doorParticle.Team = self.aiTeam;
 			MovableMan:AddParticle(doorParticle);
-			self.internalReinforcementsData.doorsAndActorsToSpawn[doorParticle] = {};
+			self.internalReinforcementsData.doorsAndActorsToSpawn[doorParticle.UniqueID] = {};
 
 			local numberOfInternalReinforcementsToCreateAtPosition = math.min(#enemyTargetsForPosition, 5);
 			if numberOfInternalReinforcementsToCreateAtPosition == 1 and math.random() < (self.difficultyRatio * 0.5) then
@@ -2436,7 +2439,7 @@ function DecisionDay:CreateInternalReinforcements(loadout, internalReinforcement
 					end
 				end
 
-				table.insert(self.internalReinforcementsData.doorsAndActorsToSpawn[doorParticle], internalReinforcement);
+				table.insert(self.internalReinforcementsData.doorsAndActorsToSpawn[doorParticle.UniqueID], internalReinforcement);
 
 				numberOfReinforcementsCreated = numberOfReinforcementsCreated + 1;
 				maxFundsForInternalReinforcements = maxFundsForInternalReinforcements - internalReinforcement:GetTotalValue(self.aiTeamTech, 1);

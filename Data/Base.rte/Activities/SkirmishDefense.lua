@@ -394,11 +394,6 @@ function SkirmishDefense:UpdateActivity()
 			for team = 0, Activity.MAXTEAMCOUNT - 1 do
 				if self:TeamActive(team) and self:TeamIsCPU(team) then
 					self.LZmap:Update(); -- Update info about landing zones and player actors
-					--A deleted MO's memory goes to the next MO of its class, so the attack target and engineer are kept by UniqueID and found again here.
-					local attackTarget = self.AI[team].AttackTargetID and MovableMan:FindObjectByUniqueID(self.AI[team].AttackTargetID);
-					attackTarget = attackTarget and IsActor(attackTarget) and ToActor(attackTarget) or nil;
-					local engineer = self.AI[team].EngineerID and MovableMan:FindObjectByUniqueID(self.AI[team].EngineerID);
-					engineer = engineer and IsActor(engineer) and ToActor(engineer) or nil;
 
 					-- Check if any AI actors have reached their destination
 					if self.AI[team].HuntTimer:IsPastSimMS(8000) then
@@ -431,7 +426,6 @@ function SkirmishDefense:UpdateActivity()
 										end
 
 										-- Search for another target
-										attackTarget = nil;
 										self.AI[team].AttackTargetID = nil;
 										self.AI[team].AttackPos = nil;
 										self.AI[team].DigToBrain = nil;
@@ -475,7 +469,6 @@ function SkirmishDefense:UpdateActivity()
 											end
 
 											-- This target is very difficult to reach: cancel this attack and search for another target again soon
-											attackTarget = nil;
 											self.AI[team].AttackTargetID = nil;
 											self.AI[team].AttackPos = nil;
 										else
@@ -491,14 +484,13 @@ function SkirmishDefense:UpdateActivity()
 												self:CreateScoutDrop(xPosLZ, self.AI[team].AttackPos, team);
 
 												-- This target is very difficult to reach: change target for the next attack
-												attackTarget = nil;
 												self.AI[team].AttackTargetID = nil;
 												self.AI[team].AttackPos = nil;
 											end
 
+											local attackTarget = self.AI[team].AttackTargetID and MovableMan:FindObjectByUniqueID(self.AI[team].AttackTargetID);
 											if not MovableMan:IsActor(attackTarget) or math.random() < 0.4 then
 												-- Change target for the next attack
-												attackTarget = nil;
 												self.AI[team].AttackTargetID = nil;
 												self.AI[team].AttackPos = nil;
 											else
@@ -519,7 +511,8 @@ function SkirmishDefense:UpdateActivity()
 											end
 										end
 
-										attackTarget = self:SelectTarget(TargetActors);
+										local attackTarget = self:SelectTarget(TargetActors);
+										--A deleted MO's memory goes to the next MO of its class, so the target is kept by UniqueID.
 										self.AI[team].AttackTargetID = attackTarget and attackTarget.UniqueID;
 										if attackTarget then
 											self.AI[team].DigToBrain = true;
@@ -539,7 +532,7 @@ function SkirmishDefense:UpdateActivity()
 											end
 										end
 
-										attackTarget = self:SelectTarget(TargetActors);
+										local attackTarget = self:SelectTarget(TargetActors);
 										self.AI[team].AttackTargetID = attackTarget and attackTarget.UniqueID;
 										if attackTarget then
 											self.AI[team].AttackPos = Vector(attackTarget.Pos.X, attackTarget.Pos.Y);
@@ -570,7 +563,8 @@ function SkirmishDefense:UpdateActivity()
 						elseif self.AI[team].EngineerTimer:IsPastSimMS(self.AI[team].timeToEngineer) then
 							self.AI[team].EngineerTimer:Reset();
 
-							if not engineer or not MovableMan:IsActor(engineer) then
+							local engineer = self.AI[team].EngineerID and MovableMan:FindObjectByUniqueID(self.AI[team].EngineerID);
+							if not MovableMan:IsActor(engineer) then
 								local digPosX = self.LZmap:FindSafeLZ(team);
 								if digPosX then
 									local Craft = RandomACDropShip("Craft", self.AI[team].TechID); -- Pick a drop-ship to deliver with

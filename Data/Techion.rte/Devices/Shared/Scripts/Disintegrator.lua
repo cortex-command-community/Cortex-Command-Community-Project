@@ -1,9 +1,6 @@
 --This MOPixel handles the Actor-disintegrating effect of Techion weapons
 --TODO: Redo all of this convoluted crap
 function Create(self)
-	--A deleted MO's memory goes to the next MO of its class, so the target is kept by UniqueID and found again here.
-	local disintegrationTarget = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
-	disintegrationTarget = disintegrationTarget and _G["To" .. disintegrationTarget.ClassName](disintegrationTarget);
 	self.effectSpeed = 0.01;
 	self.setScale = 1;
 	self.minScale = 0.1;
@@ -40,16 +37,8 @@ function Create(self)
 
 				self.disintegrationSound:Play(actor.Pos);
 				
-				if IsAHuman(actor) then
-					disintegrationTarget = ToAHuman(actor);
-					self.targetID = disintegrationTarget and disintegrationTarget.UniqueID;
-				elseif IsACrab(actor) then
-					disintegrationTarget = ToACrab(actor);
-					self.targetID = disintegrationTarget and disintegrationTarget.UniqueID;
-				else
-					disintegrationTarget = actor;
-					self.targetID = disintegrationTarget and disintegrationTarget.UniqueID;
-				end
+				--A deleted MO's memory goes to the next MO of its class, so the target is kept by UniqueID.
+				self.targetID = actor.UniqueID;
 			end
 			--Flag this actor as being hit by a disintegrator particle
 			actor:SetNumberValue("ToDisintegrate", actor:GetNumberValue("ToDisintegrate") + 1);
@@ -73,7 +62,7 @@ end
 
 function Update(self)
 	local disintegrationTarget = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
-	disintegrationTarget = disintegrationTarget and _G["To" .. disintegrationTarget.ClassName](disintegrationTarget);
+	disintegrationTarget = disintegrationTarget and ToActor(disintegrationTarget);
 	if disintegrationTarget and disintegrationTarget.ID ~= rte.NoMOID then
 		disintegrationTarget.ToSettle = false;
 		disintegrationTarget.Vel = (disintegrationTarget.Vel * 0.9) - (SceneMan.GlobalAcc * TimerMan.DeltaTimeSecs);

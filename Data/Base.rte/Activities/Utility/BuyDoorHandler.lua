@@ -99,7 +99,7 @@ function BuyDoorHandler:GetBuyDoor(index)
 
 	local buyDoorReference = self.buyDoorTable[index];
 	local buyDoor = buyDoorReference and MovableMan:FindObjectByUniqueID(buyDoorReference.saveLoadHandlerMOUniqueID);
-	return buyDoor and IsActor(buyDoor) and ToActor(buyDoor) or nil;
+	return buyDoor and ToActor(buyDoor);
 
 end
 

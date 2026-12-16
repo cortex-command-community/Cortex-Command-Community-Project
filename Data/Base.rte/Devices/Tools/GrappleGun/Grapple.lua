@@ -65,7 +65,6 @@ function Create(self)
 	if parentGun == nil then	-- Failed to find our gun, abort
 		self.ToDelete = true;
 	else
-		--A deleted object's memory goes to the next object of its class, so the gun and its user are found again by their UniqueIDs instead of kept.
 		self.parentGunID = parentGun.UniqueID;
 		self.parentID = parent and parent.UniqueID;
 	end
@@ -73,10 +72,10 @@ end
 function Update(self)
 	--A deleted object's memory goes to the next object of its class, so the gun, its user, the hooked object and the crank sound are found again by their UniqueIDs instead of kept.
 	local parentGun = self.parentGunID and MovableMan:FindObjectByUniqueID(self.parentGunID);
-	parentGun = parentGun and IsHDFirearm(parentGun) and ToHDFirearm(parentGun) or nil;
+	parentGun = parentGun and ToHDFirearm(parentGun);
 	local parent = self.parentID and MovableMan:FindObjectByUniqueID(self.parentID);
-	parent = parent and IsMOSRotating(parent) and ToMOSRotating(parent) or nil;
-	local target = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
+	parent = parent and ToMOSRotating(parent);
+	local hookedMO = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
 
 	if parent and parent:HasObject("Grapple Gun") then
 		local controller;
@@ -151,7 +150,7 @@ function Update(self)
 		end
 		-- Add sound when extending / retracting
 		local crankSound = self.crankSoundID and MovableMan:FindObjectByUniqueID(self.crankSoundID);
-		if crankSound and IsAEmitter(crankSound) then
+		if crankSound then
 			crankSound = ToAEmitter(crankSound);
 			crankSound.PinStrength = 1000;
 			crankSound.ToDelete = false;
@@ -185,21 +184,21 @@ function Update(self)
 			else	-- Detect MOs and stick if found
 				local moRay = SceneMan:CastMORay(self.Pos, ray, parent.ID, -2, rte.airID, false, 0);
 				if moRay ~= rte.NoMOID then
-					target = MovableMan:GetMOFromID(moRay);
-					self.targetID = target.UniqueID;
+					hookedMO = MovableMan:GetMOFromID(moRay);
+					self.targetID = hookedMO.UniqueID;
 					-- Treat pinned MOs as terrain
-					if target.PinStrength > 0 then
+					if hookedMO.PinStrength > 0 then
 						self.actionMode = 2;
 					else
-						self.stickPosition = SceneMan:ShortestDistance(target.Pos, self.Pos, self.mapWrapsX);
-						self.stickRotation = target.RotAngle;
+						self.stickPosition = SceneMan:ShortestDistance(hookedMO.Pos, self.Pos, self.mapWrapsX);
+						self.stickRotation = hookedMO.RotAngle;
 						self.stickDirection = self.RotAngle;
 						self.actionMode = 3;
 					end
 					-- Inflict damage
 					local part = CreateMOPixel("Grapple Gun Damage Particle");
 					part.Pos = self.Pos;
-					part.Vel = SceneMan:ShortestDistance(self.Pos, target.Pos, self.mapWrapsX):SetMagnitude(self.Vel.Magnitude);
+					part.Vel = SceneMan:ShortestDistance(self.Pos, hookedMO.Pos, self.mapWrapsX):SetMagnitude(self.Vel.Magnitude);
 					MovableMan:AddParticle(part);
 				end
 			end
@@ -400,17 +399,17 @@ function Update(self)
 				end
 
 			elseif self.actionMode == 3 then	-- Stuck MO
-				if target and target.ID ~= rte.NoMOID then
-					self.Pos = target.Pos + Vector(self.stickPosition.X, self.stickPosition.Y):RadRotate(target.RotAngle - self.stickRotation);
-					self.RotAngle = self.stickDirection + (target.RotAngle - self.stickRotation);
+				if hookedMO and hookedMO.ID ~= rte.NoMOID then
+					self.Pos = hookedMO.Pos + Vector(self.stickPosition.X, self.stickPosition.Y):RadRotate(hookedMO.RotAngle - self.stickRotation);
+					self.RotAngle = self.stickDirection + (hookedMO.RotAngle - self.stickRotation);
 
 					local jointStiffness;
-					local pullTarget = target;
-					if pullTarget.ID ~= pullTarget.RootID then
-						local mo = pullTarget:GetRootParent();
-						if mo.ID ~= rte.NoMOID and IsAttachable(pullTarget) then
+					local target = hookedMO;
+					if target.ID ~= target.RootID then
+						local mo = target:GetRootParent();
+						if mo.ID ~= rte.NoMOID and IsAttachable(target) then
 							-- It's best to apply all the forces to the parent instead of utilizing JointStiffness
-							pullTarget = mo;
+							target = mo;
 						end
 					end
 
@@ -418,12 +417,12 @@ function Update(self)
 						local pullVec = self.lineVec:SetMagnitude(self.stretchPullRatio * math.sqrt(self.lineLength)/parentForces);
 						parent.Vel = parent.Vel + pullVec;
 
-						local targetForces = 1 + (pullTarget.Vel.Magnitude * 10 + pullTarget.Mass)/(1 + self.lineLength);
-						pullTarget.Vel = pullTarget.Vel - (pullVec) * parentForces/targetForces;
+						local targetForces = 1 + (target.Vel.Magnitude * 10 + target.Mass)/(1 + self.lineLength);
+						target.Vel = target.Vel - (pullVec) * parentForces/targetForces;
 					elseif self.lineLength > self.setLineLength then
 						-- Take wrapping to account, treat all distances relative to hook
-						local parentPos = pullTarget.Pos + SceneMan:ShortestDistance(pullTarget.Pos, parent.Pos, self.mapWrapsX);
-						-- Add forces to both user and the pullTarget MO
+						local parentPos = target.Pos + SceneMan:ShortestDistance(target.Pos, parent.Pos, self.mapWrapsX);
+						-- Add forces to both user and the target MO
 						local hookVel = SceneMan:ShortestDistance(Vector(self.PrevPos.X, self.PrevPos.Y), Vector(self.Pos.X, self.Pos.Y), self.mapWrapsX);
 
 						local pullAmountNumber = self.lineVec.AbsRadAngle - parent.Vel.AbsRadAngle;
@@ -440,8 +439,8 @@ function Update(self)
 						pullAmountNumber = pullAmountNumber/6.28;
 						local targetforce = ((self.lineVec * -1):SetMagnitude(((self.lineLength - self.setLineLength)^3) * pullAmountNumber) + (self.lineVec * -1):SetMagnitude(math.pow(self.lineLength - self.setLineLength, 2) * 0.8));
 
-						pullTarget:AddAbsForce(targetforce, self.Pos);--pullTarget.Pos + SceneMan:ShortestDistance(pullTarget.Pos, self.Pos, self.mapWrapsX));
-						pullTarget.AngularVel = pullTarget.AngularVel * 0.99;
+						target:AddAbsForce(targetforce, self.Pos);--target.Pos + SceneMan:ShortestDistance(target.Pos, self.Pos, self.mapWrapsX));
+						target.AngularVel = target.AngularVel * 0.99;
 					end
 				else	-- Our MO has been destroyed, return hook
 					self.ToDelete = true;

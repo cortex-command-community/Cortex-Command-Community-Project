@@ -33,7 +33,7 @@ end
 function Update(self)
 	--A deleted object's memory goes to the next object of its class, so the craft is found again by its UniqueID instead of kept.
 	local craft = self.craftID and MovableMan:FindObjectByUniqueID(self.craftID);
-	craft = craft and IsACraft(craft) and ToACraft(craft) or nil;
+	craft = craft and ToACraft(craft);
 	if UInputMan:KeyPressed(Key.U) then
 		self:ReloadScripts();
 	end
@@ -43,7 +43,7 @@ function Update(self)
 		self.ToSettle = true;
 	end
 
-	if craft and MovableMan:ValidMO(craft) then
+	if MovableMan:ValidMO(craft) then
 		--This block runs before HoldTimer it's passed
 		if not self.HoldTimer:IsPastSimMS(self.HoldTime) then
 			if not self.HasDockedCraft then

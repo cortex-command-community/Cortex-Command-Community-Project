@@ -112,9 +112,9 @@ end
 function Update(self)
 	-- A deleted object's memory goes to the next object of its class, so the missile and its target are found again by their UniqueIDs instead of kept
 	local sam = self.SAMID and MovableMan:FindObjectByUniqueID(self.SAMID)
-	sam = sam and IsAEmitter(sam) and ToAEmitter(sam) or nil
+	sam = sam and ToAEmitter(sam)
 	local samTarget = self.SAM_TargetID and MovableMan:FindObjectByUniqueID(self.SAM_TargetID)
-	samTarget = samTarget and IsActor(samTarget) and ToActor(samTarget) or nil
+	samTarget = samTarget and ToActor(samTarget)
 
 	if self.SAMID then -- Check if any old missile is alive
 		if sam then
@@ -222,7 +222,7 @@ function Update(self)
 			end
 		else -- Check if the missile have a clear line of sight to any of the selected targets
 			local NewTarget = MovableMan:FindObjectByUniqueID(table.remove(self.ValidTargets).actorID) -- Only check one target to reduce calculations per update
-			NewTarget = NewTarget and IsActor(NewTarget) and ToActor(NewTarget) or nil
+			NewTarget = NewTarget and ToActor(NewTarget)
 			if NewTarget and not NewTarget:IsDead() then
 				local Trace = SceneMan:ShortestDistance(ScanPos, NewTarget.Pos, false)
 				-- Don't shoot at targets that are out of reach

@@ -7,10 +7,7 @@ function Create(self)
 end
 
 function OnCollideWithMO(self, mo, rootMO)
-	--A deleted MO's memory goes to the next MO of its class, so the target is kept by UniqueID and found again here.
-	local target = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
-	target = target and _G["To" .. target.ClassName](target);
-	if not target then
+	if not self.targetID then
 		local trajectoryScalar = math.abs(math.cos(self.RotAngle - self.Vel.AbsRadAngle));
 
 		local dots = math.sqrt(self.PrevVel.Magnitude);
@@ -23,8 +20,8 @@ function OnCollideWithMO(self, mo, rootMO)
 				if self.Mass * self.PrevVel.Magnitude * self.Sharpness > foundMO.Material.StructuralIntegrity then
 					checkPos = checkPos + SceneMan:ShortestDistance(checkPos, self.PrevPos, SceneMan.SceneWrapsX):SetMagnitude(self.width);
 
-					target = ToMOSRotating(foundMO);
-					self.targetID = target and target.UniqueID;
+					local target = ToMOSRotating(foundMO);
+					self.targetID = target.UniqueID;
 					local dist = SceneMan:ShortestDistance(target.Pos, checkPos, SceneMan.SceneWrapsX);
 					local stickOffset = Vector(dist.X * target.FlipFactor, dist.Y):RadRotate(-target.RotAngle * target.FlipFactor);
 
@@ -57,8 +54,6 @@ function OnCollideWithMO(self, mo, rootMO)
 end
 
 function OnAttach(self, parent)
-	local target = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
-	target = target and _G["To" .. target.ClassName](target);
 	if string.find(parent.Material.PresetName, "Flesh") then
 		parent.DamageMultiplier = parent.DamageMultiplier/self.damageResistanceMultiplier;
 		self:EnableEmission(true);
@@ -70,8 +65,7 @@ function OnAttach(self, parent)
 			MovableMan:AddParticle(cross);
 		end
 	end
-	target = parent;
-	self.targetID = target and target.UniqueID;
+	self.targetID = parent.UniqueID;
 end
 
 function OnDetach(self, parent)

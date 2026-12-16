@@ -5,13 +5,6 @@ require("AI/CrabBehaviors");
 
 NativeTurretAI = {};
 
---A deleted MO's memory goes to the next MO of its class, so an MO kept by UniqueID is found again and cast here.
-local function findMO(uniqueID)
-	local mo = uniqueID and MovableMan:FindObjectByUniqueID(uniqueID);
-	local cast = mo and _G["To" .. mo.ClassName];
-	return cast and cast(mo) or mo;
-end
-
 function NativeTurretAI:Create(Owner)
 	local Members = {};
 
@@ -73,11 +66,12 @@ function NativeTurretAI:Update(Owner)
 		self.PlayerInterferedTimer:Reset();
 	end
 
-	if findMO(self.TargetUniqueID) and not MovableMan:ValidMO(findMO(self.TargetUniqueID)) then
+	--A deleted MO's memory goes to the next MO of its class, so targets are kept by UniqueID.
+	if self.TargetUniqueID and not MovableMan:ValidMO(MovableMan:FindObjectByUniqueID(self.TargetUniqueID)) then
 		self.TargetUniqueID = nil;
 	end
 
-	if findMO(self.UnseenTargetUniqueID) and not MovableMan:ValidMO(findMO(self.UnseenTargetUniqueID)) then
+	if self.UnseenTargetUniqueID and not MovableMan:ValidMO(MovableMan:FindObjectByUniqueID(self.UnseenTargetUniqueID)) then
 		self.UnseenTargetUniqueID = nil;
 	end
 
@@ -137,7 +131,7 @@ function NativeTurretAI:Update(Owner)
 				Owner:AddToMovePathEnd(Owner.MOMoveTarget.Pos);
 
 				-- look where the SL looks, if not moving
-				if not findMO(self.TargetUniqueID) and self.lateralMoveState == Actor.LAT_STILL then
+				if not self.TargetUniqueID and self.lateralMoveState == Actor.LAT_STILL then
 					local Leader = ToActor(Owner.MOMoveTarget);
 					if SceneMan:ShortestDistance(Owner.Pos, Leader.Pos, false).Largest < Owner.Height then
 						self.deviceState = ACrab.POINTING;
@@ -174,7 +168,7 @@ function NativeTurretAI:Update(Owner)
 	end
 
 	-- listen and react to relevant AlarmEvents
-	if not findMO(self.TargetUniqueID) and not findMO(self.UnseenTargetUniqueID) then
+	if not self.TargetUniqueID and not self.UnseenTargetUniqueID then
 		if self.AlarmTimer:IsPastSimTimeLimit() and SharedBehaviors.ProcessAlarmEvent(self, Owner) then
 			self.AlarmTimer:Reset();
 		end

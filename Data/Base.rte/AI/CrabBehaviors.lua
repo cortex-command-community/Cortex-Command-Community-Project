@@ -1,15 +1,8 @@
 
 CrabBehaviors = {};
 
---A deleted MO's memory goes to the next MO of its class, so an MO kept by UniqueID is found again and cast here.
-local function findMO(uniqueID)
-	local mo = uniqueID and MovableMan:FindObjectByUniqueID(uniqueID);
-	local cast = mo and _G["To" .. mo.ClassName];
-	return cast and cast(mo) or mo;
-end
-
 function CrabBehaviors.LookForTargets(AI, Owner)
-	local target = findMO(AI.TargetUniqueID);
+	local target = AI.TargetUniqueID and MovableMan:FindObjectByUniqueID(AI.TargetUniqueID);
 	local viewAngDeg = RangeRand(35, 85) * Owner.Perceptiveness;
 	if AI.deviceState == AHuman.AIMING then
 		AI.Ctrl:SetState(Controller.AIM_SHARP, true);
@@ -52,16 +45,14 @@ function CrabBehaviors.LookForTargets(AI, Owner)
 					-- check if this MO should be targeted instead
 					if SharedBehaviors.CalculateThreatLevel(FoundMO, Owner) > SharedBehaviors.CalculateThreatLevel(target, Owner) + 0.2 then
 						AI.OldTargetPos = Vector(target.Pos.X, target.Pos.Y);
-						target = FoundMO;
-						AI.TargetUniqueID = target.UniqueID;
-						AI.TargetOffset = SceneMan:ShortestDistance(target.Pos, HitPoint, false); -- this is the distance vector from the target center to the point we hit with our ray
+						AI.TargetUniqueID = FoundMO.UniqueID;
+						AI.TargetOffset = SceneMan:ShortestDistance(FoundMO.Pos, HitPoint, false); -- this is the distance vector from the target center to the point we hit with our ray
 						AI:CreateAttackBehavior(Owner);
 					end
 				else
 					AI.OldTargetPos = nil;
-					target = FoundMO;
-					AI.TargetUniqueID = target.UniqueID;
-					AI.TargetOffset = SceneMan:ShortestDistance(target.Pos, HitPoint, false); -- this is the distance vector from the target center to the point we hit with our ray
+					AI.TargetUniqueID = FoundMO.UniqueID;
+					AI.TargetOffset = SceneMan:ShortestDistance(FoundMO.Pos, HitPoint, false); -- this is the distance vector from the target center to the point we hit with our ray
 					AI:CreateAttackBehavior(Owner);
 				end
 			end
@@ -269,7 +260,7 @@ end
 
 -- open fire on the selected target
 function CrabBehaviors.ShootTarget(AI, Owner, Abort)
-	local target = findMO(AI.TargetUniqueID);
+	local target = AI.TargetUniqueID and MovableMan:FindObjectByUniqueID(AI.TargetUniqueID);
 	if not MovableMan:ValidMO(target) then
 		return true;
 	end
@@ -385,8 +376,8 @@ function CrabBehaviors.ShootTarget(AI, Owner, Abort)
 		local _ai, _ownr, _abrt = coroutine.yield(); -- wait until next frame
 		if _abrt then return true end
 
-		target = findMO(AI.TargetUniqueID);
-		if not target or target:IsDead() then
+		target = AI.TargetUniqueID and MovableMan:FindObjectByUniqueID(AI.TargetUniqueID);
+		if not target or ToActor(target):IsDead() then
 			target = nil;
 			AI.TargetUniqueID = nil;
 
@@ -434,7 +425,7 @@ end
 
 -- open fire on the area around the selected target
 function CrabBehaviors.ShootArea(AI, Owner, Abort)
-	local unseenTarget = findMO(AI.UnseenTargetUniqueID);
+	local unseenTarget = AI.UnseenTargetUniqueID and MovableMan:FindObjectByUniqueID(AI.UnseenTargetUniqueID);
 	if not MovableMan:ValidMO(unseenTarget) then
 		return true;
 	end
@@ -502,9 +493,10 @@ function CrabBehaviors.ShootArea(AI, Owner, Abort)
 		local _ai, _ownr, _abrt = coroutine.yield(); -- wait until next frame
 		if _abrt then return true end
 
-		unseenTarget = findMO(AI.UnseenTargetUniqueID);
-		if unseenTarget and CheckTargetTimer:IsPastSimMS(400) then
+		if AI.UnseenTargetUniqueID and CheckTargetTimer:IsPastSimMS(400) then
+			unseenTarget = MovableMan:FindObjectByUniqueID(AI.UnseenTargetUniqueID);
 			if MovableMan:ValidMO(unseenTarget) and (unseenTarget.ClassName == "AHuman" or unseenTarget.ClassName == "ACrab") then
+				unseenTarget = ToActor(unseenTarget);
 				CheckTargetTimer:Reset();
 				if unseenTarget:GetController() and unseenTarget:GetController():IsState(Controller.WEAPON_FIRE) then
 					-- compare the enemy aim angle with the angle of the alarm vector

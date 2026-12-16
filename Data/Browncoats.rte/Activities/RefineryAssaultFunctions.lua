@@ -442,8 +442,8 @@ function RefineryAssault:HandleMessage(message, object)
 		
 		if self.saveTable.roninPrisoners then
 			for k, actorReference in pairs(self.saveTable.roninPrisoners) do
-				local actor = actorReference and MovableMan:FindObjectByUniqueID(actorReference.saveLoadHandlerMOUniqueID);
-				actor = actor and _G["To" .. actor.ClassName](actor);
+				local actor = MovableMan:FindObjectByUniqueID(actorReference.saveLoadHandlerMOUniqueID);
+				actor = actor and ToActor(actor);
 				if actor then
 					MovableMan:ChangeActorTeam(actor, self.humanTeam);
 					actor:AddScript("Base.rte/AI/HumanAI.lua");
@@ -642,58 +642,54 @@ function RefineryAssault:HandleMessage(message, object)
 		
 		if self.Stage < 7 then
 			for k, brainReference in pairs(self.saveTable.playerBrains) do
-				local brain = brainReference and MovableMan:FindObjectByUniqueID(brainReference.saveLoadHandlerMOUniqueID);
-				brain = brain and _G["To" .. brain.ClassName](brain);
-				if brain then
-					if object == brain.UniqueID then
-						self.HUDHandler:RemoveAllObjectives(self.humanTeam);
-						MovableMan:SendGlobalMessage("ActivateCapturable_RefineryS7AuxAuthConsole");
-						self.Stage = 7;
-					
-						self.HUDHandler:QueueScreenText(self.humanTeam,
-						"You'll have to take yourself and the keycard to a physical authorization console, then get someone to hack into another computer and approve the authorization. We're almost there.",
-						10000,
-						0,
-						true);
-					
-						if not (self.bossPALastPlayed and self.bossPALastPlayed:IsBeingPlayed()) then
-							self.bossPALastPlayed = CreateSoundContainer("Yskely Refinery Boss PA S4 Comm Dead", "Browncoats.rte");
-							self.bossPALastPlayed:Play();
-						end
-					
-						for particle in MovableMan.Particles do
-							if particle.PresetName == "Refinery Authorization Console" then
-						
-								particle:SendMessage("ActivateRefineryAuthorizationConsole");
+				if object == brainReference.saveLoadHandlerMOUniqueID then
+					self.HUDHandler:RemoveAllObjectives(self.humanTeam);
+					MovableMan:SendGlobalMessage("ActivateCapturable_RefineryS7AuxAuthConsole");
+					self.Stage = 7;
 				
-								self.HUDHandler:AddObjective(self.humanTeam,
-								"S7AuthorizeBrain",
-								"Authorize yourself",
-								"Attack",
-								"Authorize your commander using the keycard",
-								"With the keycard, you can authorize your commander's physical signature to open the CNC-center blast door at this console.",
-								particle.Pos,
-								false,
-								true,
-								true);					
-					
-							elseif particle.PresetName == "Refinery S7 Auxiliary Authorization Console" then
-						
-								self.HUDHandler:AddObjective(self.humanTeam,
-								"S7AuxAuth",
-								"Hack",
-								"Attack",
-								"Hack the auxiliary authorization console",
-								"This console is also responsible for the CNC-center's door authorization list. Hack it.",
-								particle.Pos,
-								false,
-								true,
-								true);
-							
-							end
-						end
-						break;
+					self.HUDHandler:QueueScreenText(self.humanTeam,
+					"You'll have to take yourself and the keycard to a physical authorization console, then get someone to hack into another computer and approve the authorization. We're almost there.",
+					10000,
+					0,
+					true);
+				
+					if not (self.bossPALastPlayed and self.bossPALastPlayed:IsBeingPlayed()) then
+						self.bossPALastPlayed = CreateSoundContainer("Yskely Refinery Boss PA S4 Comm Dead", "Browncoats.rte");
+						self.bossPALastPlayed:Play();
 					end
+				
+					for particle in MovableMan.Particles do
+						if particle.PresetName == "Refinery Authorization Console" then
+					
+							particle:SendMessage("ActivateRefineryAuthorizationConsole");
+				
+							self.HUDHandler:AddObjective(self.humanTeam,
+							"S7AuthorizeBrain",
+							"Authorize yourself",
+							"Attack",
+							"Authorize your commander using the keycard",
+							"With the keycard, you can authorize your commander's physical signature to open the CNC-center blast door at this console.",
+							particle.Pos,
+							false,
+							true,
+							true);					
+				
+						elseif particle.PresetName == "Refinery S7 Auxiliary Authorization Console" then
+					
+							self.HUDHandler:AddObjective(self.humanTeam,
+							"S7AuxAuth",
+							"Hack",
+							"Attack",
+							"Hack the auxiliary authorization console",
+							"This console is also responsible for the CNC-center's door authorization list. Hack it.",
+							particle.Pos,
+							false,
+							true,
+							true);
+						
+						end
+					end
+					break;
 				end
 			end
 		end
@@ -878,24 +874,21 @@ function RefineryAssault:HandleMessage(message, object)
 		end
 	elseif message == "SkipStage4" then
 		for k, doorReference in pairs(self.saveTable.stage4Door) do
-			local door = doorReference and MovableMan:FindObjectByUniqueID(doorReference.saveLoadHandlerMOUniqueID);
-			door = door and _G["To" .. door.ClassName](door);
+			local door = MovableMan:FindObjectByUniqueID(doorReference.saveLoadHandlerMOUniqueID);
 			if door then
-				door:GibThis();
+				ToADoor(door):GibThis();
 			end
 		end
 		for k, doorReference in pairs(self.saveTable.stage3Doors) do
-			local door = doorReference and MovableMan:FindObjectByUniqueID(doorReference.saveLoadHandlerMOUniqueID);
-			door = door and _G["To" .. door.ClassName](door);
+			local door = MovableMan:FindObjectByUniqueID(doorReference.saveLoadHandlerMOUniqueID);
 			if door then
-				door:GibThis();
+				ToADoor(door):GibThis();
 			end
 		end
 		self:SendMessage("RefineryAssault_S4DoorsBlownUp");
 	elseif message == "SkipStage5" then
 		for i, generatorReference in ipairs(self.saveTable.stage5Generators) do
 			local generator = generatorReference and MovableMan:FindObjectByUniqueID(generatorReference.saveLoadHandlerMOUniqueID);
-			generator = generator and _G["To" .. generator.ClassName](generator);
 			if not generator or not MovableMan:ValidMO(generator) then
 			else
 				ToMOSRotating(generator):GibThis();
@@ -1116,14 +1109,14 @@ function RefineryAssault:SendBuyDoorDelivery(team, task, squadType, specificInde
 			if #self.saveTable.buyDoorTables.teamAreas[team] > 0 then
 				for k, area in pairs(self.saveTable.buyDoorTables.teamAreas[team]) do
 					--print(area)
-					for k, buyDoor in pairs(self.saveTable.buyDoorTables[area]) do
-						local dist = SceneMan:ShortestDistance(taskPos, buyDoor.Pos, SceneMan.SceneWrapsX).Magnitude;
-						if not closestDist then
-							closestDist = dist;
-							areaThisIsIn = area;
-						elseif dist < closestDist then
-							closestDist = dist;
-							areaThisIsIn = area;
+					for index in pairs(self.saveTable.buyDoorTables[area]) do
+						local buyDoor = self.buyDoorHandler:GetBuyDoor(index);
+						if buyDoor then
+							local dist = SceneMan:ShortestDistance(taskPos, buyDoor.Pos, SceneMan.SceneWrapsX).Magnitude;
+							if not closestDist or dist < closestDist then
+								closestDist = dist;
+								areaThisIsIn = area;
+							end
 						end
 					end
 				end
@@ -1446,7 +1439,7 @@ function RefineryAssault:MonitorStage1()
 
 	for i, actorReference in ipairs(self.saveTable.enemyActorTables.stage1) do
 		local actor = actorReference and MovableMan:FindObjectByUniqueID(actorReference.saveLoadHandlerMOUniqueID);
-		actor = actor and _G["To" .. actor.ClassName](actor);
+		actor = actor and ToActor(actor);
 		if not actor or not MovableMan:ValidMO(actor) or actor:IsDead() then
 			self.saveTable.enemyActorTables.stage1[i] = false;
 			self.HUDHandler:RemoveObjective(self.humanTeam, "S1KillEnemies" .. i);
@@ -1515,8 +1508,7 @@ function RefineryAssault:MonitorStage1()
 		
 		-- Get actors back from spawners
 		for k, spawnerReference in pairs(self.saveTable.stage2CounterAttSpawners) do
-			local spawner = spawnerReference and MovableMan:FindObjectByUniqueID(spawnerReference.saveLoadHandlerMOUniqueID);
-			spawner = spawner and _G["To" .. spawner.ClassName](spawner);
+			local spawner = MovableMan:FindObjectByUniqueID(spawnerReference.saveLoadHandlerMOUniqueID);
 			if spawner then
 				spawner:SendMessage("ActorSpawner_ManualTriggerAndReturnActor", "Activity");
 				print("sent spawn message return");
@@ -1758,7 +1750,7 @@ function RefineryAssault:MonitorStage3()
 	if not self.saveTable.stage3FacilityOperatorKilled then
 		local actor = self.saveTable.stage3FacilityOperator and MovableMan:FindObjectByUniqueID(self.saveTable.stage3FacilityOperator.saveLoadHandlerMOUniqueID);
 		actor = actor and ToActor(actor);
-		if not actor or not MovableMan:ValidMO(actor) or actor:IsDead() then
+		if not MovableMan:ValidMO(actor) or actor:IsDead() then
 			self.HUDHandler:RemoveObjective(self.humanTeam, "S3DefeatOperator");
 			self.saveTable.stage3FacilityOperatorKilled = true;
 		end
@@ -1768,9 +1760,8 @@ function RefineryAssault:MonitorStage3()
 	if not self.stage3AllConsolesBroken then
 
 		for k, consoleReference in pairs(self.saveTable.stage3Consoles) do
-			local console = consoleReference and MovableMan:FindObjectByUniqueID(consoleReference.saveLoadHandlerMOUniqueID);
-			console = console and _G["To" .. console.ClassName](console);
-			if not console or not MovableMan:ValidMO(console) then
+			local console = MovableMan:FindObjectByUniqueID(consoleReference.saveLoadHandlerMOUniqueID);
+			if not MovableMan:ValidMO(console) then
 				table.remove(self.saveTable.stage3Consoles, k);
 				
 				self.tacticsHandler:RemoveTask("Defend Refinery Console " .. k, self.aiTeam);
@@ -1824,13 +1815,15 @@ function RefineryAssault:MonitorStage3()
 		end
 		
 		-- thou shalt deal with this bad code
-		if MovableMan:ValidMO(MovableMan:FindObjectByUniqueID(self.saveTable.stage3Doors[1].saveLoadHandlerMOUniqueID)) then
-			ToADoor(MovableMan:FindObjectByUniqueID(self.saveTable.stage3Doors[1].saveLoadHandlerMOUniqueID)):OpenDoor();
+		local firstDoor = self.saveTable.stage3Doors[1] and MovableMan:FindObjectByUniqueID(self.saveTable.stage3Doors[1].saveLoadHandlerMOUniqueID);
+		if MovableMan:ValidMO(firstDoor) then
+			ToADoor(firstDoor):OpenDoor();
 		end
 		
 		if self.stage3DoorSequenceTimer:IsPastSimMS(7500) then
-			if MovableMan:ValidMO(MovableMan:FindObjectByUniqueID(self.saveTable.stage3Doors[2].saveLoadHandlerMOUniqueID)) then
-				ToADoor(MovableMan:FindObjectByUniqueID(self.saveTable.stage3Doors[2].saveLoadHandlerMOUniqueID)):OpenDoor();
+			local door = self.saveTable.stage3Doors[2] and MovableMan:FindObjectByUniqueID(self.saveTable.stage3Doors[2].saveLoadHandlerMOUniqueID);
+			if MovableMan:ValidMO(door) then
+				ToADoor(door):OpenDoor();
 				if not self.stage3ScreenShake2 then
 					self.stage3ScreenShake2 = true;
 					local pos = SceneMan.Scene:GetArea("RefineryAssault_S3DoorSequenceArea").Center;
@@ -1840,8 +1833,9 @@ function RefineryAssault:MonitorStage3()
 		end
 		
 		if not self.stage3PlayedDoorStopSound == true and self.stage3DoorSequenceTimer:IsPastSimMS(8750) then
-			if MovableMan:ValidMO(MovableMan:FindObjectByUniqueID(self.saveTable.stage4Door[1].saveLoadHandlerMOUniqueID)) then
-				ToADoor(MovableMan:FindObjectByUniqueID(self.saveTable.stage4Door[1].saveLoadHandlerMOUniqueID)):OpenDoor();
+			local door = self.saveTable.stage4Door[1] and MovableMan:FindObjectByUniqueID(self.saveTable.stage4Door[1].saveLoadHandlerMOUniqueID);
+			if MovableMan:ValidMO(door) then
+				ToADoor(door):OpenDoor();
 				if not self.stage3ScreenShake3 then
 					self.stage3ScreenShake3 = true;
 					local pos = SceneMan.Scene:GetArea("RefineryAssault_S3DoorSequenceArea").Center;
@@ -1851,8 +1845,8 @@ function RefineryAssault:MonitorStage3()
 		end
 		
 		if self.stage3DoorSequenceTimer:IsPastSimMS(10000) then
-			if MovableMan:ValidMO(MovableMan:FindObjectByUniqueID(self.saveTable.stage4Door[1].saveLoadHandlerMOUniqueID)) then
-				local door = MovableMan:FindObjectByUniqueID(self.saveTable.stage4Door[1].saveLoadHandlerMOUniqueID);
+			local door = self.saveTable.stage4Door[1] and MovableMan:FindObjectByUniqueID(self.saveTable.stage4Door[1].saveLoadHandlerMOUniqueID);
+			if MovableMan:ValidMO(door) then
 				ToADoor(door):ResetSensorTimer();
 				if not self.stage3PlayedDoorStopSound then
 					ToADoor(door):StopDoor();
@@ -1902,18 +1896,16 @@ end
 function RefineryAssault:MonitorStage4()
 
 	for k, doorReference in pairs(self.saveTable.stage4Door) do
-		local door = doorReference and MovableMan:FindObjectByUniqueID(doorReference.saveLoadHandlerMOUniqueID);
-		door = door and _G["To" .. door.ClassName](door);
-		if not door or not MovableMan:ValidMO(door) then
+		local door = MovableMan:FindObjectByUniqueID(doorReference.saveLoadHandlerMOUniqueID);
+		if not MovableMan:ValidMO(door) then
 		else
 			ToADoor(door):ResetSensorTimer();
 		end
 	end
 	
 	for k, doorReference in pairs(self.saveTable.stage3Doors) do
-		local door = doorReference and MovableMan:FindObjectByUniqueID(doorReference.saveLoadHandlerMOUniqueID);
-		door = door and _G["To" .. door.ClassName](door);
-		if not door or not MovableMan:ValidMO(door) then
+		local door = MovableMan:FindObjectByUniqueID(doorReference.saveLoadHandlerMOUniqueID);
+		if not MovableMan:ValidMO(door) then
 		else
 			ToADoor(door):ResetSensorTimer();
 		end
@@ -1927,7 +1919,6 @@ function RefineryAssault:MonitorStage5()
 
 	for i, generatorReference in ipairs(self.saveTable.stage5Generators) do
 		local generator = generatorReference and MovableMan:FindObjectByUniqueID(generatorReference.saveLoadHandlerMOUniqueID);
-		generator = generator and _G["To" .. generator.ClassName](generator);
 		if not generator or not MovableMan:ValidMO(generator) then
 			self.saveTable.stage5Generators[i] = false;
 			self.HUDHandler:RemoveObjective(self.humanTeam, "S5DestroyGenerators" .. i);

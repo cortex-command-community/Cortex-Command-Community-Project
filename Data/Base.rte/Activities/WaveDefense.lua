@@ -192,9 +192,6 @@ function WaveDefense:InitWave()
 end
 
 function WaveDefense:UpdateActivity()
-	--A deleted MO's memory goes to the next MO of its class, so the attack target is kept by UniqueID and found again here.
-	local attackTarget = self.AI.AttackTargetID and MovableMan:FindObjectByUniqueID(self.AI.AttackTargetID);
-	attackTarget = attackTarget and _G["To" .. attackTarget.ClassName](attackTarget);
 	if self.ActivityState == Activity.OVER then
 		return;
 	end
@@ -442,8 +439,7 @@ function WaveDefense:UpdateActivity()
 							if obstacleHeight > 200 and math.random() < 0.4 then
 								-- This target is very difficult to reach: cancel this attack and search for another target again soon
 								self.AI.timeToSpawn = 500;
-								attackTarget = nil;
-								self.AI.AttackTargetID = attackTarget and attackTarget.UniqueID;
+								self.AI.AttackTargetID = nil;
 								self.AI.AttackPos = nil;
 							else
 								self.AI.timeToSpawn = (self.AI.baseSpawnTime + math.random(self.AI.randomSpawnTime)) * rte.SpawnIntervalScale;
@@ -458,15 +454,14 @@ function WaveDefense:UpdateActivity()
 									self:CreateScoutDrop(xPosLZ, self.AI.AttackPos);
 
 									-- This target is very difficult to reach: change target for the next attack
-									attackTarget = nil;
-									self.AI.AttackTargetID = attackTarget and attackTarget.UniqueID;
+									self.AI.AttackTargetID = nil;
 									self.AI.AttackPos = nil;
 								end
 
+								local attackTarget = self.AI.AttackTargetID and MovableMan:FindObjectByUniqueID(self.AI.AttackTargetID);
 								if not MovableMan:IsActor(attackTarget) or math.random() < 0.4 then
 									-- Change target for the next attack
-									attackTarget = nil;
-									self.AI.AttackTargetID = attackTarget and attackTarget.UniqueID;
+									self.AI.AttackTargetID = nil;
 									self.AI.AttackPos = nil;
 								else
 									self.AI.AttackPos = Vector(attackTarget.Pos.X, attackTarget.Pos.Y);
@@ -489,7 +484,8 @@ function WaveDefense:UpdateActivity()
 							end
 						end
 
-						attackTarget = self:SelectTarget(TargetActors);
+						local attackTarget = self:SelectTarget(TargetActors);
+						--A deleted MO's memory goes to the next MO of its class, so the target is kept by UniqueID.
 						self.AI.AttackTargetID = attackTarget and attackTarget.UniqueID;
 						if attackTarget then
 							self.AI.AttackPos = Vector(attackTarget.Pos.X, attackTarget.Pos.Y);

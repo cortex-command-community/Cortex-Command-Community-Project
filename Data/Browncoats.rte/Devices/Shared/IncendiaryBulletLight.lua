@@ -10,7 +10,7 @@ function Create(self)
 end
 
 function Update(self)
-	--A deleted object's memory goes to the next object of its class, which MovableMan:IsParticle accepts, so the trail is found again by its UniqueID.
+	--A deleted object's memory goes to the next object of its class, so the trail is found again by its UniqueID.
 	local trailGlow = MovableMan:FindObjectByUniqueID(self.trailGlowID);
 	if trailGlow then
 		trailGlow.Pos = self.Pos - Vector(self.Vel.X, self.Vel.Y):SetMagnitude(math.min(self.Vel.Magnitude * rte.PxTravelledPerFrame, self.trailLength) * 0.5);

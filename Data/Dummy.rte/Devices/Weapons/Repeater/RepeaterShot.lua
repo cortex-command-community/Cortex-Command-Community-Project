@@ -31,7 +31,7 @@ function ThreadedUpdate(self)
 end
 
 function SyncedUpdate(self)
-	--A deleted object's memory goes to the next object of its class, which MovableMan:IsParticle accepts, so the trail is found again by its UniqueID.
+	--A deleted object's memory goes to the next object of its class, so the trail is found again by its UniqueID.
 	for i, trailParID in ipairs(self.trailParIDs) do
 		local trailPar = MovableMan:FindObjectByUniqueID(trailParID);
 		if trailPar then

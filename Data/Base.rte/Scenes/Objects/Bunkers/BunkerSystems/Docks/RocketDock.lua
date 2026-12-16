@@ -7,13 +7,13 @@ end
 function Update(self)
 	--A deleted object's memory goes to the next object of its class, so the craft is found again by its UniqueID instead of kept.
 	local craft = self.craftID and MovableMan:FindObjectByUniqueID(self.craftID);
-	craft = craft and IsACraft(craft) and ToACraft(craft) or nil;
+	craft = craft and ToACraft(craft);
 	--Settle into terrain instead of gibbing
 	if self.WoundCount > (self.GibWoundLimit * 0.9) then
 		self.ToSettle = true;
 	end
 
-	if craft and IsActor(craft) and (craft.AIMode == Actor.AIMODE_STAY or craft.AIMode == Actor.AIMODE_DELIVER) then
+	if craft and (craft.AIMode == Actor.AIMODE_STAY or craft.AIMode == Actor.AIMODE_DELIVER) then
 		--Disable collisions with the ship
 		craft:SetWhichMOToNotHit(self, 100);
 		--Pin the ship and pull it nicely into the docking unit.

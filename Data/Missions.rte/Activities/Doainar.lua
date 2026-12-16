@@ -25,9 +25,6 @@ function DoainarMission:StartActivity(isNewGame)
 end
 
 function DoainarMission:OnSave()
-	--A deleted MO's memory goes to the next MO of its class, so the mother crab is kept by UniqueID and found again here.
-	local motherCrab = self.mamaCrabID and MovableMan:FindObjectByUniqueID(self.mamaCrabID);
-	motherCrab = motherCrab and _G["To" .. motherCrab.ClassName](motherCrab);
 	self:SaveNumber("spawnTimer.ElapsedSimTimeMS", self.spawnTimer.ElapsedSimTimeMS);
 	self:SaveNumber("mamaJumpTimer.ElapsedSimTimeMS", self.mamaJumpTimer.ElapsedSimTimeMS);
 	self:SaveNumber("decipherTimer.ElapsedSimTimeMS", self.decipherTimer.ElapsedSimTimeMS);
@@ -44,17 +41,13 @@ function DoainarMission:OnSave()
 	self:SaveNumber("mamaDead", self.mamaDead and 1 or 0);
 	self:SaveNumber("passedPitfall", self.passedPitfall and 1 or 0);
 
-	if not self.mamaDead and motherCrab and MovableMan:IsActor(motherCrab) then
-		self:SaveNumber("mamaCrab.Status", motherCrab.Status);
+	local motherCrab = self.mamaCrabID and MovableMan:FindObjectByUniqueID(self.mamaCrabID);
+	if not self.mamaDead and MovableMan:IsActor(motherCrab) then
+		self:SaveNumber("mamaCrab.Status", ToActor(motherCrab).Status);
 	end
 end
 
 function DoainarMission:StartNewGame()
-	--A deleted MO's memory goes to the next MO of its class, so the egg sac is kept by UniqueID and found again here.
-	local eggSac = self.eggSacID and MovableMan:FindObjectByUniqueID(self.eggSacID);
-	eggSac = eggSac and _G["To" .. eggSac.ClassName](eggSac);
-	local motherCrab = self.mamaCrabID and MovableMan:FindObjectByUniqueID(self.mamaCrabID);
-	motherCrab = motherCrab and _G["To" .. motherCrab.ClassName](motherCrab);
 
 	MusicMan:PlayDynamicSong("Generic Battle Music");
 
@@ -65,14 +58,15 @@ function DoainarMission:StartNewGame()
 	self.mamaDead = false;
 	self.passedPitfall = false;
 
-	eggSac = CreateAEmitter("Eggsac");
-	self.eggSacID = eggSac and eggSac.UniqueID;
+	--A deleted MO's memory goes to the next MO of its class, so these are kept by UniqueID.
+	local eggSac = CreateAEmitter("Eggsac");
+	self.eggSacID = eggSac.UniqueID;
 	eggSac.Pos = Vector(1274, 315);
 	eggSac.Team = self.CPUTeam;
 	MovableMan:AddParticle(eggSac);
 
-	motherCrab = CreateACrab("Mega Crab");
-	self.mamaCrabID = motherCrab and motherCrab.UniqueID;
+	local motherCrab = CreateACrab("Mega Crab");
+	self.mamaCrabID = motherCrab.UniqueID;
 	motherCrab.Pos = Vector(1176, 368);
 	motherCrab.Team = self.CPUTeam;
 	motherCrab.SpriteAnimDuration = motherCrab.SpriteAnimDuration * 10;
@@ -153,10 +147,6 @@ function DoainarMission:SetupHumanPlayerBrains()
 end
 
 function DoainarMission:ResumeLoadedGame()
-	local eggSac = self.eggSacID and MovableMan:FindObjectByUniqueID(self.eggSacID);
-	eggSac = eggSac and _G["To" .. eggSac.ClassName](eggSac);
-	local motherCrab = self.mamaCrabID and MovableMan:FindObjectByUniqueID(self.mamaCrabID);
-	motherCrab = motherCrab and _G["To" .. motherCrab.ClassName](motherCrab);
 	self.spawnTimer.ElapsedSimTimeMS = self:LoadNumber("spawnTimer.ElapsedSimTimeMS");
 	self.mamaJumpTimer.ElapsedSimTimeMS = self:LoadNumber("mamaJumpTimer.ElapsedSimTimeMS");
 	self.decipherTimer.ElapsedSimTimeMS = self:LoadNumber("decipherTimer.ElapsedSimTimeMS");
@@ -175,17 +165,15 @@ function DoainarMission:ResumeLoadedGame()
 
 	for actor in MovableMan.AddedActors do
 		if actor.PresetName == "Mega Crab" then
-			motherCrab = ToACrab(actor);
-			self.mamaCrabID = motherCrab and motherCrab.UniqueID;
-			motherCrab.Status = self:LoadNumber("mamaCrab.Status"); -- Note: This must be handled specially, because inactive status is overwritten when an Actor is added to MovableMan.
+			self.mamaCrabID = actor.UniqueID;
+			actor.Status = self:LoadNumber("mamaCrab.Status"); -- Note: This must be handled specially, because inactive status is overwritten when an Actor is added to MovableMan.
 			break;
 		end
 	end
 
 	for particle in MovableMan.AddedParticles do
 		if particle.PresetName == "Eggsac" then
-			eggSac = ToAEmitter(particle);
-			self.eggSacID = eggSac and eggSac.UniqueID;
+			self.eggSacID = particle.UniqueID;
 			break;
 		end
 	end
@@ -214,22 +202,19 @@ end
 
 function DoainarMission:UpdateActivity()
 	local eggSac = self.eggSacID and MovableMan:FindObjectByUniqueID(self.eggSacID);
-	eggSac = eggSac and _G["To" .. eggSac.ClassName](eggSac);
-	--A deleted MO's memory goes to the next MO of its class, so the target is kept by UniqueID and found again here.
 	local crabTarget = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
-	crabTarget = crabTarget and _G["To" .. crabTarget.ClassName](crabTarget);
 	local motherCrab = self.mamaCrabID and MovableMan:FindObjectByUniqueID(self.mamaCrabID);
-	motherCrab = motherCrab and _G["To" .. motherCrab.ClassName](motherCrab);
 	-- Clear all objective markers, they get re-added each frame
 	self:ClearObjectivePoints();
-	if motherCrab and MovableMan:IsActor(motherCrab) then
+	if MovableMan:IsActor(motherCrab) then
+		motherCrab = ToACrab(motherCrab);
 		if not MovableMan:IsActor(crabTarget) then
 			crabTarget = MovableMan:GetClosestTeamActor(self.PlayerTeam, Activity.PLAYER_NONE, motherCrab.Pos, SceneMan.SceneWidth, Vector(), motherCrab);
 			self.targetID = crabTarget and crabTarget.UniqueID;
 		end
 	else
 		motherCrab = nil;
-		self.mamaCrabID = motherCrab and motherCrab.UniqueID;
+		self.mamaCrabID = nil;
 	end
 
 	local crabcount = 0;
@@ -378,20 +363,18 @@ function DoainarMission:UpdateActivity()
 	elseif self.mamaAggressive == true and MovableMan:IsParticle(eggSac) then
 		self:AddObjectivePoint("Destroy!", eggSac.Pos+Vector(0,-16), self.PlayerTeam, GameActivity.ARROWDOWN);
 	end
-	if eggSac and MovableMan:IsParticle(eggSac) then
+	if MovableMan:IsParticle(eggSac) then
+		eggSac = ToAEmitter(eggSac);
 		eggSac.Throttle = 2/(1 + (crabcount + eggSac.WoundCount) * 0.1) - 1;
 		eggSac.SpriteAnimDuration = 600 - 300 * eggSac.Throttle;
 	else
-		eggSac = nil;
-		self.eggSacID = eggSac and eggSac.UniqueID;
+		self.eggSacID = nil;
 	end
 
 	--Reading the console
-	--A deleted MO's memory goes to the next MO of its class, so the lit screen is kept by UniqueID and found again here.
 	local litscreen = self.litscreenID and MovableMan:FindObjectByUniqueID(self.litscreenID);
-	litscreen = litscreen and _G["To" .. litscreen.ClassName](litscreen);
 	if playerInsideConsoleArea == 1 or self.WinnerTeam == self.PlayerTeam then
-		if not MovableMan:IsParticle(litscreen) then
+		if MovableMan:IsParticle(litscreen) == false then
 			litscreen = CreateAEmitter("Lit Screen");
 			litscreen:EnableEmission(true);
 			litscreen.Pos = Vector(1104, 612);

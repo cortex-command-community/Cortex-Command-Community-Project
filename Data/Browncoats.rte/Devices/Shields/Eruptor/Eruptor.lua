@@ -42,11 +42,7 @@ function OnAttach(self, newParent)
 end
 
 function ThreadedUpdate(self)
-	--A deleted MO's memory goes to the next MO of its class, so the hit actor is kept by UniqueID and found again here.
-	local hitActor = self.hitActorID and MovableMan:FindObjectByUniqueID(self.hitActorID);
-	hitActor = hitActor and _G["To" .. hitActor.ClassName](hitActor);
-	hitActor = nil;
-	self.hitActorID = hitActor and hitActor.UniqueID;
+	self.hitActorID = nil;
 
 	self.bashWindupSound.Pos = self.Pos;
 	self.bashSwingSound.Pos = self.Pos;
@@ -95,8 +91,8 @@ function ThreadedUpdate(self)
 					local rootMO = MO:GetRootParent();
 					if not self.hitMOTable[rootMO.UniqueID] and IsActor(rootMO) then
 						self.hitMOTable[rootMO.UniqueID] = true;
-						hitActor = ToActor(rootMO);
-						self.hitActorID = hitActor and hitActor.UniqueID;
+						--A deleted MO's memory goes to the next MO of its class, so the hit actor is kept by UniqueID.
+						self.hitActorID = rootMO.UniqueID;
 						self.bashImpactSound:Play(self.Pos);
 						self:RequestSyncedUpdate();
 					end
@@ -115,8 +111,8 @@ end
 
 function SyncedUpdate(self)
 	local hitActor = self.hitActorID and MovableMan:FindObjectByUniqueID(self.hitActorID);
-	hitActor = hitActor and _G["To" .. hitActor.ClassName](hitActor);
-	if hitActor and MovableMan:ValidMO(hitActor) then
+	if MovableMan:ValidMO(hitActor) then
+		hitActor = ToActor(hitActor);
 		local ctrl = hitActor:GetController();
 		
 		hitActor.Status = math.max(1, hitActor.Status);

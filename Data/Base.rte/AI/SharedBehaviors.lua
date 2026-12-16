@@ -1,12 +1,5 @@
 SharedBehaviors = {};
 
---A deleted MO's memory goes to the next MO of its class, so an MO kept by UniqueID is found again and cast here.
-local function findMO(uniqueID)
-	local mo = uniqueID and MovableMan:FindObjectByUniqueID(uniqueID);
-	local cast = mo and _G["To" .. mo.ClassName];
-	return cast and cast(mo) or mo;
-end
-
 function SharedBehaviors.GetTeamShootingSkill(team)
 	local skill = 80;
 	local Activ = ActivityMan:GetActivity();
@@ -659,7 +652,7 @@ function SharedBehaviors.GoToWpt(AI, Owner, Abort)
 
 						-- digging
 						if digState ~= AHuman.NOTDIGGING then
-							if not findMO(AI.TargetUniqueID) and Owner:EquipDiggingTool(true) then	-- switch to the digger if we have one
+							if not AI.TargetUniqueID and Owner:EquipDiggingTool(true) then	-- switch to the digger if we have one
 								if Owner.FirearmIsEmpty then	-- reload if it's empty
 									AI.fire = false;
 									AI.Ctrl:SetState(Controller.WEAPON_RELOAD, true);
@@ -749,7 +742,7 @@ function SharedBehaviors.GoToWpt(AI, Owner, Abort)
 								Owner:EquipFirearm(true);
 							end
 						else	-- not digging
-							if not findMO(AI.TargetUniqueID) then
+							if not AI.TargetUniqueID then
 								AI.fire = false;
 							end
 
@@ -852,7 +845,7 @@ function SharedBehaviors.GoToWpt(AI, Owner, Abort)
 										end
 									else
 										-- do we have a target we want to shoot at?
-										if Owner.Head and findMO(AI.TargetUniqueID) and AI.canHitTarget and AI.BehaviorName ~= "AttackTarget" then
+										if Owner.Head and AI.TargetUniqueID and AI.canHitTarget and AI.BehaviorName ~= "AttackTarget" then
 											-- are we also flying
 											if AI.flying and Owner.Jetpack.JetpackType == AEJetpack.Standard then
 												-- predict jetpack movement when jumping and there is a target (check one direction)
@@ -1016,7 +1009,7 @@ function SharedBehaviors.GoToWpt(AI, Owner, Abort)
 		end
 
 		-- movement commands
-		if (findMO(AI.TargetUniqueID) and AI.BehaviorName ~= "AttackTarget" and not findMO(AI.PickupHDUniqueID)) or (Owner.AIMode ~= Actor.AIMODE_SQUAD and (AI.BehaviorName == "ShootArea" or AI.BehaviorName == "FaceAlarm")) then
+		if (AI.TargetUniqueID and AI.BehaviorName ~= "AttackTarget" and not AI.PickupHDUniqueID) or (Owner.AIMode ~= Actor.AIMODE_SQUAD and (AI.BehaviorName == "ShootArea" or AI.BehaviorName == "FaceAlarm")) then
 			if Owner.aggressive then	-- the aggressive behavior setting makes the AI pursue waypoint at all times
 				AI.lateralMoveState = nextLatMove;
 			else
@@ -1047,13 +1040,13 @@ function SharedBehaviors.CalculateThreatLevel(MO, Owner)
 
 	-- prioritize the weaker humans over crabs
 	if MO.ClassName == "AHuman" then
-		if MO.FirearmIsReady then	-- prioritize armed targets
+		if ToAHuman(MO).FirearmIsReady then	-- prioritize armed targets
 			priority = priority + 1.0;
 		else
 			priority = priority + 0.5;
 		end
 	elseif MO.ClassName == "ACrab" then
-		if MO.FirearmIsReady then	-- prioritize armed targets
+		if ToACrab(MO).FirearmIsReady then	-- prioritize armed targets
 			priority = priority + 0.7;
 		else
 			priority = priority + 0.3;
@@ -1062,7 +1055,7 @@ function SharedBehaviors.CalculateThreatLevel(MO, Owner)
 		priority = priority * 0.3;
 	end
 
-	return priority - MO.Health / 500; -- prioritize damaged targets
+	return priority - ToActor(MO).Health / 500; -- prioritize damaged targets
 end
 
 -- get the projectile properties from the magazine

@@ -490,9 +490,8 @@ function RefineryAssault:UpdateActivity()
 	--self.MOUtility:Update();
 
 	for k, doorReference in pairs(self.saveTable.doorsToConstantlyReset) do
-		local door = doorReference and MovableMan:FindObjectByUniqueID(doorReference.saveLoadHandlerMOUniqueID);
-		door = door and _G["To" .. door.ClassName](door);
-		if not door or not MovableMan:ValidMO(door) then
+		local door = MovableMan:FindObjectByUniqueID(doorReference.saveLoadHandlerMOUniqueID);
+		if not MovableMan:ValidMO(door) then
 		else
 			ToADoor(door):ResetSensorTimer();
 		end
@@ -502,19 +501,17 @@ function RefineryAssault:UpdateActivity()
 		if self.HUDHandler:GetCameraPanEventCount(self.humanTeam) > 0 and not self.saveTable.brainsInvincible then
 			self.saveTable.brainsInvincible = true;
 			for k, brainReference in pairs(self.saveTable.playerBrains) do
-				local brain = brainReference and MovableMan:FindObjectByUniqueID(brainReference.saveLoadHandlerMOUniqueID);
-				brain = brain and _G["To" .. brain.ClassName](brain);
+				local brain = MovableMan:FindObjectByUniqueID(brainReference.saveLoadHandlerMOUniqueID);
 				if brain then
-					self.MOUtility:SetMOUnhittable(brain, true);
+					self.MOUtility:SetMOUnhittable(ToActor(brain), true);
 				end
 			end
 		elseif self.saveTable.brainsInvincible and self.HUDHandler:GetCameraPanEventCount(self.humanTeam) == 0 then
 			self.saveTable.brainsInvincible = false;
 			for k, brainReference in pairs(self.saveTable.playerBrains) do
-				local brain = brainReference and MovableMan:FindObjectByUniqueID(brainReference.saveLoadHandlerMOUniqueID);
-				brain = brain and _G["To" .. brain.ClassName](brain);
+				local brain = MovableMan:FindObjectByUniqueID(brainReference.saveLoadHandlerMOUniqueID);
 				if brain then
-					self.MOUtility:SetMOUnhittable(brain, false);
+					self.MOUtility:SetMOUnhittable(ToActor(brain), false);
 				end
 			end
 		end
@@ -522,12 +519,12 @@ function RefineryAssault:UpdateActivity()
 	
 	if self.roninPrisonerMessageTimer and not self.roninPrisonerMessageTimer:IsPastSimMS(6000) then
 		local roninPrisonerLeader = self.saveTable.roninPrisonerLeader and MovableMan:FindObjectByUniqueID(self.saveTable.roninPrisonerLeader.saveLoadHandlerMOUniqueID);
-		if roninPrisonerLeader and MovableMan:ValidMO(roninPrisonerLeader) then
-			PrimitiveMan:DrawTextPrimitive(ToActor(roninPrisonerLeader).AboveHUDPos, "We are in your debt.", true, 1);
+		if MovableMan:ValidMO(roninPrisonerLeader) then
+			PrimitiveMan:DrawTextPrimitive(roninPrisonerLeader.AboveHUDPos, "We are in your debt.", true, 1);
 		end
 	else
 		local roninPrisonerDoor = self.saveTable.roninPrisonerDoor and MovableMan:FindObjectByUniqueID(self.saveTable.roninPrisonerDoor.saveLoadHandlerMOUniqueID);
-		if self.saveTable.roninPrisonerDoor and not (roninPrisonerDoor and MovableMan:ValidMO(roninPrisonerDoor)) then
+		if self.saveTable.roninPrisonerDoor and not MovableMan:ValidMO(roninPrisonerDoor) then
 			self:SendMessage("RefineryAssault_RoninPrisonerDoorBroken");
 			self.saveTable.roninPrisonerDoor = nil;
 		end
@@ -577,9 +574,9 @@ function RefineryAssault:UpdateActivity()
 		if not self.saveTable.debugInvincibleBrain and UInputMan:KeyPressed(Key.KP_6) then
 			self.saveTable.debugInvincibleBrain = true;
 			for k, brainReference in pairs(self.saveTable.playerBrains) do
-				local brain = brainReference and MovableMan:FindObjectByUniqueID(brainReference.saveLoadHandlerMOUniqueID);
-				brain = brain and _G["To" .. brain.ClassName](brain);
+				local brain = MovableMan:FindObjectByUniqueID(brainReference.saveLoadHandlerMOUniqueID);
 				if brain then
+					brain = ToAHuman(brain);
 					if not self.saveTable.brainsInvincible then
 						self.MOUtility:SetMOUnhittable(brain, true);
 					end

@@ -1,7 +1,4 @@
 function Explode(self)
-	--A deleted MO's memory goes to the next MO of its class, so the target is kept by UniqueID and found again here.
-	local target = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
-	target = target and _G["To" .. target.ClassName](target);
 	--TODO: Add wounds through Lua like the other disintegrator weapons
 	local particleCount = 13;
 	for i = 1, particleCount do
@@ -15,6 +12,8 @@ function Explode(self)
 		MovableMan:AddParticle(blastpar);
 	end
 
+	--A deleted MO's memory goes to the next MO of its class, so the target is kept by UniqueID and found again here.
+	local target = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
 	if target then
 		local parent = MovableMan:GetMOFromID(target.RootID);
 		if IsActor(parent) then
@@ -71,8 +70,6 @@ function Create(self)
 end
 
 function ThreadedUpdate(self)
-	local target = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
-	target = target and _G["To" .. target.ClassName](target);
 	if self.detTimer:IsPastSimMS(self.detDelay) then
 		Explode(self);
 	else
@@ -83,8 +80,7 @@ function ThreadedUpdate(self)
 			self.Pos = hitPos;
 			self.boom = true;
 			self.hitTarget = true;
-			target = MovableMan:GetMOFromID(moid);
-			self.targetID = target and target.UniqueID;
+			self.targetID = MovableMan:GetMOFromID(moid).UniqueID;
 		end
 	end
 
@@ -107,8 +103,7 @@ function ThreadedUpdate(self)
 						self.Pos = hitPos;
 						self.boom = true;
 						self.hitTarget = true;
-						target = MovableMan:GetMOFromID(moid);
-						self.targetID = target and target.UniqueID;
+						self.targetID = MovableMan:GetMOFromID(moid).UniqueID;
 					end
 				end
 			end

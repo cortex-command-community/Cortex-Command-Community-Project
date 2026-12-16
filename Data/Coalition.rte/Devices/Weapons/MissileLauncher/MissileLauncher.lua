@@ -23,7 +23,6 @@ end
 function ThreadedUpdate(self)
 	--A deleted MO's memory goes to the next MO of its class, so the target is kept by UniqueID and found again here.
 	local target = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
-	target = target and _G["To" .. target.ClassName](target);
 	local parent = self:GetRootParent();
 	local sharpAimProgress = 0;
 	if parent and IsActor(parent) then
@@ -51,11 +50,11 @@ function ThreadedUpdate(self)
 							if movement > self.lockThreshold then
 
 								self.targetLostTimer:Reset();
-								if not target or (target and target.ID ~= mo.ID) then
+								if not target or target.ID ~= mo.ID then
 									self.detectSound:Play(self.Pos);
 								end
-								target = IsACrab(mo) and ToACrab(mo) or mo;
-								self.targetID = target and target.UniqueID;
+								target = mo;
+								self.targetID = mo.UniqueID;
 								self.markerSize = mo.Radius;
 							end
 						end
@@ -71,8 +70,8 @@ function ThreadedUpdate(self)
 		if target and target.ID ~= rte.NoMOID and not self.targetLostTimer:IsPastSimTimeLimit() and self.markerSize > 0 then
 			if playerControlled then
 				local crosshairPos = target.Pos;
-				if target.Turret then
-					crosshairPos = target.Pos + SceneMan:ShortestDistance(target.Pos, target.Turret.Pos, SceneMan.SceneWrapsX) * 0.5;
+				if IsACrab(target) and ToACrab(target).Turret then
+					crosshairPos = target.Pos + SceneMan:ShortestDistance(target.Pos, ToACrab(target).Turret.Pos, SceneMan.SceneWrapsX) * 0.5;
 				end
 				local crossVecX = Vector(markerSize, 0):DegRotate(self.markerRotAngle);
 				local crossVecY = Vector(0, markerSize):DegRotate(self.markerRotAngle);
@@ -89,7 +88,7 @@ function ThreadedUpdate(self)
 			end
 		else
 			target = nil;
-			self.targetID = target and target.UniqueID;
+			self.targetID = nil;
 		end
 	end
 	if self.FiredFrame then

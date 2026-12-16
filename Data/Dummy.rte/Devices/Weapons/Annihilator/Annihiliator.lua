@@ -88,8 +88,8 @@ function Update(self)
 
 			for i = 1, #self.particleTable do
 				local particle = MovableMan:FindObjectByUniqueID(self.particleTable[i]);
-					if particle then
-						particle.ToDelete = true;
+				if particle then
+					particle.ToDelete = true;
 				end
 			end
 
@@ -105,8 +105,8 @@ function Update(self)
 
 		for i = 1, #self.particleTable do
 			local particle = MovableMan:FindObjectByUniqueID(self.particleTable[i]);
-				if particle then
-					particle.ToDelete = true;
+			if particle then
+				particle.ToDelete = true;
 			end
 		end
 		
@@ -118,8 +118,8 @@ end
 function Destroy(self)
 	for i = 1, #self.particleTable do
 		local particle = MovableMan:FindObjectByUniqueID(self.particleTable[i]);
-			if particle then
-				particle.ToDelete = true;
+		if particle then
+			particle.ToDelete = true;
 		end
 	end
 end

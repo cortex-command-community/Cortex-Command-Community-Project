@@ -15,9 +15,6 @@ function SwarmTo(object, target, speed)
 end
 
 function Create(self)
-	--A deleted MO's memory goes to the next MO of its class, so the target is kept by UniqueID and found again here.
-	local swarmTarget = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
-	swarmTarget = swarmTarget and _G["To" .. swarmTarget.ClassName](swarmTarget);
 	--The initial number of wasps.
 	self.waspNum = 25;
 
@@ -85,8 +82,7 @@ function Create(self)
 	self.offsets = {};
 
 	--The target to attack.
-	swarmTarget = nil;
-	self.targetID = swarmTarget and swarmTarget.UniqueID;
+	self.targetID = nil;
 
 	--Timer for wasp death.
 	self.dieTimer = Timer();
@@ -98,14 +94,13 @@ function Create(self)
 		self.offsets[i] = Vector(math.random(-self.swarmRad, self.swarmRad), math.random(-self.swarmRad, self.swarmRad));
 		wasp.Pos = self.Pos + self.offsets[i];
 		MovableMan:AddParticle(wasp);
-		--A deleted MO's memory goes to the next MO of its class, which MovableMan:IsParticle accepts, so the wasps are kept by UniqueID.
+		--A deleted MO's memory goes to the next MO of its class, so the wasps are kept by UniqueID.
 		self.roster[i] = wasp.UniqueID;
 	end
 end
 
 function Update(self)
 	local swarmTarget = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
-	swarmTarget = swarmTarget and _G["To" .. swarmTarget.ClassName](swarmTarget);
 	--Move the swarm.
 	local moving = false;
 	local attacking = false;
@@ -118,7 +113,7 @@ function Update(self)
 				local dist = SceneMan:ShortestDistance(self.Pos, actor.Pos, true).Magnitude;
 				if dist < self.targetDist and (not shortestDist or dist < shortestDist) then
 					swarmTarget = actor;
-					self.targetID = swarmTarget and swarmTarget.UniqueID;
+					self.targetID = actor.UniqueID;
 					shortestDist = dist;
 				end
 			end
@@ -194,7 +189,7 @@ function Update(self)
 
 	--Make all the wasps in this swarm's roster follow it.
 	for i = 1, #self.roster do
-		local wasp = MovableMan:FindObjectByUniqueID(self.roster[i]);
+		local wasp = self.roster[i] and MovableMan:FindObjectByUniqueID(self.roster[i]);
 		if wasp then
 			--Keep the wasp alive.
 			wasp.ToDelete = false;

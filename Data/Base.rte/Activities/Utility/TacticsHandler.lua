@@ -662,8 +662,11 @@ function TacticsHandler:UpdateSquads(team)
 
 							-- all is well, update task
 							
-							local taskTarget = type(task.Position) == "table" and MovableMan:FindObjectByUniqueID(task.Position.saveLoadHandlerMOUniqueID);
-							local pos = type(task.Position) == "table" and (taskTarget and taskTarget.Pos or actor.Pos) or task.Position;
+							local pos = task.Position;
+							if type(pos) == "table" then
+								local taskTarget = MovableMan:FindObjectByUniqueID(pos.saveLoadHandlerMOUniqueID);
+								pos = taskTarget and taskTarget.Pos or actor.Pos;
+							end
 							
 							if task.Type == "Attack" then
 							

@@ -4,13 +4,6 @@ require("AI/SharedBehaviors");
 
 NativeHumanAI = {};
 
---A deleted MO's memory goes to the next MO of its class, so an MO kept by UniqueID is found again and cast here.
-local function findMO(uniqueID)
-	local mo = uniqueID and MovableMan:FindObjectByUniqueID(uniqueID);
-	local cast = mo and _G["To" .. mo.ClassName];
-	return cast and cast(mo) or mo;
-end
-
 function NativeHumanAI:Create(Owner)
 	local Members = {};
 
@@ -150,11 +143,12 @@ function NativeHumanAI:Update(Owner)
 		self.PlayerInterferedTimer:Reset();
 	end
 
-	if findMO(self.TargetUniqueID) and not MovableMan:ValidMO(findMO(self.TargetUniqueID)) then
+	--A deleted MO's memory goes to the next MO of its class, so targets are kept by UniqueID.
+	if self.TargetUniqueID and not MovableMan:ValidMO(MovableMan:FindObjectByUniqueID(self.TargetUniqueID)) then
 		self.TargetUniqueID = nil;
 	end
 
-	if findMO(self.UnseenTargetUniqueID) and not MovableMan:ValidMO(findMO(self.UnseenTargetUniqueID)) then
+	if self.UnseenTargetUniqueID and not MovableMan:ValidMO(MovableMan:FindObjectByUniqueID(self.UnseenTargetUniqueID)) then
 		self.UnseenTargetUniqueID = nil;
 	end
 
@@ -279,7 +273,7 @@ function NativeHumanAI:Update(Owner)
 
 	-- look for targets
 	local FoundMO, HitPoint = self.SpotTargets(self, Owner, self.skill);
-	local target = findMO(self.TargetUniqueID);
+	local target = self.TargetUniqueID and MovableMan:FindObjectByUniqueID(self.TargetUniqueID);
 	if FoundMO then
 		--TODO: decide whether to attack based on the material strength of found MO
 		if self.Behavior ~= nil and target and MovableMan:ValidMO(target) and FoundMO.ID == target.ID then	-- found the same target
@@ -309,18 +303,16 @@ function NativeHumanAI:Update(Owner)
 					-- check if this MO should be targeted instead
 					if SharedBehaviors.CalculateThreatLevel(FoundMO, Owner) > SharedBehaviors.CalculateThreatLevel(target, Owner) + 0.5 then
 						self.OldTargetPos = Vector(target.Pos.X, target.Pos.Y);
-						target = FoundMO;
-						self.TargetUniqueID = target.UniqueID;
-						self.TargetOffset = SceneMan:ShortestDistance(target.Pos, HitPoint, false); -- this is the distance vector from the target center to the point we hit with our ray
+						self.TargetUniqueID = FoundMO.UniqueID;
+						self.TargetOffset = SceneMan:ShortestDistance(FoundMO.Pos, HitPoint, false); -- this is the distance vector from the target center to the point we hit with our ray
 						if self.NextBehaviorName ~= "ShootTarget" then
 							self:CreateAttackBehavior(Owner);
 						end
 					end
 				else
 					self.OldTargetPos = nil;
-					target = FoundMO;
-					self.TargetUniqueID = target.UniqueID;
-					self.TargetOffset = SceneMan:ShortestDistance(target.Pos, HitPoint, false); -- this is the distance vector from the target center to the point we hit with our ray
+					self.TargetUniqueID = FoundMO.UniqueID;
+					self.TargetOffset = SceneMan:ShortestDistance(FoundMO.Pos, HitPoint, false); -- this is the distance vector from the target center to the point we hit with our ray
 					self:CreateAttackBehavior(Owner);
 				end
 			end
@@ -349,7 +341,7 @@ function NativeHumanAI:Update(Owner)
 	-- We also have a small random chance to walk for a lil bit
 	local wasAlarmed = AlarmPoint.Largest > 0;
 	if wasAlarmed or self.RunStateTimer:IsPastSimTimeLimit() then
-		self.running = findMO(self.TargetUniqueID) == nil and not wasAlarmed and math.random() < 0.6;
+		self.running = self.TargetUniqueID == nil and not wasAlarmed and math.random() < 0.6;
 		self.RunStateTimer:Reset();
 	end
 
@@ -511,7 +503,7 @@ function NativeHumanAI:Update(Owner)
 				self.jump = true;
 
 				-- try falling straight down
-				if not findMO(self.TargetUniqueID) then
+				if not self.TargetUniqueID then
 					if Owner.Vel.X > 2 then
 						self.lateralMoveState = Actor.LAT_LEFT;
 					elseif Owner.Vel.X < -2 then
@@ -544,7 +536,7 @@ function NativeHumanAI:Update(Owner)
 					self.BehaviorCleanup = nil;
 				end
 
-				if not self.NextBehavior and not findMO(self.PickupHDUniqueID) and self.PickUpTimer:IsPastSimMS(10000) then
+				if not self.NextBehavior and not self.PickupHDUniqueID and self.PickUpTimer:IsPastSimMS(10000) then
 					self.PickUpTimer:Reset();
 
 					if not Owner:EquipFirearm(false) then
@@ -557,8 +549,8 @@ function NativeHumanAI:Update(Owner)
 		end
 
 		-- there is a HeldDevice we want to pick up
-		local pickupHD = findMO(self.PickupHDUniqueID);
-		if pickupHD then
+		if self.PickupHDUniqueID then
+			local pickupHD = MovableMan:FindObjectByUniqueID(self.PickupHDUniqueID);
 			if not MovableMan:IsDevice(pickupHD) or pickupHD.ID ~= pickupHD.RootID then
 				self.PickupHDUniqueID = nil; -- the HeldDevice has been destroyed or picked up
 			elseif SceneMan:ShortestDistance(Owner.Pos, pickupHD.Pos, false):MagnitudeIsLessThan(Owner.Height) then
@@ -568,7 +560,7 @@ function NativeHumanAI:Update(Owner)
 
 		-- listen and react to AlarmEvents and AlarmPoints
 		if AlarmPoint.Largest > 0 then
-			if not findMO(self.TargetUniqueID) and not findMO(self.UnseenTargetUniqueID) then
+			if not self.TargetUniqueID and not self.UnseenTargetUniqueID then
 				self.AlarmPos = Vector(AlarmPoint.X, AlarmPoint.Y);
 				self:CreateFaceAlarmBehavior(Owner);
 			else
@@ -579,7 +571,7 @@ function NativeHumanAI:Update(Owner)
 					self:CreateFaceAlarmBehavior(Owner);
 				end
 			end
-		elseif not (findMO(self.TargetUniqueID) or findMO(self.UnseenTargetUniqueID)) then
+		elseif not (self.TargetUniqueID or self.UnseenTargetUniqueID) then
 			-- use medikit if not engaging enemy
 			if Owner.Health < (Owner.MaxHealth * 0.5) then
 				if Owner:HasObject("Medikit") then
@@ -676,7 +668,7 @@ end
 
 -- functions that create behaviors. the default behaviors are stored in the HumanBehaviors table. store your custom behaviors in a table to avoid name conflicts between mods.
 function NativeHumanAI:CreateQuickthrowBehavior(Owner)
-	if findMO(self.TargetUniqueID) and MovableMan:ValidMO(findMO(self.TargetUniqueID)) then
+	if self.TargetUniqueID and MovableMan:ValidMO(MovableMan:FindObjectByUniqueID(self.TargetUniqueID)) then
 		if Owner:EquipThrowable(true) and Owner.ThrowableIsReady then
 			self.NextBehavior = coroutine.create(HumanBehaviors.ThrowTarget);
 			self.NextBehaviorName = "ThrowTarget";
@@ -687,7 +679,7 @@ function NativeHumanAI:CreateQuickthrowBehavior(Owner)
 end
 
 function NativeHumanAI:CreateSentryBehavior(Owner)
-	if findMO(self.TargetUniqueID) then
+	if self.TargetUniqueID then
 		self:CreateAttackBehavior(Owner);
 	else
 		if not Owner:EquipFirearm(true) then
@@ -727,7 +719,7 @@ function NativeHumanAI:CreateGoldDigBehavior(Owner)
 end
 
 function NativeHumanAI:CreateBrainSearchBehavior(Owner)
-  	if findMO(self.PickupHDUniqueID) then
+  	if self.PickupHDUniqueID then
 		-- We're currently trying to pickup a weapon, do that instead
 		self.TargetUniqueID = nil;
 		return;
@@ -770,19 +762,20 @@ function NativeHumanAI:CreateAttackBehavior(Owner)
 	self.ReloadTimer:Reset();
 	self.TargetLostTimer:Reset();
 
-	if findMO(self.PickupHDUniqueID) then
+	if self.PickupHDUniqueID then
 		-- We're currently trying to pickup a weapon, do that instead
 		self.TargetUniqueID = nil;
 		return;
 	end
 		
-	local dist = SceneMan:ShortestDistance(Owner.Pos, findMO(self.TargetUniqueID).Pos, false);
-	if IsADoor(findMO(self.TargetUniqueID)) and Owner.AIMode ~= Actor.AIMODE_SQUAD then
+	local target = MovableMan:FindObjectByUniqueID(self.TargetUniqueID);
+	local dist = SceneMan:ShortestDistance(Owner.Pos, target.Pos, false);
+	if IsADoor(target) and Owner.AIMode ~= Actor.AIMODE_SQUAD then
 		--TODO: Include other explosive weapons with varying effective ranges!
 		if Owner:EquipDeviceInGroup("Tools - Breaching", true) then
 			self.NextBehavior = coroutine.create(HumanBehaviors.AttackTarget);
 			self.NextBehaviorName = "AttackTarget";
-		elseif Owner.FirearmIsReady and SharedBehaviors.GetProjectileData(Owner).pen * 0.9 > (findMO(self.TargetUniqueID).Door or findMO(self.TargetUniqueID)).Material.StructuralIntegrity then
+		elseif Owner.FirearmIsReady and SharedBehaviors.GetProjectileData(Owner).pen * 0.9 > (ToADoor(target).Door or target).Material.StructuralIntegrity then
 			self.NextBehavior = coroutine.create(HumanBehaviors.ShootTarget);
 			self.NextBehaviorName = "ShootTarget";
 		else	--Cannot harm this door!
@@ -790,8 +783,8 @@ function NativeHumanAI:CreateAttackBehavior(Owner)
 			return;
 		end
 	-- favor grenades as the initiator to a sneak attack
-	elseif Owner.AIMode ~= Actor.AIMODE_SQUAD and Owner.AIMode ~= Actor.AIMODE_SENTRY and findMO(self.TargetUniqueID).HFlipped == Owner.HFlipped and Owner:EquipDeviceInGroup("Bombs - Grenades", true)
-	and dist:MagnitudeIsGreaterThan(100) and dist:MagnitudeIsLessThan(ToThrownDevice(Owner.EquippedItem):GetCalculatedMaxThrowVelIncludingArmThrowStrength() * GetPPM()) and (findMO(self.TargetUniqueID).Pos.Y + 20) > Owner.Pos.Y then
+	elseif Owner.AIMode ~= Actor.AIMODE_SQUAD and Owner.AIMode ~= Actor.AIMODE_SENTRY and target.HFlipped == Owner.HFlipped and Owner:EquipDeviceInGroup("Bombs - Grenades", true)
+	and dist:MagnitudeIsGreaterThan(100) and dist:MagnitudeIsLessThan(ToThrownDevice(Owner.EquippedItem):GetCalculatedMaxThrowVelIncludingArmThrowStrength() * GetPPM()) and (target.Pos.Y + 20) > Owner.Pos.Y then
 		self.NextBehavior = coroutine.create(HumanBehaviors.ThrowTarget);
 		self.NextBehaviorName = "ThrowTarget";
 	elseif Owner:EquipFirearm(true) then
@@ -817,7 +810,7 @@ function NativeHumanAI:CreateAttackBehavior(Owner)
 
 			return;
 		else -- there are probably no weapons around here (in the vicinity of an area adjacent to a location)
-			if not (self.isPlayerOwned and Owner.AIMode == Actor.AIMODE_SENTRY) and (findMO(self.TargetUniqueID).ClassName == "AHuman" or findMO(self.TargetUniqueID).ClassName == "ACrab") then
+			if not (self.isPlayerOwned and Owner.AIMode == Actor.AIMODE_SENTRY) and (target.ClassName == "AHuman" or target.ClassName == "ACrab") then
 				self.NextBehavior = coroutine.create(HumanBehaviors.AttackTarget);
 				self.NextBehaviorName = "AttackTarget";
 			else
@@ -838,7 +831,7 @@ end
 
 -- force the use of a digger when attacking
 function NativeHumanAI:CreateHtHBehavior(Owner)					-- has to be digger, not just "tool"
-	if Owner.AIMode ~= Actor.AIMODE_SQUAD and findMO(self.TargetUniqueID) and (Owner:HasObjectInGroup("Tools - Diggers") or Owner:HasObjectInGroup("Weapons - Melee")) then
+	if Owner.AIMode ~= Actor.AIMODE_SQUAD and self.TargetUniqueID and (Owner:HasObjectInGroup("Tools - Diggers") or Owner:HasObjectInGroup("Weapons - Melee")) then
 		self.NextBehavior = coroutine.create(HumanBehaviors.AttackTarget);
 		self.NextBehaviorName = "AttackTarget";
 		self.NextCleanup = function(AI)

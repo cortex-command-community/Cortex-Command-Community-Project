@@ -12,7 +12,7 @@ end
 function Update(self)
 	--A deleted MO's memory goes to the next MO of its class, so the holder is kept by UniqueID and found again here.
 	local warpHolder = self.holderID and MovableMan:FindObjectByUniqueID(self.holderID);
-	warpHolder = warpHolder and _G["To" .. warpHolder.ClassName](warpHolder);
+	warpHolder = warpHolder and ToActor(warpHolder);
 	if self.fuze then
 		--Trail effect
 		local part = CreateMOPixel("Warp Flicker");
@@ -83,8 +83,7 @@ function Update(self)
 		if warpHolder == nil or warpHolder.ID == rte.NoMOID then
 			local newHolder = self:GetRootParent();
 			if MovableMan:IsActor(newHolder) then
-				warpHolder = ToActor(newHolder);
-				self.holderID = warpHolder and warpHolder.UniqueID;
+				self.holderID = newHolder.UniqueID;
 			end
 		end
 		

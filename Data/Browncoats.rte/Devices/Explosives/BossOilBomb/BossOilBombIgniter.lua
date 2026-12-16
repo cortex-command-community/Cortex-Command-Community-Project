@@ -50,8 +50,8 @@ function Update(self)
 			local fuelEntry = self.partList[i];
 			local fuel = fuelEntry and MovableMan:FindObjectByUniqueID(fuelEntry.uniqueID);
 			if fuel then
-				local target = fuelEntry.targetID and MovableMan:FindObjectByUniqueID(fuelEntry.targetID);
 				if self.explodeTimer:IsPastSimMS(self.explodeTime + fuelEntry.queue) then
+					local target = fuelEntry.targetID and MovableMan:FindObjectByUniqueID(fuelEntry.targetID);
 					local fire = CreatePEmitter("Flame ".. math.random(2) .." Hurt Browncoat Boss Oil Bomb");
 					fire.Team = self.Team;
 					if target and target.ID ~= rte.NoMOID and not target.ToDelete then

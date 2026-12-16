@@ -19,9 +19,6 @@ local function TutorialStep(text, duration, imageName, frameCount, frameDuration
 end
 
 function TutorialMission:StartActivity(isNewGame)
-	--A deleted MO's memory goes to the next MO of its class, so the CPU brain is kept by UniqueID and found again here.
-	local cpuBrain = self.CPUBrainID and MovableMan:FindObjectByUniqueID(self.CPUBrainID);
-	cpuBrain = cpuBrain and _G["To" .. cpuBrain.ClassName](cpuBrain);
 	self.tutorialPlayer = Activity.PLAYER_1;
 
 	for team = Activity.TEAM_1, Activity.MAXTEAMCOUNT - 1 do
@@ -46,7 +43,8 @@ function TutorialMission:StartActivity(isNewGame)
 		end
 	end
 
-	cpuBrain = MovableMan:GetUnassignedBrain(self.CPUTeam) or MovableMan:GetFirstBrainActor(self.CPUTeam);
+	--A deleted MO's memory goes to the next MO of its class, so the CPU brain is kept by UniqueID.
+	local cpuBrain = MovableMan:GetUnassignedBrain(self.CPUTeam) or MovableMan:GetFirstBrainActor(self.CPUTeam);
 	self.CPUBrainID = cpuBrain and cpuBrain.UniqueID;
 	self.CPUActorCount = self:CountCPUActors();
 
@@ -114,7 +112,6 @@ end
 
 function TutorialMission:UpdateActivity()
 	local cpuBrain = self.CPUBrainID and MovableMan:FindObjectByUniqueID(self.CPUBrainID);
-	cpuBrain = cpuBrain and _G["To" .. cpuBrain.ClassName](cpuBrain);
 	-- Clear all objective markers, they get re-added each frame
 	self:ClearObjectivePoints();
 

@@ -132,15 +132,13 @@ function Update(self)
 end
 
 function OnDetach(self, exParent)
-	--A deleted MO's memory goes to the next MO of its class, so the user is kept by UniqueID and found again here.
-	local user = self.userID and MovableMan:FindObjectByUniqueID(self.userID);
-	user = user and _G["To" .. user.ClassName](user);
 	if self.throwSpeed > 0 and IsArm(exParent) then
 		local throwAngle = exParent.RotAngle;
 		local actor = exParent:GetRootParent();
 		if actor and IsAHuman(actor) then
-			user = ToAHuman(actor);
-			self.userID = user and user.UniqueID;
+			local user = ToAHuman(actor);
+			--A deleted MO's memory goes to the next MO of its class, so the user is kept by UniqueID.
+			self.userID = user.UniqueID;
 			throwAngle = user:GetAimAngle(false);
 			self.Team = user.Team;
 			self.IgnoresTeamHits = true;
@@ -154,7 +152,6 @@ end
 
 function OnCollideWithMO(self, mo, rootMO)
 	local user = self.userID and MovableMan:FindObjectByUniqueID(self.userID);
-	user = user and _G["To" .. user.ClassName](user);
 	if user then
 		if self.throwSpeed > 1 and IsActor(user) and self.momentum > 10 then
 			self.Vel = (self.Vel + SceneMan:ShortestDistance(self.Pos, user.Pos, SceneMan.SceneWrapsX):SetMagnitude(self.throwSpeed)) * 0.3;
@@ -170,8 +167,7 @@ function OnCollideWithMO(self, mo, rootMO)
 			mo:AddForce(self.PrevVel * (self.Mass + self.momentum), Vector());
 		else
 			self.Vel = (self.Vel + SceneMan:ShortestDistance(self.Pos, user.Pos, SceneMan.SceneWrapsX):SetMagnitude(self.throwSpeed)) * 0.3;
-			user = nil;
-			self.userID = user and user.UniqueID;
+			self.userID = nil;
 		end
 
 		self.throwSpeed = 1;
