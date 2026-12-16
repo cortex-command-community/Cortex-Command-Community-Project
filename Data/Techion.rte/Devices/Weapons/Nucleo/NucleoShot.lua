@@ -37,18 +37,17 @@ end
 function OnMessage(self, message, context)
 	if message == "Nucleo_ConnectableParticles" then
 		self.connectableParticles = {};
-		for k, particle in pairs(context) do
-			if MovableMan:FindObjectByUniqueID(particle) then
-				self.connectableParticles[k] = MovableMan:FindObjectByUniqueID(particle);
+		for _, particleID in pairs(context) do
+			local particle = MovableMan:FindObjectByUniqueID(particleID);
+			if particle then
+				table.insert(self.connectableParticles, particleID);
+				particle:SendMessage("Nucleo_NewConnectableParticle", self.UniqueID);
 			end
 		end
 		self.detDelay = 4000/math.sqrt(math.max(1, #self.connectableParticles));
 		self.Vel = Vector(self.Vel.X, self.Vel.Y):DegRotate(#self.connectableParticles * RangeRand(-1, 1));
-		for k, particle in pairs(self.connectableParticles) do
-			particle:SendMessage("Nucleo_NewConnectableParticle", self.UniqueID);
-		end
 	elseif message == "Nucleo_NewConnectableParticle" then
-		table.insert(self.connectableParticles, MovableMan:FindObjectByUniqueID(context));
+		table.insert(self.connectableParticles, context);
 	elseif message == "Nucleo_Explode" then
 		Explode(self);
 	end
@@ -87,7 +86,8 @@ function ThreadedUpdate(self)
 	PrimitiveMan:DrawCirclePrimitive(self.Pos, self.Radius, self.colors[math.random(#self.colors)]);
 
 	if self.connectableParticles then
-		for k, particle in pairs(self.connectableParticles) do
+		for _, particleID in pairs(self.connectableParticles) do
+			local particle = MovableMan:FindObjectByUniqueID(particleID);
 			if MovableMan:ValidMO(particle) then
 				local dist = SceneMan:ShortestDistance(self.Pos, particle.Pos, SceneMan.SceneWrapsX);
 				if dist:MagnitudeIsLessThan(self.linkRange) then
@@ -121,7 +121,8 @@ end
 
 function SyncedUpdate(self)
 	if self.connectableParticles then
-		for k, particle in pairs(self.connectableParticles) do
+		for _, particleID in pairs(self.connectableParticles) do
+			local particle = MovableMan:FindObjectByUniqueID(particleID);
 			if MovableMan:ValidMO(particle) then
 				particle.Pos = self.Pos + Vector(math.random() * 5, 0):RadRotate(math.random() * math.pi * 2);
 				particle:SendMessage("Nucleo_Explode");

@@ -31,7 +31,7 @@ function RefineryAssault:HandleMessage(message, object)
 		if self.verboseLogging then
 			print("INFO: Refinery Assault received ReturnedActor with UniqueID " .. object);
 		end
-		table.insert(self.actorSpawnerReturnedActors, MovableMan:FindObjectByUniqueID(object));
+		table.insert(self.actorSpawnerReturnedActorIDs, object);
 	
 	elseif message == "RefineryAssault_IntroCinematicDone" then
 	
@@ -1516,12 +1516,20 @@ function RefineryAssault:MonitorStage1()
 		end
 		-- by now, we have gotten back messages and filled out our returned actor table.
 		
-		if #self.actorSpawnerReturnedActors > 0 then
+		local returnedActors = {};
+		for _, actorID in ipairs(self.actorSpawnerReturnedActorIDs) do
+			local actor = MovableMan:FindObjectByUniqueID(actorID);
+			if actor then
+				table.insert(returnedActors, actor);
+			end
+		end
+		
+		if #returnedActors > 0 then
 		
 			local taskArea = SceneMan.Scene:GetArea("TacticsPatrolArea_MissionStage1");
 			local task = self.tacticsHandler:AddTask("Counterattack", self.aiTeam, taskArea, "PatrolArea", 10);
 			
-			self.tacticsHandler:AddSquad(self.aiTeam, self.actorSpawnerReturnedActors, task.Name, true);
+			self.tacticsHandler:AddSquad(self.aiTeam, returnedActors, task.Name, true);
 			
 		end
 		

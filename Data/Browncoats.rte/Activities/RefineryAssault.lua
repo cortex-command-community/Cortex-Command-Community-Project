@@ -150,7 +150,7 @@ function RefineryAssault:StartActivity(newGame)
 	self.GameIntensityCalculator = require("Activities/Utility/GameIntensityCalculator");
 	self.GameIntensityCalculator:Initialize(self, newGame, 0.11, 0.01, self.verboseLogging);
 	
-	self.actorSpawnerReturnedActors = {};
+	self.actorSpawnerReturnedActorIDs = {};
 	
 	-- Stage stuff
 	
@@ -530,8 +530,8 @@ function RefineryAssault:UpdateActivity()
 		end
 	end
 	
-	if #self.actorSpawnerReturnedActors > 0 then
-		self.actorSpawnerReturnedActors = {};
+	if #self.actorSpawnerReturnedActorIDs > 0 then
+		self.actorSpawnerReturnedActorIDs = {};
 	end
 	
 	-- Debug
