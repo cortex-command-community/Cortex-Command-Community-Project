@@ -368,7 +368,8 @@ function BunkerBreach:UpdatePlayerObjectiveArrowsAndScreenText()
 			self:ClearObjectivePoints();
 			local objectiveArrowsShown = 0;
 			for _, friendlyUnitTable in ipairs({self.AI.friendlyUnitsInsideBunker, self.AI.friendlyUnitsOutsideBunker}) do
-				for _, friendlyUnit in pairs(friendlyUnitTable) do
+				for _, friendlyUnitID in pairs(friendlyUnitTable) do
+					local friendlyUnit = MovableMan:FindObjectByUniqueID(friendlyUnitID);
 					if MovableMan:IsActor(friendlyUnit) then
 						self:AddObjectivePoint("Destroy!", friendlyUnit.AboveHUDPos, self.defenderTeam, GameActivity.ARROWDOWN);
 					end
@@ -400,18 +401,21 @@ function BunkerBreach:UpdatePlayerObjectiveArrowsAndScreenText()
 end
 
 function BunkerBreach:UpdateInternalReinforcementSpawning(forceInstantSpawning)
-	for internalReinforcementDoor, actorsToSpawn in pairs(self.AI.internalReinforcementDoorsAndActorsToSpawn) do
-		if MovableMan:IsParticle(internalReinforcementDoor) and (forceInstantSpawning or internalReinforcementDoor.Frame == internalReinforcementDoor.FrameCount - 1) then
+	for internalReinforcementDoorID, actorsToSpawn in pairs(self.AI.internalReinforcementDoorsAndActorsToSpawn) do
+		local internalReinforcementDoor = MovableMan:FindObjectByUniqueID(internalReinforcementDoorID);
+		internalReinforcementDoor = MovableMan:IsParticle(internalReinforcementDoor) and ToMOSRotating(internalReinforcementDoor);
+		if internalReinforcementDoor and (forceInstantSpawning or internalReinforcementDoor.Frame == internalReinforcementDoor.FrameCount - 1) then
 			for _, actorToSpawn in pairs(actorsToSpawn) do
 				actorToSpawn.Team = internalReinforcementDoor.Team;
 				MovableMan:AddActor(actorToSpawn);
 			end
-			self.AI.internalReinforcementDoorsAndActorsToSpawn[internalReinforcementDoor] = nil;
+			self.AI.internalReinforcementDoorsAndActorsToSpawn[internalReinforcementDoorID] = nil;
 		end
 	end
 end
 
 function BunkerBreach:UpdateAIDecisionData()
+	--A deleted MO's memory goes to the next MO of its class, so the units are kept by UniqueID and found again when they're needed.
 	self.AI.friendlyUnitsInsideBunker = {};
 	self.AI.friendlyUnitsOutsideBunker = {};
 	self.AI.crabCount = 0;
@@ -428,28 +432,28 @@ function BunkerBreach:UpdateAIDecisionData()
 		if actor.ClassName == "AHuman" or actor.ClassName == "ACrab" then
 			if actor.Team == self.CPUTeam then
 				if self.mainBunkerArea:IsInside(actor.Pos) then
-					self.AI.friendlyUnitsInsideBunker[#self.AI.friendlyUnitsInsideBunker + 1] = actor;
+					self.AI.friendlyUnitsInsideBunker[#self.AI.friendlyUnitsInsideBunker + 1] = actor.UniqueID;
 				else
-					self.AI.friendlyUnitsOutsideBunker[#self.AI.friendlyUnitsOutsideBunker + 1] = actor;
+					self.AI.friendlyUnitsOutsideBunker[#self.AI.friendlyUnitsOutsideBunker + 1] = actor.UniqueID;
 				end
 				friendlyUnitTotalValue = friendlyUnitTotalValue + actor:GetTotalValue(actor.ModuleID, 1);
 
 				if actor.ClassName == "ACrab" then
 					self.AI.crabCount = self.AI.crabCount + 1;
 				elseif actor:HasObjectInGroup("Tools - Breaching") then
-					self.AI.breacherUnits[#self.AI.breacherUnits + 1] = actor;
+					self.AI.breacherUnits[#self.AI.breacherUnits + 1] = actor.UniqueID;
 				elseif actor:HasObjectInGroup("Tools - Diggers") and actor.AIMode == Actor.AIMODE_GOLDDIG then
 					self.AI.diggerCount = self.AI.diggerCount + 1;
 				end
 			else
 				if self.mainBunkerArea:IsInside(actor.Pos) then
-					self.AI.enemyUnitsInsideBunker[#self.AI.enemyUnitsInsideBunker + 1] = actor;
+					self.AI.enemyUnitsInsideBunker[#self.AI.enemyUnitsInsideBunker + 1] = actor.UniqueID;
 					enemyUnitInsideBunkerTotalValue = enemyUnitInsideBunkerTotalValue + actor:GetTotalValue(actor.ModuleID, 1);
 					if actor:IsInGroup("Brains") and actor:IsPlayerControlled() then
 						self.AI.enemyHumanIsRamboing = true;
 					end
 				else
-					self.AI.enemyUnitsOutsideBunker[#self.AI.enemyUnitsOutsideBunker + 1] = actor;
+					self.AI.enemyUnitsOutsideBunker[#self.AI.enemyUnitsOutsideBunker + 1] = actor.UniqueID;
 					enemyUnitOutsideBunkerTotalValue = enemyUnitOutsideBunkerTotalValue + actor:GetTotalValue(actor.ModuleID, 1);
 				end
 			end
@@ -458,8 +462,8 @@ function BunkerBreach:UpdateAIDecisionData()
 	self.AI.friendlyUnitsToEnemyUnitsValueRatio = friendlyUnitTotalValue / math.max(enemyUnitInsideBunkerTotalValue + enemyUnitOutsideBunkerTotalValue, 1);
 	self.AI.enemyUnitsInsideToOutsideValueRatio = enemyUnitInsideBunkerTotalValue / math.max(enemyUnitOutsideBunkerTotalValue, 1);
 	if self.AI.isDefenderTeam and #self.AI.enemyUnitsInsideBunker <= (2 * self.HumanCount) then
-		for _, enemyUnitInsideBunker in pairs(self.AI.enemyUnitsInsideBunker) do
-			if enemyUnitInsideBunker:IsPlayerControlled() then
+		for _, enemyUnitInsideBunkerID in pairs(self.AI.enemyUnitsInsideBunker) do
+			if ToActor(MovableMan:FindObjectByUniqueID(enemyUnitInsideBunkerID)):IsPlayerControlled() then
 				self.AI.enemyHumanIsRamboing = true;
 				break;
 			end
@@ -500,15 +504,17 @@ function BunkerBreach:SendDefenderGuardsAtEnemiesInsideBunker()
 	local maxGuardsToSend = math.ceil(math.random(1, self.AI.difficultyRatio * 5));
 
 	local sentGuardCount = 0;
-	for _, enemyUnitInsideBunker in pairs(self.AI.enemyUnitsInsideBunker) do
+	for _, enemyUnitInsideBunkerID in pairs(self.AI.enemyUnitsInsideBunker) do
+		local enemyUnitInsideBunker = MovableMan:FindObjectByUniqueID(enemyUnitInsideBunkerID);
 		if MovableMan:IsActor(enemyUnitInsideBunker) and sentGuardCount < maxGuardsToSend then
 			local closestFriendlyUnitData = {};
-			for _, friendlyUnitInsideBunker in pairs(self.AI.friendlyUnitsInsideBunker) do
-				if not friendlyUnitInsideBunker:IsInGroup("Brains") then
+			for _, friendlyUnitInsideBunkerID in pairs(self.AI.friendlyUnitsInsideBunker) do
+				local friendlyUnitInsideBunker = MovableMan:FindObjectByUniqueID(friendlyUnitInsideBunkerID);
+				if MovableMan:IsActor(friendlyUnitInsideBunker) and not friendlyUnitInsideBunker:IsInGroup("Brains") then
 					local pathLengthFromFriendlyUnitToEnemy = SceneMan.Scene:CalculatePath(friendlyUnitInsideBunker.Pos, enemyUnitInsideBunker.Pos, GetPathFindingFlyingJumpHeight(), GetPathFindingDefaultDigStrength(), self.CPUTeam);
 					if closestFriendlyUnitData.pathLengthToEnemy == nil or pathLengthFromFriendlyUnitToEnemy < closestFriendlyUnitData.pathLengthToEnemy then
 						closestFriendlyUnitData.pathLengthToEnemy = pathLengthFromFriendlyUnitToEnemy;
-						closestFriendlyUnitData.actor = friendlyUnitInsideBunker;
+						closestFriendlyUnitData.actor = ToActor(friendlyUnitInsideBunker);
 
 						if closestFriendlyUnitData.pathLengthToEnemy < 5 then
 							break;
@@ -629,7 +635,8 @@ function BunkerBreach:CalculateInternalReinforcementPositionsToEnemyTargets(numb
 	end
 
 	local internalReinforcementPositionsToEnemyTargets = {};
-	for _, enemyToTarget in ipairs(enemiesToTarget) do
+	for _, enemyToTargetID in ipairs(enemiesToTarget) do
+		local enemyToTarget = MovableMan:FindObjectByUniqueID(enemyToTargetID);
 		local internalReinforcementPositionForEnemy;
 		local pathLengthFromClosestInternalReinforcementPositionToEnemy = SceneMan.SceneWidth * SceneMan.SceneHeight;
 		for _, internalReinforcementPosition in pairs(self.AI.internalReinforcementPositions) do
@@ -667,7 +674,7 @@ function BunkerBreach:CreateInternalReinforcements(loadout, numberOfReinforcemen
 			doorParticle.Pos = internalReinforcementPosition;
 			doorParticle.Team = team;
 			MovableMan:AddParticle(doorParticle);
-			self.AI.internalReinforcementDoorsAndActorsToSpawn[doorParticle] = {};
+			self.AI.internalReinforcementDoorsAndActorsToSpawn[doorParticle.UniqueID] = {};
 
 			local numberOfInternalReinforcementsToCreateAtPosition = math.min(#enemyTargetsForPosition, 3);
 			if numberOfInternalReinforcementsToCreateAtPosition == 1 and math.random() < (self.AI.difficultyRatio * 0.75) then
@@ -700,7 +707,7 @@ function BunkerBreach:CreateInternalReinforcements(loadout, numberOfReinforcemen
 					internalReinforcement.AIMode = Actor.AIMODE_GOTO;
 					internalReinforcement:AddAIMOWaypoint(enemyTargetsForPosition[math.random(#enemyTargetsForPosition)]);
 				end
-				table.insert(self.AI.internalReinforcementDoorsAndActorsToSpawn[doorParticle], internalReinforcement);
+				table.insert(self.AI.internalReinforcementDoorsAndActorsToSpawn[doorParticle.UniqueID], internalReinforcement);
 
 				self.AI.internalReinforcementBudget = self.AI.internalReinforcementBudget - internalReinforcement:GetTotalValue(techID, 2);
 				numberOfReinforcementsCreated = numberOfReinforcementsCreated + 1;

@@ -72,7 +72,8 @@ function MetaFight:BrainCheck()
 				-- We do have a brain
 				else
 					-- Save the last known position of this player's brain
-					self.LastBrainPos[player] = self:GetPlayerBrain(player).Pos;
+					--Pos is a reference into the brain, so it's copied to still be there once the brain isn't.
+					self.LastBrainPos[player] = Vector(self:GetPlayerBrain(player).Pos.X, self:GetPlayerBrain(player).Pos.Y);
 					-- Continually set the observation target to the brain during play, so that if/when it dies, the view flies to it in observation mode
 					if self.ActivityState ~= Activity.OVER and self:GetViewState(player) ~= Activity.OBSERVE then
 						self:SetObservationTarget(self:GetPlayerBrain(player).Pos, player);

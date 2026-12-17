@@ -372,24 +372,17 @@ function SignalHunt:DoSpeedrunMode()
 	self:SetTeamAISkill(self.humanTeam, Activity.UNFAIRSKILL);
 	self:SetTeamAISkill(self.zombieTeam, Activity.UNFAIRSKILL);
 	self:SetTeamAISkill(self.ambusherTeam, Activity.UNFAIRSKILL);
-	local outerZombieGenerator = ToAEmitter(MovableMan:FindObjectByUniqueID(self.outerZombieGeneratorID));
-	for emission in outerZombieGenerator.Emissions do
-		emission.ParticlesPerMinute = emission.ParticlesPerMinute / currentZombieSpawnDifficultyMultiplier * self.zombieSpawnDifficultyMultiplier;
-	end
-	outerZombieGenerator.SpriteAnimDuration = outerZombieGenerator.SpriteAnimDuration * currentZombieSpawnDifficultyMultiplier / self.zombieSpawnDifficultyMultiplier;
-	
-	for emission in ToAEmitter(MovableMan:FindObjectByUniqueID(self.outerBombMakerID)).Emissions do
-		emission.ParticlesPerMinute = emission.ParticlesPerMinute / currentZombieSpawnDifficultyMultiplier * self.zombieSpawnDifficultyMultiplier;
-	end
-	
-	local innerZombieGenerator = ToAEmitter(MovableMan:FindObjectByUniqueID(self.innerZombieGeneratorID));
-	for emission in innerZombieGenerator.Emissions do
-		emission.ParticlesPerMinute = emission.ParticlesPerMinute / currentZombieSpawnDifficultyMultiplier * self.zombieSpawnDifficultyMultiplier;
-	end
-	innerZombieGenerator.SpriteAnimDuration = innerZombieGenerator.SpriteAnimDuration * currentZombieSpawnDifficultyMultiplier / self.zombieSpawnDifficultyMultiplier;
-	
-	for emission in ToAEmitter(MovableMan:FindObjectByUniqueID(self.innerBombMakerID)).Emissions do
-		emission.ParticlesPerMinute = emission.ParticlesPerMinute / currentZombieSpawnDifficultyMultiplier * self.zombieSpawnDifficultyMultiplier;
+	for i, emitterID in pairs({self.outerZombieGeneratorID or false, self.innerZombieGeneratorID or false, self.outerBombMakerID or false, self.innerBombMakerID or false}) do
+		local emitter = emitterID and MovableMan:FindObjectByUniqueID(emitterID);
+		if emitter then
+			emitter = ToAEmitter(emitter);
+			for emission in emitter.Emissions do
+				emission.ParticlesPerMinute = emission.ParticlesPerMinute / currentZombieSpawnDifficultyMultiplier * self.zombieSpawnDifficultyMultiplier;
+			end
+			if i <= 2 then
+				emitter.SpriteAnimDuration = emitter.SpriteAnimDuration * currentZombieSpawnDifficultyMultiplier / self.zombieSpawnDifficultyMultiplier;
+			end
+		end
 	end
 end
 

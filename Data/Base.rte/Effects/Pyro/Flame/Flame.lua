@@ -62,8 +62,9 @@ end
 
 function SyncedUpdate(self)
 	local target = self.targetID and self.damage ~= 0 and MovableMan:FindObjectByUniqueID(self.targetID);
-	if target then
-		local actor = ToActor(target:GetRootParent());
+	local rootParent = target and target:GetRootParent();
+	if rootParent and IsActor(rootParent) then
+		local actor = ToActor(rootParent);
 		actor.Health = actor.Health - self.damage;
 	elseif self.extraPar then
 		MovableMan:AddParticle(self.extraPar);

@@ -98,7 +98,7 @@ function LandingZoneMap:Initialize(AIteams, ignoreFog)
 			if Act.ClassName == "ACRocket" or Act.ClassName == "ACDropShip" then
 				--table.insert(self.SceneCraft, Act);
 			else
-				table.insert(self.SceneActors, Act);
+				table.insert(self.SceneActors, Act.UniqueID);
 				residents = residents + 1;
 			end
 		end
@@ -248,7 +248,7 @@ function LandingZoneMap.UpdateEnemies(self)
 						if Act.ClassName == "ACRocket" or Act.ClassName == "ACDropShip" then
 							--table.insert(self.SceneCraft, Act);
 						elseif Act.Team ~= self.teamAI then
-							table.insert(self.SceneActors, Act);
+							table.insert(self.SceneActors, Act.UniqueID);
 						end
 					end
 				end
@@ -258,15 +258,18 @@ function LandingZoneMap.UpdateEnemies(self)
 						if Act.ClassName == "ACRocket" or Act.ClassName == "ACDropShip" then
 							--table.insert(self.SceneCraft, Act);
 						else
-							table.insert(self.SceneActors, Act);
+							table.insert(self.SceneActors, Act.UniqueID);
 						end
 					end
 				end
 			end
 		else
 			-- analyze one actor per update
-			local Act = table.remove(self.SceneActors);
-			if not Act then	-- no actors left to analyze
+			--A deleted MO's memory goes to the next MO of its class, so the actors are kept by UniqueID and found again here.
+			local actorID = table.remove(self.SceneActors);
+			local Act = actorID and MovableMan:FindObjectByUniqueID(actorID);
+			Act = Act and ToActor(Act);
+			if not actorID then	-- no actors left to analyze
 				self.SceneActors = nil;
 
 				-- activate the updated LOS table

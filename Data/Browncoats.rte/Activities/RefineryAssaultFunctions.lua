@@ -1970,17 +1970,18 @@ function RefineryAssault:MonitorStage5()
 		
 		self.tacticsHandler:AddSquad(self.aiTeam, stage6SubCommanderSquad, "Brainhunt");
 		
+		local stage6SubcommanderDoor = ToActor(MovableMan:FindObjectByUniqueID(self.stage6SubcommanderDoorID));
 		for k, item in pairs(stage6SubCommanderSquad) do
-			self.stage6SubcommanderDoor:AddInventoryItem(item);
+			stage6SubcommanderDoor:AddInventoryItem(item);
 		end
 		
-		self.stage6SubcommanderDoor:SendMessage("BuyDoor_CustomTableOrder");
+		stage6SubcommanderDoor:SendMessage("BuyDoor_CustomTableOrder");
 		
 		-- Reveal fog
 		local box = SceneMan.Scene:GetArea("RefineryAssault_S6SubcommanderViewFogRevealArea").FirstBox;
 		SceneMan:RevealUnseenBox(box.Corner.X, box.Corner.Y, box.Width, box.Height, self.humanTeam);
 		
-		self.HUDHandler:QueueCameraPanEvent(self.humanTeam, "S6SubcommanderView", self.stage6SubcommanderDoor.Pos, 0.05, 5000, true);
+		self.HUDHandler:QueueCameraPanEvent(self.humanTeam, "S6SubcommanderView", self.stage6SubcommanderDoorPos, 0.05, 5000, true);
 		
 		self.HUDHandler:AddObjective(self.humanTeam,
 		"S6GetKeycard",
@@ -2021,7 +2022,7 @@ function RefineryAssault:MonitorStage6()
 	if not stage6Keycard or (stage6Keycard.HasEverBeenAddedToMovableMan and not MovableMan:ValidMO(stage6Keycard)) then
 		-- spawn a new one
 		stage6Keycard = CreateHeldDevice("Browncoat Military Keycard", "Browncoats.rte");
-		stage6Keycard.Pos = self.stage6SubcommanderDoor.Pos
+		stage6Keycard.Pos = self.stage6SubcommanderDoorPos
 		MovableMan:AddItem(stage6Keycard);
 		self.saveTable.stage6Keycard = { saveLoadHandlerMOUniqueID = stage6Keycard.UniqueID };
 	end

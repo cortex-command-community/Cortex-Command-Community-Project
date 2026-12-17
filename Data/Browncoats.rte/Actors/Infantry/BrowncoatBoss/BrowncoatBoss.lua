@@ -253,7 +253,8 @@ function ThreadedUpdate(self)
 					
 					self.abilityShockwaveLandSound:Play(self.Pos);
 					
-					BrowncoatBossFunctions.abilityShockwaveLanding(self);
+					self.browncoatBossShockwavePending = true;
+					self:RequestSyncedUpdate();
 				else
 					self.landSound:Play(self.Pos);
 					if math.random(0, 100) < 20 then
@@ -288,5 +289,17 @@ function ThreadedUpdate(self)
 		self.squadLeadVoiceLineTimer:Reset();
 	else
 		self.toPlaySquadLeadVoiceline = false;
+	end
+end
+
+function SyncedUpdate(self)
+	--Adding and removing objects, changing other actors, and messaging the activity, can't happen while other threads may be looking at them.
+	if self.browncoatBossScriptedDeathPending then
+		self.browncoatBossScriptedDeathPending = nil;
+		BrowncoatBossFunctions.startScriptedDeath(self);
+	end
+	if self.browncoatBossShockwavePending then
+		self.browncoatBossShockwavePending = nil;
+		BrowncoatBossFunctions.abilityShockwaveLanding(self);
 	end
 end

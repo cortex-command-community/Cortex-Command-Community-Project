@@ -54,7 +54,9 @@ function Update(self)
 			if IsAttachable(target) then
 				local parent = ToAttachable(target):GetParent();
 				self.nextTargetID = parent and parent.UniqueID;
-				self.nextTargetOffset = ToAttachable(target).ParentOffset;
+				--ParentOffset is a reference into the target, so it's copied because it's only used once the target is gone.
+				local parentOffset = ToAttachable(target).ParentOffset;
+				self.nextTargetOffset = Vector(parentOffset.X, parentOffset.Y);
 			end
 
 			if self.healing then

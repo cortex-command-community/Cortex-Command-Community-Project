@@ -1417,8 +1417,11 @@ function DecisionDay:UpdateRegionCapturing()
 						bunkerRegionData.ownerTeam = capturingTeam;
 						bunkerRegionData.captureCount = 0;
 
-						for _, captureDisplayScreen in ipairs(bunkerRegionData.captureDisplayScreens) do
-							captureDisplayScreen.Lifetime = 2000;
+						for _, captureDisplayScreenID in ipairs(bunkerRegionData.captureDisplayScreens) do
+							local captureDisplayScreen = MovableMan:FindObjectByUniqueID(captureDisplayScreenID);
+							if captureDisplayScreen then
+								captureDisplayScreen.Lifetime = 2000;
+							end
 						end
 
 						local useLeftReplacementComputer = captureBox.Center.X >= bunkerRegionData.totalArea.Center.X;
@@ -1447,8 +1450,9 @@ function DecisionDay:UpdateRegionCapturing()
 								end
 							end
 							for box, boxData in pairs(self.popoutTurretsData[bunkerRegionData.bunkerId].boxData) do
-								if boxData.actor and MovableMan:ValidMO(boxData.actor) then
-									boxData.actor:GibThis();
+								local popoutTurret = boxData.actorID and MovableMan:FindObjectByUniqueID(boxData.actorID);
+								if MovableMan:ValidMO(popoutTurret) then
+									ToActor(popoutTurret):GibThis();
 								end
 							end
 						elseif bunkerRegionName:find("Vault") and bunkerRegionData.ownerTeam == self.humanTeam and not bunkerRegionData.hasBeenCapturedAtLeastOnceByHumanTeam then
@@ -1517,15 +1521,22 @@ function DecisionDay:UpdateRegionScreens()
 						local fauxdanDisplayScreen = self.fauxdanDisplayScreenTemplate:Clone();
 						fauxdanDisplayScreen.Pos = boxCenterPos;
 						MovableMan:AddParticle(fauxdanDisplayScreen);
-						bunkerRegionData.fauxdanDisplayScreens[fauxdanDisplayScreenKey] = fauxdanDisplayScreen;
+						--A deleted MO's memory goes to the next MO of its class, so the screens are kept by UniqueID.
+						bunkerRegionData.fauxdanDisplayScreens[fauxdanDisplayScreenKey] = fauxdanDisplayScreen.UniqueID;
 					elseif boxBlockedByCaptureDisplay and bunkerRegionData.fauxdanDisplayScreens[fauxdanDisplayScreenKey] ~= nil then
-						bunkerRegionData.fauxdanDisplayScreens[fauxdanDisplayScreenKey].ToDelete = true;
+						local fauxdanDisplayScreen = MovableMan:FindObjectByUniqueID(bunkerRegionData.fauxdanDisplayScreens[fauxdanDisplayScreenKey]);
+						if fauxdanDisplayScreen then
+							fauxdanDisplayScreen.ToDelete = true;
+						end
 						bunkerRegionData.fauxdanDisplayScreens[fauxdanDisplayScreenKey] = nil;
 					end
 				end
 			elseif next(bunkerRegionData.fauxdanDisplayScreens) ~= nil then
-				for _, fauxdanDisplayScreen in pairs(bunkerRegionData.fauxdanDisplayScreens) do
-					fauxdanDisplayScreen.ToDelete = true;
+				for _, fauxdanDisplayScreenID in pairs(bunkerRegionData.fauxdanDisplayScreens) do
+					local fauxdanDisplayScreen = MovableMan:FindObjectByUniqueID(fauxdanDisplayScreenID);
+					if fauxdanDisplayScreen then
+						fauxdanDisplayScreen.ToDelete = true;
+					end
 				end
 				bunkerRegionData.fauxdanDisplayScreens = {};
 			end
@@ -1536,11 +1547,13 @@ function DecisionDay:UpdateRegionScreens()
 						local captureDisplayScreen = self.captureDisplayScreenTemplate:Clone();
 						captureDisplayScreen.Pos = box.Center;
 						MovableMan:AddParticle(captureDisplayScreen);
-						bunkerRegionData.captureDisplayScreens[#bunkerRegionData.captureDisplayScreens + 1] = captureDisplayScreen;
+						bunkerRegionData.captureDisplayScreens[#bunkerRegionData.captureDisplayScreens + 1] = captureDisplayScreen.UniqueID;
 					end
 				end
-				for index, captureDisplayScreen in ipairs(bunkerRegionData.captureDisplayScreens) do
+				for index, captureDisplayScreenID in ipairs(bunkerRegionData.captureDisplayScreens) do
+					local captureDisplayScreen = MovableMan:FindObjectByUniqueID(captureDisplayScreenID);
 					if MovableMan:ValidMO(captureDisplayScreen) then
+						captureDisplayScreen = ToMOSParticle(captureDisplayScreen);
 						captureDisplayScreen.Frame = math.floor((bunkerRegionData.captureCount / bunkerRegionData.captureLimit) * (captureDisplayScreen.FrameCount));
 						captureDisplayScreen.Age = 0;
 					end
@@ -2035,14 +2048,15 @@ function DecisionDay:UpdateMainBunkerExternalPopoutTurrets()
 	local bunkerId = self.bunkerIds.mainBunker;
 	if self.popoutTurretsData[bunkerId].enabled then
 		for box, boxData in pairs(self.popoutTurretsData[bunkerId].boxData) do
-			if boxData.actor and not MovableMan:ValidMO(boxData.actor) then
-				boxData.actor = nil;
+			--A deleted MO's memory goes to the next MO of its class, so the turret is kept by UniqueID and found again here.
+			if boxData.actorID and not MovableMan:ValidMO(MovableMan:FindObjectByUniqueID(boxData.actorID)) then
+				boxData.actorID = nil;
 				boxData.respawnTimer:Reset();
-			elseif not boxData.actor and boxData.respawnTimer:IsPastSimTimeLimit() then
+			elseif not boxData.actorID and boxData.respawnTimer:IsPastSimTimeLimit() then
 				local popoutTurret = self.popoutTurretTemplate:Clone();
 				popoutTurret.Status = Actor.INACTIVE;
 				popoutTurret.Pos = box.Center;
-				boxData.actor = popoutTurret;
+				boxData.actorID = popoutTurret.UniqueID;
 				boxData.movementTimer:Reset();
 				MovableMan:AddActor(popoutTurret);
 			end
@@ -2072,15 +2086,16 @@ function DecisionDay:UpdateMainBunkerExternalPopoutTurrets()
 		end
 
 		for box, boxData in pairs(self.popoutTurretsData[bunkerId].boxData) do
-			if not boxData.movementTimer:IsPastSimTimeLimit() and boxData.actor then
+			local popoutTurret = boxData.actorID and MovableMan:FindObjectByUniqueID(boxData.actorID);
+			if not boxData.movementTimer:IsPastSimTimeLimit() and popoutTurret then
 				local startPos = self.popoutTurretsData[bunkerId].turretsActivated and box.Center or box.Center + Vector(25, 25);
 				local endPos = self.popoutTurretsData[bunkerId].turretsActivated and box.Center + Vector(25, 25) or box.Center;
-				boxData.actor.Pos.X = Lerp(0, 1, startPos.X, endPos.X, boxData.movementTimer.SimTimeLimitProgress);
-				boxData.actor.Pos.Y = Lerp(0, 1, startPos.Y, endPos.Y, boxData.movementTimer.SimTimeLimitProgress);
+				popoutTurret.Pos.X = Lerp(0, 1, startPos.X, endPos.X, boxData.movementTimer.SimTimeLimitProgress);
+				popoutTurret.Pos.Y = Lerp(0, 1, startPos.Y, endPos.Y, boxData.movementTimer.SimTimeLimitProgress);
 				if boxData.movementSound:IsBeingPlayed() then
-					boxData.movementSound.Pos = boxData.actor.Pos;
+					boxData.movementSound.Pos = popoutTurret.Pos;
 				else
-					boxData.movementSound:Play(boxData.actor.Pos);
+					boxData.movementSound:Play(popoutTurret.Pos);
 				end
 			elseif boxData.movementTimer:IsPastSimTimeLimit() then
 				boxData.movementSound:Stop();

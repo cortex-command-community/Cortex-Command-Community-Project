@@ -2,49 +2,28 @@ function Create(self)
 	self.grenadeTableA = {};
 	self.grenadeTableB = {};
 	self.maxActiveGrenades = 12;
-
-	self.impactModePieSlice = nil;
-	self.bounceModePieSlice = nil;
-	self.remoteModePieSlice = nil;
-	self.removeGrenadesPieSlice = nil;
-	self.detonateGrenadesPieSlice = nil;
-end
-
-function OnAttach(self, newParent)
-	local rootParent = self:GetRootParent();
-	if IsActor(rootParent) and MovableMan:IsActor(rootParent) then
-		local subPieMenuPieSlice = ToActor(rootParent).PieMenu:GetFirstPieSliceByPresetName("Coalition Grenade Launcher Options");
-		if subPieMenuPieSlice ~= nil then
-			local grenadeLauncherSubPieMenu = subPieMenuPieSlice.SubPieMenu;
-			if grenadeLauncherSubPieMenu ~= nil then
-				self.impactModePieSlice = grenadeLauncherSubPieMenu:GetFirstPieSliceByPresetName("Coalition Grenade Launcher Impact Mode");
-				self.bounceModePieSlice = grenadeLauncherSubPieMenu:GetFirstPieSliceByPresetName("Coalition Grenade Launcher Bounce Mode");
-				self.remoteModePieSlice = grenadeLauncherSubPieMenu:GetFirstPieSliceByPresetName("Coalition Grenade Launcher Remote Mode");
-				self.removeGrenadesPieSlice = grenadeLauncherSubPieMenu:GetFirstPieSliceByPresetName("Coalition Grenade Launcher Remove Grenades");
-				self.detonateGrenadesPieSlice = grenadeLauncherSubPieMenu:GetFirstPieSliceByPresetName("Coalition Grenade Launcher Detonate Grenades");
-			end
-		end
-	end
 end
 
 function WhilePieMenuOpen(self, pieMenu)
-	local grenadeMode = self:GetStringValue("GrenadeMode");
-	if self.impactModePieSlice ~= nil then
-		self.impactModePieSlice.Enabled = grenadeMode ~= "Impact";
-	end
-	if self.bounceModePieSlice ~= nil then
-		self.bounceModePieSlice.Enabled = grenadeMode ~= "Bounce";
-	end
-	if self.remoteModePieSlice ~= nil then
-		self.remoteModePieSlice.Enabled = grenadeMode ~= "Remote";
-	end
-
-	local grenadeCount = self:GetNumberValue("CoalitionRemoteGrenades");
-	if self.removeGrenadesPieSlice ~= nil then
-		self.removeGrenadesPieSlice.Enabled = grenadeCount > 0;
-	end
-	if self.detonateGrenadesPieSlice ~= nil then
-		self.detonateGrenadesPieSlice.Enabled = grenadeCount > 0;
+	--The slices belong to the user's pie menu, which can replace them at any time, so they're looked up when needed instead of kept.
+	local optionsPieSlice = pieMenu:GetFirstPieSliceByPresetName("Coalition Grenade Launcher Options");
+	local optionsSubPieMenu = optionsPieSlice and optionsPieSlice.SubPieMenu;
+	if optionsSubPieMenu then
+		local grenadeMode = self:GetStringValue("GrenadeMode");
+		local grenadeCount = self:GetNumberValue("CoalitionRemoteGrenades");
+		local pieSlicesEnabled = {
+			["Coalition Grenade Launcher Impact Mode"] = grenadeMode ~= "Impact",
+			["Coalition Grenade Launcher Bounce Mode"] = grenadeMode ~= "Bounce",
+			["Coalition Grenade Launcher Remote Mode"] = grenadeMode ~= "Remote",
+			["Coalition Grenade Launcher Remove Grenades"] = grenadeCount > 0,
+			["Coalition Grenade Launcher Detonate Grenades"] = grenadeCount > 0
+		};
+		for presetName, enabled in pairs(pieSlicesEnabled) do
+			local pieSlice = optionsSubPieMenu:GetFirstPieSliceByPresetName(presetName);
+			if pieSlice then
+				pieSlice.Enabled = enabled;
+			end
+		end
 	end
 end
 

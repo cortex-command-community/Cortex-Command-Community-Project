@@ -174,7 +174,9 @@ function RefineryAssault:StartActivity(newGame)
 	-- Find stage 6 subcommander door
 	for mo in MovableMan.AddedActors do
 		if mo.PresetName == "Refinery Subcommander Door" then
-			self.stage6SubcommanderDoor = mo;
+			--A deleted MO's memory goes to the next MO of its class, so the door is kept by UniqueID, and its position by value since it may be gone by the time it's needed.
+			self.stage6SubcommanderDoorID = mo.UniqueID;
+			self.stage6SubcommanderDoorPos = Vector(mo.Pos.X, mo.Pos.Y);
 			mo.Team = 1;
 		end
 	end

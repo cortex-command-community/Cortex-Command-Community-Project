@@ -224,7 +224,6 @@ function ThreadedUpdate(self)
 		
 		if self.spawnAmount ~= 0 or self.manualTrigger then			
 			
-			MovableMan:AddActor(self.nextActor);
 			self.manualTrigger = false;
 			self.spawnAmount = self.spawnAmount == -1 and -1 or math.max(0, self.spawnAmount - 1);
 			
@@ -233,23 +232,25 @@ function ThreadedUpdate(self)
 				self:SetNumberValue("Deactivated", 1);
 			end
 			
-			ActorSpawnerFunctions.PrepareNewActor(self);
-			
-			self.shouldSendSpawnMessage = true;
+			self.shouldSpawnActor = true;
 			self:RequestSyncedUpdate();
 		end
 	end
 end
 
 function SyncedUpdate(self)
-	if self.shouldSendSpawnMessage then
+	--Adding and making actors can't happen while other threads may be looking at them.
+	if self.shouldSpawnActor then
+		self.shouldSpawnActor = false;
+
+		MovableMan:AddActor(self.nextActor);
+		ActorSpawnerFunctions.PrepareNewActor(self);
+
 		if self.useGlobalMessaging then
 			MovableMan:SendGlobalMessage(self.messageOnSpawn, self.spawnAmount);
 		else
 			self.Activity:SendMessage(self.messageOnSpawn, self.spawnAmount);
 		end
-
-		self.shouldSendSpawnMessage = false;
 	end
 end
 

@@ -60,7 +60,7 @@ function Update(self)
 	local actorCount = 0;
 	for i = 1, #self.actorTable do
 		local actor = MovableMan:FindObjectByUniqueID(self.actorTable[i]);
-		actor = actor and ToActor(actor);
+		actor = MovableMan:IsActor(actor) and ToActor(actor);
 		if actor then
 			if actor:NumberValueExists("RoninScrambler") and actor.Status < Actor.DYING then
 				actorCount = actorCount + 1;

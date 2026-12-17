@@ -42,8 +42,11 @@ function Update(self)
 		if self.healTimer:IsPastSimTimeLimit() then
 			self.visual.CurrentColor = self.visual.CurrentColor % #self.visual.Colors + 1;
 			self.healTimer:Reset();
-			for _, healTarget in pairs(self.healTargets) do
-				if healTarget and IsActor(healTarget) and (healTarget.Health < healTarget.MaxHealth or healTarget.WoundCount > 0) and healTarget.Vel.Largest < 10 then
+			--A deleted MO's memory goes to the next MO of its class, so the targets are kept by UniqueID and found again here.
+			for _, healTargetID in pairs(self.healTargets) do
+				local healTarget = MovableMan:FindObjectByUniqueID(healTargetID);
+				healTarget = MovableMan:IsActor(healTarget) and ToActor(healTarget);
+				if healTarget and (healTarget.Health < healTarget.MaxHealth or healTarget.WoundCount > 0) and healTarget.Vel.Largest < 10 then
 					local trace = SceneMan:ShortestDistance(self.Pos, healTarget.Pos, false);
 					if trace:MagnitudeIsLessThan(healRange + healTarget.Radius) and SceneMan:CastObstacleRay(self.Pos, trace, Vector(), Vector(), parent.ID, parent.IgnoresWhichTeam, rte.grassID, 5) < 0 then
 						healTarget.Health = math.min(healTarget.Health + self.healStrength, healTarget.MaxHealth);
@@ -68,7 +71,7 @@ function Update(self)
 					local trace = SceneMan:ShortestDistance(self.Pos, actor.Pos, false);
 					if trace:MagnitudeIsLessThan(healRange * 0.9 + actor.Radius) then
 						if SceneMan:CastObstacleRay(self.Pos, trace, Vector(), Vector(), parent.ID, parent.IgnoresWhichTeam, rte.airID, 3) < 0 then
-							table.insert(self.healTargets, actor);
+							table.insert(self.healTargets, actor.UniqueID);
 						end
 					end
 				end

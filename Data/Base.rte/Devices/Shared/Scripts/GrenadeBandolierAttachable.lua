@@ -176,7 +176,7 @@ function Destroy(self)
 		local bandolierAngularVel = self.AngularVel;
 		
 		local grenadePreviouslyHeldByRootParent = self.grenadePreviouslyHeldByRootParentID and MovableMan:FindObjectByUniqueID(self.grenadePreviouslyHeldByRootParentID);
-		if grenadePreviouslyHeldByRootParent and IsHeldDevice(grenadePreviouslyHeldByRootParent) and not ToHeldDevice(grenadePreviouslyHeldByRootParent):IsActivated() then
+		if MovableMan:ValidMO(grenadePreviouslyHeldByRootParent) and IsHeldDevice(grenadePreviouslyHeldByRootParent) and not ToHeldDevice(grenadePreviouslyHeldByRootParent):IsActivated() then
 			grenadePreviouslyHeldByRootParent.ToDelete = true;
 			self:modifyGrenadeCount(rootParent, 1);
 			

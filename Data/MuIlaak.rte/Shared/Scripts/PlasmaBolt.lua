@@ -21,7 +21,7 @@ function Create(self)
 			if moCheck ~= rte.NoMOID then
 				local actor = MovableMan:GetMOFromID(MovableMan:GetMOFromID(moCheck).RootID);
 				if actor and actor.Team ~= self.Team then
-					self.target = actor;
+					self.targetID = actor.UniqueID;
 					break;
 				end
 			end
@@ -41,12 +41,14 @@ end
 
 function Update(self)
 
-	if self.target ~= nil and self.target.ID ~= rte.NoMOID then
-		self.tPos = Vector(self.target.Pos.X, self.target.Pos.Y);
+	--A deleted MO's memory goes to the next MO of its class, so the target is kept by UniqueID and found again here.
+	local target = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
+	if target and target.ID ~= rte.NoMOID then
+		self.tPos = Vector(target.Pos.X, target.Pos.Y);
 		useAdjust = self.targetingAdjustmentAmount;
 		self.seekerDelay = 0;
 	else
-		self.target = nil;
+		self.targetID = nil;
 	end
 
 	if self.tPos ~= nil then

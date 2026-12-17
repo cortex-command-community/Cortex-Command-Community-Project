@@ -1,4 +1,6 @@
 function Create(self)
+	self.launchedMissiles = {};
+
 	self.fireVel = 50;
 	self.checkTimer = Timer();
 
@@ -105,6 +107,18 @@ function ThreadedUpdate(self)
 		if target and IsMOSRotating(target) then
 			missile:SetNumberValue("TargetID", target.ID);
 		end
-		MovableMan:AddParticle(missile);
+		table.insert(self.launchedMissiles, missile);
 	end
+
+	if #self.launchedMissiles > 0 then
+		self:RequestSyncedUpdate();
+	end
+end
+
+function SyncedUpdate(self)
+	--Adding objects changes lists that other threads may be looking at, so it can't happen in ThreadedUpdate.
+	for _, particle in ipairs(self.launchedMissiles) do
+		MovableMan:AddParticle(particle);
+	end
+	self.launchedMissiles = {};
 end

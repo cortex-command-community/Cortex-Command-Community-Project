@@ -125,10 +125,11 @@ function SharedBehaviors.BrainSearch(AI, Owner, Abort)
 		Owner:EquipNamedDevice(AI.PlayerPreferredHD, true);
 	end
 
+	--The search goes on over several frames, and a deleted MO's memory goes to the next MO of its class, so the brains are kept by UniqueID.
 	local Brains = {};
 	for Act in MovableMan.Actors do
 		if Act.Team ~= Owner.Team and Act:HasObjectInGroup("Brains") then
-			table.insert(Brains, Act);
+			table.insert(Brains, Act.UniqueID);
 		end
 	end
 
@@ -138,7 +139,7 @@ function SharedBehaviors.BrainSearch(AI, Owner, Abort)
 			if GmActiv:PlayerActive(player) and GmActiv:GetTeamOfPlayer(player) ~= Owner.Team then
 				local Act = GmActiv:GetPlayerBrain(player);
 				if Act and MovableMan:IsActor(Act) then
-					table.insert(Brains, Act);
+					table.insert(Brains, Act.UniqueID);
 				end
 			end
 		end
@@ -146,15 +147,17 @@ function SharedBehaviors.BrainSearch(AI, Owner, Abort)
 
 	if #Brains > 0 then
 		if #Brains == 1 then
-			if MovableMan:IsActor(Brains[1]) then
+			local Brain = MovableMan:FindObjectByUniqueID(Brains[1]);
+			if MovableMan:IsActor(Brain) then
 				Owner:ClearAIWaypoints();
-				Owner:AddAIMOWaypoint(Brains[1]);
+				Owner:AddAIMOWaypoint(Brain);
 				AI:CreateGoToBehavior(Owner);
 			end
 		else	-- lobotomy test
-			local ClosestBrain;
+			local closestBrainID;
 			local minDist = math.huge;
-			for _, Act in pairs(Brains) do
+			for _, brainID in pairs(Brains) do
+				local Act = MovableMan:FindObjectByUniqueID(brainID);
 				-- measure how easy the path to the destination is to traverse
 				if MovableMan:IsActor(Act) then
 					Owner:ClearAIWaypoints();
@@ -209,13 +212,14 @@ function SharedBehaviors.BrainSearch(AI, Owner, Abort)
 					local score = pathLength * 0.55 + math.floor(pathObstMaxHeight/27) * 8;
 					if score < minDist then
 						minDist = score;
-						ClosestBrain = Act;
+						closestBrainID = brainID;
 					end
 				end
 			end
 
 			--Owner:ClearAIWaypoints(); -- this part freezes the script when facing the opposing brain
 
+			local ClosestBrain = closestBrainID and MovableMan:FindObjectByUniqueID(closestBrainID);
 			if MovableMan:IsActor(ClosestBrain) then
 				Owner:ClearAIWaypoints(); -- moving the function here fixes it (4zK)
 				Owner:AddAIMOWaypoint(ClosestBrain);
@@ -615,7 +619,7 @@ function SharedBehaviors.GoToWpt(AI, Owner, Abort)
 						-- WTF is the following code for? It causes us to idle and do nothing forever??
 						if Owner.MOMoveTarget.Team == Owner.Team then
 							if Trace.Largest > Owner.Height * 0.3 + (Owner.MOMoveTarget.Height or 100) * 0.3 then
-								Waypoint.Pos = Owner.MOMoveTarget.Pos;
+								Waypoint.Pos = Vector(Owner.MOMoveTarget.Pos.X, Owner.MOMoveTarget.Pos.Y); -- Pos is a reference into the target, so it's copied to outlive it
 							else	-- arrived
 								if not AI.flying then
 									while true do
@@ -643,7 +647,7 @@ function SharedBehaviors.GoToWpt(AI, Owner, Abort)
 								end
 							end
 						elseif Trace.Largest < Owner.Height * 0.33 + (Owner.MOMoveTarget.Height or 100) * 0.33 then -- enemy MO
-							Waypoint.Pos = Owner.MOMoveTarget.Pos;
+							Waypoint.Pos = Vector(Owner.MOMoveTarget.Pos.X, Owner.MOMoveTarget.Pos.Y); -- Pos is a reference into the target, so it's copied to outlive it
 						end
 					end
 

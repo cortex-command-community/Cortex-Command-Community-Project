@@ -1,4 +1,9 @@
 function Explode(self)
+	if self.exploded then
+		return;
+	end
+	self.exploded = true;
+
 	--TODO: Add wounds through Lua like the other disintegrator weapons
 	local particleCount = 13;
 	for i = 1, particleCount do
@@ -70,7 +75,9 @@ end
 
 function ThreadedUpdate(self)
 	if self.detTimer:IsPastSimMS(self.detDelay) then
-		Explode(self);
+		--Exploding makes and removes objects, so it can't happen while other threads may be looking at them.
+		self.detonated = true;
+		self:RequestSyncedUpdate();
 	else
 		local moid = SceneMan:CastMORay(self.Pos, self.Vel * rte.PxTravelledPerFrame, rte.NoMOID, self.Team, rte.airID, true, 1);
 		if moid ~= rte.NoMOID then
@@ -120,7 +127,8 @@ function ThreadedUpdate(self)
 end
 
 function SyncedUpdate(self)
-	if self.connectableParticles then
+	--Only a hit sets off the connected projectiles, running out of time doesn't.
+	if self.hitTarget and self.connectableParticles then
 		for _, particleID in pairs(self.connectableParticles) do
 			local particle = MovableMan:FindObjectByUniqueID(particleID);
 			if MovableMan:ValidMO(particle) then
@@ -130,5 +138,7 @@ function SyncedUpdate(self)
 		end
 	end
 
-	Explode(self)
+	if self.hitTarget or self.detonated then
+		Explode(self);
+	end
 end

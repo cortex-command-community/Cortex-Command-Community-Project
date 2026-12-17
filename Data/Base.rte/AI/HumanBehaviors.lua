@@ -22,6 +22,7 @@ end
 -- brains and snipers spot targets by casting rays at all nearby enemy actors
 function HumanBehaviors.CheckEnemyLOS(AI, Owner, Skill)
 	if not AI.Enemies then	-- add all enemy actors on our screen to a table and check LOS to them, one per frame
+		--A deleted MO's memory goes to the next MO of its class, so the enemies are kept by UniqueID.
 		AI.Enemies = {};
 		local box = Box();
 		local skillFactor = (0.4 + Skill * 0.005);
@@ -30,14 +31,15 @@ function HumanBehaviors.CheckEnemyLOS(AI, Owner, Skill)
 		box.Height = FrameMan.PlayerScreenHeight * skillFactor;
 		for Act in MovableMan:GetMOsInBox(box, Owner.Team, true) do
 			if IsActor(Act) and not AI.isPlayerOwned or not SceneMan:IsUnseen(Act.Pos.X, Act.Pos.Y, Owner.Team) then	-- AI-teams ignore the fog
-				table.insert(AI.Enemies, Act);
+				table.insert(AI.Enemies, Act.UniqueID);
 			end
 		end
 
 		return HumanBehaviors.LookForTargets(AI, Owner, Skill); -- cast rays like normal actors occasionally
 	else
-		local Enemy = table.remove(AI.Enemies);
-		if Enemy then
+		local enemyID = table.remove(AI.Enemies);
+		if enemyID then
+			local Enemy = MovableMan:FindObjectByUniqueID(enemyID);
 			if MovableMan:ValidMO(Enemy) then
 				local Origin;
 				if Owner.EquippedItem and AI.deviceState == AHuman.AIMING then
@@ -580,23 +582,28 @@ function HumanBehaviors.WeaponSearch(AI, Owner, Abort)
 		maxSearchDistance = maxSearchDistance * 0.6;
 	end
 	
-	local devices = {};
-	local mosSearched = 0;
+	--The search goes on over several frames, and a deleted MO's memory goes to the next MO of its class, so the objects are kept by UniqueID.
+	local nearbyObjectIDs = {};
 	for movableObject in MovableMan:GetMOsInRadius(Owner.Pos, maxSearchDistance, -1, true) do
-		mosSearched = mosSearched + 1;
+		table.insert(nearbyObjectIDs, movableObject.UniqueID);
+	end
+
+	local devices = {};
+	for mosSearched, nearbyObjectID in ipairs(nearbyObjectIDs) do
 		if mosSearched % 30 == 0 then
 			local _ai, _ownr, _abrt = coroutine.yield();
 			if _abrt then return true end
 		end
 		
+		local movableObject = MovableMan:FindObjectByUniqueID(nearbyObjectID);
 		if MovableMan:ValidMO(movableObject) and IsHeldDevice(movableObject) then
 			local device = ToHeldDevice(movableObject);
 			if device:IsPickupableBy(Owner) and (Owner.FGArm or device:IsOneHanded()) and not device:IsActivated() and device.Vel.Largest < 3 and not SceneMan:IsUnseen(device.Pos.X, device.Pos.Y, Owner.Team) then
 				local distanceToDevice = SceneMan:ShortestDistance(Owner.Pos, device.Pos, SceneMan.SceneWrapsX or SceneMan.SceneWrapsY);
 				if distanceToDevice:MagnitudeIsGreaterThan(Owner.Radius * 0.75) then
-					table.insert(devices, { device = device, distance = distanceToDevice });
+					table.insert(devices, { deviceID = device.UniqueID, distance = distanceToDevice });
 				else
-					devices = {{ device = device, distance = distanceToDevice }};
+					devices = {{ deviceID = device.UniqueID, distance = distanceToDevice }};
 					break;
 				end
 			end
@@ -613,8 +620,9 @@ function HumanBehaviors.WeaponSearch(AI, Owner, Abort)
 		local searchesRemaining = #devices;
 		local devicesToPickUp = {};
 		for _, deviceEntry in pairs(devices) do
-			local device = deviceEntry.device;
+			local device = MovableMan:FindObjectByUniqueID(deviceEntry.deviceID);
 			if MovableMan:ValidMO(device) then
+				device = ToHeldDevice(device);
 				local pathMultiplier = 1;
 				if device:HasObjectInGroup("Weapons - Primary") or device:HasObjectInGroup("Weapons - Heavy") then
 					pathMultiplier = 0.4; -- prioritize primary or heavy weapons
@@ -730,9 +738,9 @@ function HumanBehaviors.ToolSearch(AI, Owner, Abort)
 			if device:IsPickupableBy(Owner) and not device:IsActivated() and device.Vel.Largest < 3 and not SceneMan:IsUnseen(device.Pos.X, device.Pos.Y, Owner.Team) and device:HasObjectInGroup("Tools - Diggers") then
 				local distanceToDevice = SceneMan:ShortestDistance(Owner.Pos, device.Pos, SceneMan.SceneWrapsX or SceneMan.SceneWrapsY);
 				if distanceToDevice:MagnitudeIsGreaterThan(20) then
-					table.insert(devices, { device = device, distance = distanceToDevice });
+					table.insert(devices, { deviceID = device.UniqueID, distance = distanceToDevice });
 				else
-					devices = {{ device = device, distance = distanceToDevice }};
+					devices = {{ deviceID = device.UniqueID, distance = distanceToDevice }};
 					break;
 				end
 			end
@@ -751,8 +759,9 @@ function HumanBehaviors.ToolSearch(AI, Owner, Abort)
 		local searchesRemaining = #devices;
 		local devicesToPickUp = {};
 		for _, deviceEntry in pairs(devices) do
-			local device = deviceEntry.device;
+			local device = MovableMan:FindObjectByUniqueID(deviceEntry.deviceID);
 			if MovableMan:ValidMO(device) then
+				device = ToHeldDevice(device);
 				local deviceId = device.UniqueID;
 				SceneMan.Scene:CalculatePathAsync(
 					function(pathRequest)
@@ -1367,9 +1376,10 @@ function HumanBehaviors.ThrowTarget(AI, Owner, Abort)
 		else
 			if scan < 1 then
 				if IsADoor(target) and ToADoor(target).Door then
-					AimPoint = ToADoor(target).Door.Pos;
+					--Pos is a reference into the object, so it's copied to outlive it.
+					AimPoint = Vector(ToADoor(target).Door.Pos.X, ToADoor(target).Door.Pos.Y);
 				else
-					AimPoint = target.Pos; -- look for the center
+					AimPoint = Vector(target.Pos.X, target.Pos.Y); -- look for the center
 					if target.EyePos then
 						AimPoint = (AimPoint + target.EyePos) / 2;
 					end
@@ -1404,7 +1414,7 @@ function HumanBehaviors.ThrowTarget(AI, Owner, Abort)
 
 							local Legs = IsAHuman(target) and (ToAHuman(target).FGLeg or ToAHuman(target).BGLeg); -- the legs
 							if Legs then
-								AimPoint = Legs.Pos;
+								AimPoint = Vector(Legs.Pos.X, Legs.Pos.Y);
 								Dist = SceneMan:ShortestDistance(Owner.EyePos, AimPoint, false);
 								ID = SceneMan:CastMORay(Owner.EyePos, Dist, Owner.ID, Owner.IgnoresWhichTeam, rte.grassID, false, 3);
 							end
@@ -1426,14 +1436,14 @@ function HumanBehaviors.ThrowTarget(AI, Owner, Abort)
 									AI.TargetUniqueID = MO.UniqueID;
 									local Legs = MO.FGLeg or MO.BGLeg; -- the legs
 									if Legs then
-										AimPoint = Legs.Pos;
+										AimPoint = Vector(Legs.Pos.X, Legs.Pos.Y);
 									end
 								elseif MO.ClassName == "ACrab" then
 									MO = ToACrab(MO);
 									AI.TargetUniqueID = MO.UniqueID;
 									local Legs = MO.LeftFGLeg or MO.RightFGLeg or MO.LeftBGLeg or MO.RightFGLeg; -- the legs
 									if Legs then
-										AimPoint = Legs.Pos;
+										AimPoint = Vector(Legs.Pos.X, Legs.Pos.Y);
 									end
 								elseif MO.ClassName == "ACRocket" then
 									AI.TargetUniqueID = MO.UniqueID;
@@ -1704,7 +1714,6 @@ function HumanBehaviors.ShootArea(AI, Owner, Abort)
 	local aim;
 	local PrjDat = SharedBehaviors.GetProjectileData(Owner);
 	local Dist = SceneMan:ShortestDistance(Owner.EquippedItem.Pos, AimPoint, false);
-	local Weapon = ToHDFirearm(Owner.EquippedItem);
 
 	-- uncomment these to get the range of the weapon
 	--ConsoleMan:PrintString(Owner.EquippedItem.PresetName .. " range = " .. PrjDat.rng .. " px");
@@ -1725,7 +1734,7 @@ function HumanBehaviors.ShootArea(AI, Owner, Abort)
 			AI.deviceState = AHuman.AIMING;
 			AI.Ctrl.AnalogAim = Vector(1,0):RadRotate(aim+aimError+RangeRand(-0.02, 0.02)*AI.aimSkill);
 			if ShootTimer:IsPastSimMS(aimTime) then
-				if Weapon.FullAuto then
+				if ToHDFirearm(Owner.EquippedItem).FullAuto then
 					AI.fire = true;
 				else
 					ShootTimer:Reset();

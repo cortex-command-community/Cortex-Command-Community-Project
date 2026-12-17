@@ -70,7 +70,8 @@ function Siege:StartActivity()
 		-- Look for a brain among actors created by the deployments
 		for actor in MovableMan.AddedActors do
 			if actor.Team == self.PlayerTeam and actor:IsInGroup("Brains") then
-				playerBrainsLocation = actor.Pos;
+				--Pos is a reference into the brain, so it's copied to still be there once the brain isn't.
+				playerBrainsLocation = Vector(actor.Pos.X, actor.Pos.Y);
 				break;
 			end
 		end
@@ -334,7 +335,7 @@ function Siege:UpdateActivity()
 				if Brain then
 					players = players + 1;
 					self:SetObservationTarget(Brain.Pos, player);
-					self.BrainLocations = Brain.Pos;
+					self.BrainLocations = Vector(Brain.Pos.X, Brain.Pos.Y);
 					-- self:AddObjectivePoint("Protect!", Brain.AboveHUDPos, self.PlayerTeam, GameActivity.ARROWDOWN);
 				else
 					self:ResetMessageTimer(player);

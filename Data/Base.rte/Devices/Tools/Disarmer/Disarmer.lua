@@ -30,7 +30,7 @@ function Update(self)
 				--A deleted object's memory goes to the next object of its class, so the targets are found again by their UniqueIDs instead of kept.
 				for i, targetID in pairs(self.targetTable) do
 					local target = MovableMan:FindObjectByUniqueID(targetID);
-					if target and IsMOSRotating(target) and SceneMan:ShortestDistance(self.MuzzlePos, target.Pos, SceneMan.SceneWrapsX):MagnitudeIsLessThan(self.disarmRange + 5) then
+					if MovableMan:IsParticle(target) and IsMOSRotating(target) and SceneMan:ShortestDistance(self.MuzzlePos, target.Pos, SceneMan.SceneWrapsX):MagnitudeIsLessThan(self.disarmRange + 5) then
 						targetCount = targetCount + 1;
 						local detectPar = CreateMOPixel("Disarmer Detection Particle ".. (self.actionPhase == self.disarmTicks and "Safe" or "Neutral"));
 						detectPar.Pos = target.Pos;

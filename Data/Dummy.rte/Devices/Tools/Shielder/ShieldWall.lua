@@ -1,23 +1,23 @@
 function Create(self)
-	self.glow = CreateMOPixel("Shielder Wall Glow", "Dummy.rte");
-	self.glow.Pos = self.Pos;
-	self.glow.EffectRotAngle = self.RotAngle;
-	MovableMan:AddParticle(self.glow);
-	self.glowID = self.glow.UniqueID;
+	local glow = CreateMOPixel("Shielder Wall Glow", "Dummy.rte");
+	glow.Pos = self.Pos;
+	glow.EffectRotAngle = self.RotAngle;
+	MovableMan:AddParticle(glow);
+	self.glowID = glow.UniqueID;
 
 	self.AngularVel = 0;
 	self.baseLifetime = self.Lifetime;
 end
 
 function Update(self)
-	if self.glow and self.glow.UniqueID == self.glowID then
-		self.glow.Pos = self.Pos;
+	--A deleted MO's memory goes to the next MO of its class, so the glow is kept by UniqueID and found again here.
+	local glow = MovableMan:FindObjectByUniqueID(self.glowID);
+	if glow then
+		glow.Pos = self.Pos;
 		if self.AngularVel ~= 0 then
-			self.glow.EffectRotAngle = self.RotAngle;
+			glow.EffectRotAngle = self.RotAngle;
 		end
 		--To-do: add flicker
-	else
-		self.glow = nil;
 	end
 
 	self.AngularVel = 0;
@@ -34,7 +34,8 @@ function Update(self)
 end
 
 function Destroy(self)
-	if self.glow then
-		self.glow.ToDelete = true;
+	local glow = MovableMan:FindObjectByUniqueID(self.glowID);
+	if glow then
+		glow.ToDelete = true;
 	end
 end

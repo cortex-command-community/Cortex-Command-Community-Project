@@ -1,4 +1,6 @@
 function Create(self)
+	self.incendiaryBulletParticles = {};
+
 	self.fire = CreatePEmitter("Flame Hurt Short");
 	self.smokeTwirlCounter = math.random() < 0.5 and math.pi or 0;	
 
@@ -27,7 +29,7 @@ function ThreadedUpdate(self)
 	particle.GlobalAccScalar = -math.random();
 	particle.Team = self.Team;
 	particle.IgnoresTeamHits = true;
-	MovableMan:AddParticle(particle);
+	table.insert(self.incendiaryBulletParticles, particle);
 
 	if self.deviationTimer:IsPastSimMS(self.deviationDelay) then
 		self.deviationTimer:Reset()
@@ -48,7 +50,7 @@ function ThreadedUpdate(self)
 		effect.Vel = self.Vel * 0.1 + Vector(1, math.sin(self.smokeTwirlCounter) + RangeRand(-0.1, 0.1)):RadRotate(self.Vel.AbsRadAngle);
 
 		self.smokeTwirlCounter = self.smokeTwirlCounter + RangeRand(-0.2, 0.4);
-		MovableMan:AddParticle(effect);
+		table.insert(self.incendiaryBulletParticles, effect);
 	end
 	
 	if self.ToDelete then
@@ -60,9 +62,21 @@ function ThreadedUpdate(self)
 			if obstacleRay >= 0 and self.fire then
 				self.fire.Pos = hitPos;
 				self.fire.Vel = Vector(self.Vel.X, self.Vel.Y):SetMagnitude(skipPx);
-				MovableMan:AddParticle(self.fire);
+				table.insert(self.incendiaryBulletParticles, self.fire);
 				self.fire = nil;
 			end
 		end
-	end	
+	end
+
+	if #self.incendiaryBulletParticles > 0 then
+		self:RequestSyncedUpdate();
+	end
+end
+
+function SyncedUpdate(self)
+	--Adding objects changes lists that other threads may be looking at, so it can't happen in ThreadedUpdate.
+	for _, particle in ipairs(self.incendiaryBulletParticles) do
+		MovableMan:AddParticle(particle);
+	end
+	self.incendiaryBulletParticles = {};
 end
