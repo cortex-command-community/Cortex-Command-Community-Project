@@ -56,6 +56,7 @@ void Activity::Clear() {
 		m_TeamFundsShare[player] = 1.0F;
 		m_FundsContribution[player] = 0;
 		m_Brain[player] = 0;
+		m_BrainUniqueID[player] = 0;
 		m_HadBrain[player] = false;
 		m_BrainEvacuated[player] = false;
 		m_ControlledActor[player] = 0;
@@ -113,6 +114,7 @@ int Activity::Create(const Activity& reference) {
 		m_IsHuman[player] = reference.m_IsHuman[player];
 		m_PlayerScreen[player] = reference.m_PlayerScreen[player];
 		m_Brain[player] = reference.m_Brain[player];
+		m_BrainUniqueID[player] = reference.m_BrainUniqueID[player];
 		m_HadBrain[player] = reference.m_HadBrain[player];
 		m_BrainEvacuated[player] = reference.m_BrainEvacuated[player];
 		m_ViewState[player] = reference.m_ViewState[player];
@@ -596,6 +598,7 @@ void Activity::SetPlayerBrain(Actor* newBrain, int player) {
 		m_HadBrain[player] = true;
 	}
 	m_Brain[player] = newBrain;
+	m_BrainUniqueID[player] = newBrain ? newBrain->GetUniqueID() : 0;
 }
 
 bool Activity::AnyBrainWasEvacuated() const {

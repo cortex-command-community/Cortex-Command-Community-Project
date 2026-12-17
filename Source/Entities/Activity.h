@@ -614,6 +614,7 @@ namespace RTE {
 		float m_FundsContribution[Players::MaxPlayerCount]; //!< How much this player contributed to his team's funds at the start of the Activity.
 
 		Actor* m_Brain[Players::MaxPlayerCount]; //!< The Brain of each player. Not owned!
+		int64_t m_BrainUniqueID[Players::MaxPlayerCount]; //!< The unique IDs of the Actors in m_Brain, for telling whether they still exist.
 		bool m_HadBrain[Players::MaxPlayerCount]; //!< Whether each player has yet had a Brain. If not, then their Activity doesn't end if no brain is found.
 		bool m_BrainEvacuated[Players::MaxPlayerCount]; //!< Whether a player has evacuated his Brain into orbit.
 

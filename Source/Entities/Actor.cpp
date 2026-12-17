@@ -1098,6 +1098,11 @@ void Actor::OnNewMovePath() {
 }
 
 void Actor::PreControllerUpdate() {
+	// The MO we're following may have been deleted since the last update, and both path updates and AI scripts use it before this actor gets to its own update.
+	if (m_pMOMoveTarget && !g_MovableMan.ValidMO(m_pMOMoveTarget)) {
+		m_pMOMoveTarget = nullptr;
+	}
+
 	if (m_PathRequest && m_PathRequest->complete) {
 		m_MovePath = const_cast<std::list<Vector>&>(m_PathRequest->path);
 		m_PathRequest.reset();

@@ -73,6 +73,10 @@ namespace RTE {
 
 		/// Resets the entire SoundContainer, including its inherited members, to their default settings or values.
 		void Reset() override {
+			// This also happens right before destruction to ones that are members of something else, after which their playing channels are no longer known.
+			if (!m_PlayingChannels.empty()) {
+				g_AudioMan.DetachSoundContainerPlayingChannels(this);
+			}
 			Clear();
 			Entity::Reset();
 		}

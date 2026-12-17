@@ -177,6 +177,8 @@ void Arm::Update() {
 	bool armHasParent = IsAttached();
 	if (!armHasParent) {
 		RemoveAttachable(m_HeldDevice, true, false);
+		// Nothing tells a detached Arm when the HeldDevice it was supporting is deleted.
+		m_HeldDeviceThisArmIsTryingToSupport = nullptr;
 	} else {
 		m_AngularVel = 0.0F;
 	}
