@@ -68,8 +68,9 @@ function SharedBehaviors.ProcessAlarmEvent(AI, Owner)
 						local FoundMO = MovableMan:GetMOFromID(ID);
 						if FoundMO then
 							FoundMO = FoundMO:GetRootParent();
+							FoundMO = IsAHuman(FoundMO) and ToAHuman(FoundMO) or IsACrab(FoundMO) and ToACrab(FoundMO) or nil;
 
-							if not FoundMO.EquippedItem or not FoundMO.EquippedItem:HasObjectInGroup("Weapons - Explosive") then
+							if not FoundMO or not FoundMO.EquippedItem or not FoundMO.EquippedItem:HasObjectInGroup("Weapons - Explosive") then
 								FoundMO = nil; -- don't shoot at without weapons or actors using tools
 							end
 

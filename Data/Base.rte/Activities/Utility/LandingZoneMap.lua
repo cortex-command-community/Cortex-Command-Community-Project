@@ -326,8 +326,10 @@ function LandingZoneMap.UpdateEnemies(self)
 					end
 
 					local viewRange = FrameMan.PlayerScreenWidth * 0.5 + Act.AimDistance + 100; -- DropShip radius is ~100
-					if Act.EquippedItem then
-						viewRange = viewRange + Act.EquippedItem.SharpLength; -- add the SharpLength of any weapon
+					local ArmedAct = IsAHuman(Act) and ToAHuman(Act) or IsACrab(Act) and ToACrab(Act);
+					local Weapon = ArmedAct and ArmedAct.EquippedItem;
+					if Weapon and IsHeldDevice(Weapon) then
+						viewRange = viewRange + ToHeldDevice(Weapon).SharpLength; -- add the SharpLength of any weapon
 					end
 
 					viewRange = math.ceil(viewRange/self.offsetLZ) * self.offsetLZ; -- round

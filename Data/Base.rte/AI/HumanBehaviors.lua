@@ -30,7 +30,7 @@ function HumanBehaviors.CheckEnemyLOS(AI, Owner, Skill)
 		box.Width = FrameMan.PlayerScreenWidth * skillFactor;
 		box.Height = FrameMan.PlayerScreenHeight * skillFactor;
 		for Act in MovableMan:GetMOsInBox(box, Owner.Team, true) do
-			if IsActor(Act) and not AI.isPlayerOwned or not SceneMan:IsUnseen(Act.Pos.X, Act.Pos.Y, Owner.Team) then	-- AI-teams ignore the fog
+			if IsActor(Act) and (not AI.isPlayerOwned or not SceneMan:IsUnseen(Act.Pos.X, Act.Pos.Y, Owner.Team)) then	-- AI-teams ignore the fog
 				table.insert(AI.Enemies, Act.UniqueID);
 			end
 		end
@@ -80,7 +80,8 @@ function HumanBehaviors.CheckEnemyLOS(AI, Owner, Skill)
 				end
 
 				-- no LOS to the body, cast at head
-				if Enemy.EyePos and (not AI.isPlayerOwned or not SceneMan:IsUnseen(Enemy.EyePos.X, Enemy.EyePos.Y, Owner.Team)) then	-- AI-teams ignore the fog
+				Enemy = IsActor(Enemy) and ToActor(Enemy);
+				if Enemy and (not AI.isPlayerOwned or not SceneMan:IsUnseen(Enemy.EyePos.X, Enemy.EyePos.Y, Owner.Team)) then	-- AI-teams ignore the fog
 					local Dist = SceneMan:ShortestDistance(Owner.ViewPoint, Enemy.EyePos, false);
 					if (math.abs(Dist.X) < FrameMan.PlayerScreenWidth * 0.52) and (math.abs(Dist.Y) < FrameMan.PlayerScreenHeight * 0.52) then
 						local Trace = SceneMan:ShortestDistance(Origin, Enemy.EyePos, false);
