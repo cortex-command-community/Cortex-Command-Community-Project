@@ -1,6 +1,6 @@
 function OnMessage(self, message, object)
 	if message == "Refinery_DockConsoleOrderSuccess" then
-		self.lastOrderSuccess = object;
+		self.lastOrderSuccess = true;
 	end
 end
 
@@ -149,6 +149,7 @@ function SyncedUpdate(self)
 						
 						-- Finally, we make our order table see ask if the Activity can deliver this to one of our chosen docks
 						if finalOrder then
+							self.lastOrderSuccess = nil;
 							local dockNum = self.assignedDocks[1];
 							
 							local activityOrder = {self.UniqueID, dockNum, finalOrder};

@@ -295,6 +295,15 @@ function ThreadedUpdateAI(self)
 		self.StuckTimer:Reset();
 	-- If we are hopelessly stuck, self destruct
 	elseif self.AIMode == Actor.AIMODE_SCUTTLE or self.StuckTimer:IsPastSimMS(40000) then
+		self.rocketAIScuttle = true;
+		self:RequestSyncedUpdate();
+	end
+end
+
+function SyncedUpdate(self)
+	--Gibbing makes and removes objects, so it can't happen while other threads may be looking at them.
+	if self.rocketAIScuttle then
+		self.rocketAIScuttle = nil;
 		self:GibThis();
 	end
 end

@@ -4,7 +4,7 @@ function Create(self)
 end
 
 function OnCollideWithMO(self, mo, rootMO)
-	if not self.target then
+	if not self.targetID then
 		local trajectoryScalar = math.abs(math.cos(self.RotAngle - self.Vel.AbsRadAngle));
 
 		local dots = math.sqrt(self.PrevVel.Magnitude);
@@ -16,12 +16,13 @@ function OnCollideWithMO(self, mo, rootMO)
 				local foundMO = MovableMan:GetMOFromID(checkPix);
 				if self.Mass * self.PrevVel.Magnitude * self.Sharpness > foundMO.Material.StructuralIntegrity then
 					checkPos = checkPos + SceneMan:ShortestDistance(checkPos, self.PrevPos, SceneMan.SceneWrapsX):SetMagnitude(self.width * 0.5);
-					self.target = ToMOSRotating(foundMO);
-					local dist = SceneMan:ShortestDistance(self.target.Pos, checkPos, SceneMan.SceneWrapsX);
-					local stickOffset = Vector(dist.X * self.target.FlipFactor, dist.Y):RadRotate(-self.target.RotAngle * self.target.FlipFactor);
+					local target = ToMOSRotating(foundMO);
+					self.targetID = target.UniqueID;
+					local dist = SceneMan:ShortestDistance(target.Pos, checkPos, SceneMan.SceneWrapsX);
+					local stickOffset = Vector(dist.X * target.FlipFactor, dist.Y):RadRotate(-target.RotAngle * target.FlipFactor);
 
-					local woundName = self.target:GetEntryWoundPresetName();
-					local damageMultiplier = math.sqrt(self.target.WoundDamageMultiplier) + self.WoundDamageMultiplier;
+					local woundName = target:GetEntryWoundPresetName();
+					local damageMultiplier = math.sqrt(target.WoundDamageMultiplier) + self.WoundDamageMultiplier;
 					if woundName ~= "" then
 						local wound = CreateAEmitter(woundName);
 						wound.EmitCountLimit = math.ceil(wound.EmitCountLimit * 0.5);
@@ -33,14 +34,14 @@ function OnCollideWithMO(self, mo, rootMO)
 							em.MinVelocity = em.MinVelocity * 0.5;
 						end
 						wound.InheritedRotAngleOffset = stickOffset.AbsRadAngle;
-						self.target:AddWound(wound, Vector(stickOffset.X, stickOffset.Y):SetMagnitude(stickOffset.Magnitude - self.width * 0.5), math.random() < 0.5);
+						target:AddWound(wound, Vector(stickOffset.X, stickOffset.Y):SetMagnitude(stickOffset.Magnitude - self.width * 0.5), math.random() < 0.5);
 					end
-					self.Team = self.target.Team;
-					self.InheritsHFlipped = (self.HFlipped == self.target.HFlipped) and 1 or -1;
-					self.DrawAfterParent = math.random() * self.target.Radius < self.Radius;
+					self.Team = target.Team;
+					self.InheritsHFlipped = (self.HFlipped == target.HFlipped) and 1 or -1;
+					self.DrawAfterParent = math.random() * target.Radius < self.Radius;
 
-					self.InheritedRotAngleOffset = (self.PrevRotAngle - self.target.RotAngle) * self.target.FlipFactor;
-					self.target:AddAttachable(self:Clone(), stickOffset);
+					self.InheritedRotAngleOffset = (self.PrevRotAngle - target.RotAngle) * target.FlipFactor;
+					target:AddAttachable(self:Clone(), stickOffset);
 					self.ToDelete = true;
 				end
 				break;
@@ -49,5 +50,5 @@ function OnCollideWithMO(self, mo, rootMO)
 	end
 end
 function OnAttach(self, parent)
-	self.target = parent;
+	self.targetID = parent.UniqueID;
 end

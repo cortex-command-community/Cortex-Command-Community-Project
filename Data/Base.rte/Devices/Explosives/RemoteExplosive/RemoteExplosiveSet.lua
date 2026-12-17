@@ -30,8 +30,7 @@ function ThreadedUpdate(self)
 	elseif self.Sharpness == 1 then
 		self.ToDelete = true;
 	elseif self.Sharpness == 2 then	--Explode
-		self.Vel = Vector(10, 0):RadRotate(self.RotAngle);
-		self:GibThis();
+		self:RequestSyncedUpdate();
 	end
 
 	RemoteExplosiveStick(self);
@@ -52,6 +51,14 @@ function ThreadedUpdate(self)
 		end
 	else
 		self.blinkTimer:Reset();
+	end
+end
+
+function SyncedUpdate(self)
+	--Gibbing makes and removes objects, so it can't happen while other threads may be looking at them.
+	if self.Sharpness == 2 then
+		self.Vel = Vector(10, 0):RadRotate(self.RotAngle);
+		self:GibThis();
 	end
 end
 
@@ -76,9 +83,10 @@ function RemoteExplosiveStick(self)
 			local checkPix = SceneMan:GetMOIDPixel(checkPos.X, checkPos.Y);
 			if checkPix ~= rte.NoMOID and MovableMan:GetMOFromID(checkPix).RootID ~= self.userID then
 				checkPos = checkPos + SceneMan:ShortestDistance(checkPos, self.Pos, SceneMan.SceneWrapsX):SetMagnitude(ToMOSprite(self):GetSpriteWidth() * 0.5 - 1);
-				self.target = ToMOSRotating(MovableMan:GetMOFromID(checkPix));
-				self.stickPosition = SceneMan:ShortestDistance(self.target.Pos, checkPos, SceneMan.SceneWrapsX);
-				self.stickRotation = self.target.RotAngle;
+				local target = MovableMan:GetMOFromID(checkPix);
+				self.targetID = target.UniqueID;
+				self.stickPosition = SceneMan:ShortestDistance(target.Pos, checkPos, SceneMan.SceneWrapsX);
+				self.stickRotation = target.RotAngle;
 				self.stickDirection = self.RotAngle;
 
 				if self.activateSound then
@@ -106,9 +114,11 @@ function RemoteExplosiveStick(self)
 		self.Vel = Vector();
 		self.AngularVel = 0;
 		if self.actionPhase == 1 then
-			if self.target and self.target.ID ~= rte.NoMOID and not self.target.ToDelete then
-				self.Pos = self.target.Pos + Vector(self.stickPosition.X, self.stickPosition.Y):RadRotate(self.target.RotAngle - self.stickRotation);
-				self.RotAngle = self.stickDirection + (self.target.RotAngle - self.stickRotation);
+			--A deleted object's memory goes to the next object of its class, so what this is stuck to is found again by its UniqueID instead of kept.
+			local target = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
+			if target and target.ID ~= rte.NoMOID and not target.ToDelete then
+				self.Pos = target.Pos + Vector(self.stickPosition.X, self.stickPosition.Y):RadRotate(target.RotAngle - self.stickRotation);
+				self.RotAngle = self.stickDirection + (target.RotAngle - self.stickRotation);
 				self.PinStrength = 1000;
 				self.Vel = Vector();
 			else

@@ -1,4 +1,6 @@
 function Create(self)
+	self.fireBombParticles = {};
+
 	self.detonationDelay = self.Lifetime - 20;
 
 	self.lifeTimer = Timer();
@@ -13,7 +15,8 @@ end
 
 function ThreadedUpdate(self)
 	if MovableMan:IsParticle(self) and self.lifeTimer:IsPastSimMS(self.detonationDelay) then
-		self:GibThis();
+		self.fireBombGibThisPending = true;
+		self:RequestSyncedUpdate();
 	else
 		if self.emitTimerA:IsPastSimMS(40) then
 			self.emitTimerA:Reset();
@@ -54,32 +57,32 @@ function ThreadedUpdate(self)
 				local fireA = CreateMOPixel("Particle Browncoat Incendiary Flame 1");
 				fireA.Pos = self.Pos;
 				fireA.Vel = self.Vel * 0.5 + Vector(math.random(10, 15), 0):RadRotate(randomAngleA);
-				MovableMan:AddParticle(fireA);
+				table.insert(self.fireBombParticles, fireA);
 
 				local fireB = CreateMOPixel("Particle Browncoat Incendiary Flame 2");
 				fireB.Pos = self.Pos;
 				fireB.Vel = self.Vel * 0.5 + Vector(math.random(5, 10), 0):RadRotate(randomAngleB);
-				MovableMan:AddParticle(fireB);
+				table.insert(self.fireBombParticles, fireB);
 
 				local fireC = CreateMOSParticle("Tiny Smoke Ball Incendiary Flamer 1");
 				fireC.Pos = self.Pos;
 				fireC.Vel = self.Vel * 0.5 + Vector(math.random(2, 5), 0):RadRotate(randomAngleC);
-				MovableMan:AddParticle(fireC);
+				table.insert(self.fireBombParticles, fireC);
 			else
 				local fireA = CreateMOPixel("Particle Browncoat Incendiary Flame 1");
 				fireA.Pos = self.Pos;
 				fireA.Vel = self.Vel * 0.5 + Vector(math.random(10, 15), 0):RadRotate(math.random() * self.emitSpread);
-				MovableMan:AddParticle(fireA);
+				table.insert(self.fireBombParticles, fireA);
 
 				local fireB = CreateMOPixel("Particle Browncoat Incendiary Flame 2");
 				fireB.Pos = self.Pos;
 				fireB.Vel = self.Vel * 0.5 + Vector(math.random(5, 10), 0):RadRotate(math.random() * self.emitSpread);
-				MovableMan:AddParticle(fireB);
+				table.insert(self.fireBombParticles, fireB);
 
 				local fireC = CreateMOSParticle("Tiny Smoke Ball Incendiary Flamer 1");
 				fireC.Pos = self.Pos;
 				fireC.Vel = self.Vel * 0.5 + Vector(math.random(2, 5), 0):RadRotate(math.random() * self.emitSpread);
-				MovableMan:AddParticle(fireC);
+				table.insert(self.fireBombParticles, fireC);
 			end
 
 		end
@@ -96,29 +99,46 @@ function ThreadedUpdate(self)
 				local fireD = CreateMOSParticle("Tiny Smoke Ball Incendiary Flamer 2");
 				fireD.Pos = self.Pos;
 				fireD.Vel = self.Vel * 0.5 + Vector(math.random(10, 15), 0):RadRotate(randomAngleA);
-				MovableMan:AddParticle(fireD);
+				table.insert(self.fireBombParticles, fireD);
 
 				local fireE = CreateMOSParticle("Tiny Smoke Ball Incendiary Flamer 3");
 				fireE.Pos = self.Pos;
 				fireE.Vel = self.Vel * 0.5 + Vector(math.random(5, 10), 0):RadRotate(randomAngleB);
-				MovableMan:AddParticle(fireE);
+				table.insert(self.fireBombParticles, fireE);
 
 				local flame = CreatePEmitter("Flame Hurt Short Float");
 				flame.Pos = self.Pos;
 				flame.Vel = self.Vel * 0.5 + Vector(math.random(3, 7), 0):RadRotate(math.random() * self.emitSpread);
 				flame.Lifetime = flame.Lifetime * RangeRand(0.5, 1.0);
-				MovableMan:AddParticle(flame);
+				table.insert(self.fireBombParticles, flame);
 			else
 				local fireD = CreateMOSParticle("Tiny Smoke Ball Incendiary Flamer 2");
 				fireD.Pos = self.Pos;
 				fireD.Vel = self.Vel * 0.5 + Vector(math.random(10, 15), 0):RadRotate(math.random() * self.emitSpread);
-				MovableMan:AddParticle(fireD);
+				table.insert(self.fireBombParticles, fireD);
 
 				local fireE = CreateMOSParticle("Tiny Smoke Ball Incendiary Flamer 3");
 				fireE.Pos = self.Pos;
 				fireE.Vel = self.Vel * 0.5 + Vector(math.random(5, 10), 0):RadRotate(math.random() * self.emitSpread);
-				MovableMan:AddParticle(fireE);
+				table.insert(self.fireBombParticles, fireE);
 			end
 		end
+	end
+
+	if #self.fireBombParticles > 0 then
+		self:RequestSyncedUpdate();
+	end
+end
+
+function SyncedUpdate(self)
+	--Adding objects changes lists that other threads may be looking at, so it can't happen in ThreadedUpdate.
+	for _, particle in ipairs(self.fireBombParticles) do
+		MovableMan:AddParticle(particle);
+	end
+	self.fireBombParticles = {};
+	--Gibbing makes and removes objects, so it can't happen while other threads may be looking at them.
+	if self.fireBombGibThisPending then
+		self.fireBombGibThisPending = nil;
+		self:GibThis();
 	end
 end

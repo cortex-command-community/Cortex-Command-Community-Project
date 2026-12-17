@@ -1003,7 +1003,7 @@ void GameActivity::UpdateEditing() {
 
 				// Still no brain of this player? Last ditch effort to find one and assign it to this player
 				if (!m_Brain[player])
-					m_Brain[player] = g_MovableMan.GetUnassignedBrain(m_Team[player]);
+					SetPlayerBrain(g_MovableMan.GetUnassignedBrain(m_Team[player]), player);
 				// Um, something went wrong.. we're not done placing brains after all??
 				if (!m_Brain[player]) {
 					allReady = false;
@@ -1075,6 +1075,11 @@ void GameActivity::Update() {
 
 		//////////////////////////////////////////////////////
 		// Assure that Controlled Actor is a safe pointer
+
+		// Nothing tells the Activity when a brain is deleted, and it may not be in the scene while it still exists, e.g. when it's aboard a craft.
+		if (m_Brain[player] && !g_MovableMan.FindObjectByUniqueID(m_BrainUniqueID[player])) {
+			SetPlayerBrain(nullptr, player);
+		}
 
 		// Only allow this if player's brain is intact
 		if (m_Brain[player] && !m_Brain[player]->IsDead()) {

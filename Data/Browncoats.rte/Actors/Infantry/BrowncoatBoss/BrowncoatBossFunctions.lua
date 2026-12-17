@@ -49,38 +49,13 @@ function BrowncoatBossFunctions.updateHealth(self)
 			if not self.bossMode then
 				BrowncoatBossFunctions.createVoiceSoundEffect(self, self.voiceSounds.Death, 11, true);
 			else		
-				self.activity:SendMessage("Refinery_RefineryS10FinalBossDead");
+				self.browncoatBossScriptedDeathPending = true;
+				self:RequestSyncedUpdate();
 				
 				self.deathScripted = true;
 				self.deathScriptedTimer:Reset();
 				CameraMan:AddScreenShake(6, self.Pos);
 				BrowncoatBossFunctions.createVoiceSoundEffect(self, self.voiceSounds.DeathScripted, 11, true);
-				
-				local woundTable = {};
-				for wound in self:GetWounds() do
-					table.insert(woundTable, wound);
-				end
-				
-				print(#woundTable)
-				
-				if #woundTable > 0 then
-					local fatalWoundedPart = woundTable[#woundTable]:GetParent();
-					print(woundTable[#woundTable]);
-					print(fatalWoundedPart);
-					
-					if fatalWoundedPart.UniqueID ~= self.Head.UniqueID and fatalWoundedPart.UniqueID ~= self.UniqueID then
-						fatalWoundedPart.MissionCritical = false;
-						fatalWoundedPart.BreakWound = CreateAEmitter("Browncoat Boss Scripted Death Break Wound", "Browncoats.rte");
-						fatalWoundedPart.ParentBreakWound = CreateAEmitter("Browncoat Boss Scripted Death Break Wound", "Browncoats.rte");
-						ToAttachable(fatalWoundedPart):RemoveFromParent(true, true);
-					elseif fatalWoundedPart.UniqueID == self.Head.UniqueID then
-						self.Head.Frame = 1;
-					else -- it's the torso
-						--self.Frame = 1;
-					end
-					
-				end
-				
 			end
 		elseif wasInjured then
 			if self.oldHealth - self.Health > self.PainThreshold * 3 then
@@ -95,6 +70,39 @@ function BrowncoatBossFunctions.updateHealth(self)
 		self.oldHealth = self.Health;
 	end
 	
+end
+
+function BrowncoatBossFunctions.startScriptedDeath(self)
+
+	self.activity:SendMessage("Refinery_RefineryS10FinalBossDead");
+	
+	local woundTable = {};
+	for wound in self:GetWounds() do
+		table.insert(woundTable, wound);
+	end
+	
+	print(#woundTable)
+	
+	if #woundTable > 0 then
+		local fatalWoundedPart = woundTable[#woundTable]:GetParent();
+		print(woundTable[#woundTable]);
+		print(fatalWoundedPart);
+		
+		local headUniqueID = self.Head and self.Head.UniqueID;
+		if fatalWoundedPart.UniqueID ~= headUniqueID and fatalWoundedPart.UniqueID ~= self.UniqueID then
+			fatalWoundedPart = ToAttachable(fatalWoundedPart);
+			fatalWoundedPart.MissionCritical = false;
+			fatalWoundedPart.BreakWound = CreateAEmitter("Browncoat Boss Scripted Death Break Wound", "Browncoats.rte");
+			fatalWoundedPart.ParentBreakWound = CreateAEmitter("Browncoat Boss Scripted Death Break Wound", "Browncoats.rte");
+			fatalWoundedPart:RemoveFromParent(true, true);
+		elseif fatalWoundedPart.UniqueID == headUniqueID then
+			self.Head.Frame = 1;
+		else -- it's the torso
+			--self.Frame = 1;
+		end
+		
+	end
+
 end
 
 function BrowncoatBossFunctions.abilityShockwaveLanding(self)

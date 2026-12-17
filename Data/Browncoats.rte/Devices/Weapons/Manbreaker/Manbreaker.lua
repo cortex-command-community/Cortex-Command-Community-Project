@@ -145,6 +145,8 @@ function OnFire(self)
 end
 
 function Create(self)
+	self.manbreakerParticles = {};
+
 	self.preSound = CreateSoundContainer("Pre Browncoat MG-85", "Browncoat.rte");
 	
 	self.firstShotSound = CreateSoundContainer("First Shot Browncoat MG-85", "Browncoat.rte");
@@ -227,7 +229,8 @@ function ThreadedUpdate(self)
 	
 	if self.bossMode and self.RoundInMagCount == 0 then
 		self.Reloadable = true;
-		self:Reload();
+		self.manbreakerReloadPending = true;
+		self:RequestSyncedUpdate();
 	end
 	
 	if self:IsReloading() then
@@ -309,7 +312,8 @@ function ThreadedUpdate(self)
 			if self.bossMode and self.overheatCount == 3 then
 				self.Reloadable = true;
 				self.overheatCount = 0;
-				self:Reload();
+				self.manbreakerReloadPending = true;
+				self:RequestSyncedUpdate();
 			end
 			
 			self.SupportOffset = self.originalSupportOffset;
@@ -331,7 +335,7 @@ function ThreadedUpdate(self)
 				shell.AngularVel = 10 * self.FlipFactor;
 				shell.RotAngle = self.RotAngle
 				shell.HFlipped = self.HFlipped
-				MovableMan:AddParticle(shell);
+				table.insert(self.manbreakerParticles, shell);
 				
 				self.overheatStuckShell = false;
 				
@@ -391,7 +395,7 @@ function ThreadedUpdate(self)
 			particle.Lifetime = math.random(250, 600);
 			particle.Vel = self.Vel + Vector(math.random(-100, 100)/100, -1);
 			particle.Pos = self.Pos;
-			MovableMan:AddParticle(particle);
+			table.insert(self.manbreakerParticles, particle);
 		end
 		
 		for i = 1, self.Heat / 50 do
@@ -399,7 +403,7 @@ function ThreadedUpdate(self)
 			particle.Lifetime = math.random(250, 600);
 			particle.Vel = self.Vel + Vector(math.random(-100, 100)/100, -1);
 			particle.Pos = self.Pos;
-			MovableMan:AddParticle(particle);
+			table.insert(self.manbreakerParticles, particle);
 		end	
 	end
 	
@@ -408,7 +412,10 @@ function ThreadedUpdate(self)
 	end
 	
 	self.InheritedRotAngleTarget = 0;
-	
+
+	if #self.manbreakerParticles > 0 then
+		self:RequestSyncedUpdate();
+	end
 end
 
 function OnDetach(self)
@@ -424,4 +431,17 @@ end
 function Destroy(self)
 	self.overheatLoopSound:Stop(-1);
 	self.overheatFixSound:Stop(-1);
+end
+
+function SyncedUpdate(self)
+	--Adding objects changes lists that other threads may be looking at, so it can't happen in ThreadedUpdate.
+	for _, particle in ipairs(self.manbreakerParticles) do
+		MovableMan:AddParticle(particle);
+	end
+	self.manbreakerParticles = {};
+	--Reloading swaps the magazine, so it can't happen while other threads may be looking at them.
+	if self.manbreakerReloadPending then
+		self.manbreakerReloadPending = nil;
+		self:Reload();
+	end
 end

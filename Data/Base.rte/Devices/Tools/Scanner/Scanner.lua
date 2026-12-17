@@ -77,7 +77,8 @@ function OnFire(self)
 		local mo = MovableMan:GetMOFromID(SceneMan:CastMORay(self.MuzzlePos, Vector(traceBaseX, traceBaseY), self:GetRootParent().ID, Activity.NOTEAM, rte.airID, true, 1));
 		if mo and IsMOSRotating(mo) then
 			self.flashTimer:Reset();
-			self.detectedItemPos = mo:GetRootParent().Pos;
+			--Pos is a reference into the detected object, so it's copied to still be there if the object isn't.
+			self.detectedItemPos = Vector(mo:GetRootParent().Pos.X, mo:GetRootParent().Pos.Y);
 			self.detectedItemRadius = 5 + mo:GetRootParent().Radius;
 			self.flashDelay = 100 + 100 * math.sqrt(self.detectedItemRadius);
 		end

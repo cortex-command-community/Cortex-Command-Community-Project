@@ -6,7 +6,7 @@ function Update(self)
 	local parent = self:GetRootParent();
 	if parent and IsAHuman(parent) then
 		self.alliedTeam = ToAHuman(parent).Team;
-		self.user = ToAHuman(parent);
+		self.userID = parent.UniqueID;
 	elseif self:IsActivated() then
 
 		local explosive = CreateMOSRotating(self.PresetName .. " Active");
@@ -17,13 +17,16 @@ function Update(self)
 		explosive.Sharpness = self.alliedTeam;
 		MovableMan:AddParticle(explosive);
 
-		if self.user and IsAHuman(self.user) then
-			if self.user:IsPlayerControlled() then
-				if not self.user:HasObject("Detonator") then
-					self.user:AddInventoryItem(CreateHDFirearm("Base.rte/Detonator"));
+		--A deleted object's memory goes to the next object of its class, so the user is found again by its UniqueID instead of kept.
+		local user = self.userID and MovableMan:FindObjectByUniqueID(self.userID);
+		if user and IsAHuman(user) then
+			user = ToAHuman(user);
+			if user:IsPlayerControlled() then
+				if not user:HasObject("Detonator") then
+					user:AddInventoryItem(CreateHDFirearm("Base.rte/Detonator"));
 				end
-				if not self.user:EquipNamedDevice(self.PresetName, true) then
-					self.user:EquipNamedDevice("Detonator", true);
+				if not user:EquipNamedDevice(self.PresetName, true) then
+					user:EquipNamedDevice("Detonator", true);
 				end
 			else
 				explosive:SetNumberValue("AutoDetonate", 1);
@@ -31,6 +34,6 @@ function Update(self)
 		end
 		self.ToDelete = true;
 	else
-		self.user = nil;
+		self.userID = nil;
 	end
 end

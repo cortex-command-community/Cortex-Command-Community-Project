@@ -4,6 +4,8 @@ function OnFire(self)
 end
 
 function Create(self)
+	self.extinctionShells = {};
+
 	self.fanFireSound = CreateSoundContainer("Fanfire Browncoat R-500", "Browncoats.rte");
 	self.fanFireSound.Volume = 0.6
 	self.cockSound = CreateSoundContainer("Cock Browncoat R-500", "Browncoats.rte");
@@ -222,7 +224,8 @@ function ThreadedUpdate(self)
 
 		if self.reloadCycle and self.reloadTimer:IsPastSimMS(self.reloadDelay) then
 			if self.parent then
-				self:Reload();
+				self.extinctionReloadPending = true;
+				self:RequestSyncedUpdate();
 			end
 		end
 		
@@ -254,7 +257,7 @@ function ThreadedUpdate(self)
 					shell.Pos = self.Pos;
 					shell.Vel = self.Vel + Vector(RangeRand(-3, 0) * self.FlipFactor, 0):RadRotate(self.RotAngle + RangeRand(-0.3, 0.3));
 					shell.AngularVel = RangeRand(-1, 1);
-					MovableMan:AddParticle(shell);
+					table.insert(self.extinctionShells, shell);
 				end
 			end
 		end
@@ -351,5 +354,22 @@ function ThreadedUpdate(self)
 	
 	if self.InheritedRotAngleTarget > 0 then
 		self.InheritedRotAngleTarget = math.max(self.InheritedRotAngleTarget - TimerMan.DeltaTimeSecs, 0);
+	end
+
+	if #self.extinctionShells > 0 then
+		self:RequestSyncedUpdate();
+	end
+end
+
+function SyncedUpdate(self)
+	--Adding objects changes lists that other threads may be looking at, so it can't happen in ThreadedUpdate.
+	for _, particle in ipairs(self.extinctionShells) do
+		MovableMan:AddParticle(particle);
+	end
+	self.extinctionShells = {};
+	--Reloading swaps the magazine, so it can't happen while other threads may be looking at them.
+	if self.extinctionReloadPending then
+		self.extinctionReloadPending = nil;
+		self:Reload();
 	end
 end

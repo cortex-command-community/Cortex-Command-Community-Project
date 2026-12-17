@@ -5,11 +5,12 @@ function Create(self)
 	--Check backward (second argument) on the first frame as the projectile might be bouncing off something immediately
 	PulsarDissipate(self, true);
 
-	self.trailPar = CreateMOPixel(self.PresetName .. " Trail Glow", "Techion.rte");
-	self.trailPar.Pos = self.Pos - (self.Vel * rte.PxTravelledPerFrame);
-	self.trailPar.Vel = self.Vel * 0.1;
-	self.trailPar.Lifetime = 60;
-	MovableMan:AddParticle(self.trailPar);
+	local trailPar = CreateMOPixel(self.PresetName .. " Trail Glow", "Techion.rte");
+	trailPar.Pos = self.Pos - (self.Vel * rte.PxTravelledPerFrame);
+	trailPar.Vel = self.Vel * 0.1;
+	trailPar.Lifetime = 60;
+	MovableMan:AddParticle(trailPar);
+	self.trailParID = trailPar.UniqueID;
 end
 
 function Update(self)
@@ -18,12 +19,14 @@ function Update(self)
 		self.ToDelete = true;
 	else
 		self.EffectRotAngle = self.Vel.AbsRadAngle;
-		if self.trailPar and MovableMan:IsParticle(self.trailPar) then
-			self.trailPar.Pos = self.Pos - Vector(self.Vel.X, self.Vel.Y):SetMagnitude(self.TrailLength - 1);
-			self.trailPar.Vel = self.Vel * 0.5;
-			self.trailPar.Lifetime = self.Age + TimerMan.DeltaTimeMS;
+		--A deleted object's memory goes to the next object of its class, so the trail is found again by its UniqueID.
+		local trailPar = self.trailParID and MovableMan:FindObjectByUniqueID(self.trailParID);
+		if trailPar then
+			trailPar.Pos = self.Pos - Vector(self.Vel.X, self.Vel.Y):SetMagnitude(self.TrailLength - 1);
+			trailPar.Vel = self.Vel * 0.5;
+			trailPar.Lifetime = self.Age + TimerMan.DeltaTimeMS;
 		else
-			self.trailPar = nil;
+			self.trailParID = nil;
 		end
 	end
 end

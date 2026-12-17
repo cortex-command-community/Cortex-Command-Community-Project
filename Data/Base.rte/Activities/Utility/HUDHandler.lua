@@ -299,7 +299,8 @@ function HUDHandler:QueueCameraPanEvent(team, name, pos, speed, holdTime, notCan
 		cameraTable = {};
 		
 		cameraTable.Name = name;
-		cameraTable.Position = pos;
+		-- An MO given as a position is kept as a SaveLoadHandler MO reference, since a deleted MO's memory goes to the next MO of its class.
+		cameraTable.Position = pos.PresetName and { saveLoadHandlerMOUniqueID = pos.UniqueID } or pos;
 		cameraTable.Speed = speed or 0.05;
 		cameraTable.holdTime = holdTime or 5000;
 		cameraTable.notCancellable = notCancellable or false;
@@ -414,7 +415,8 @@ function HUDHandler:AddObjective(objTeam, objInternalNameOrFullTable, objShortNa
 		objTable.Type = objType or "Generic";
 		objTable.longName = objLongName or objShortName;
 		objTable.Description = objDescription or ""
-		objTable.Position = objPos;
+		-- An MO given as a position is kept as a SaveLoadHandler MO reference, since a deleted MO's memory goes to the next MO of its class.
+		objTable.Position = objPos and objPos.PresetName and { saveLoadHandlerMOUniqueID = objPos.UniqueID } or objPos;
 		objTable.doNotShowInList = doNotShowInList or false;
 		objTable.showArrowOnlyOnSpectatorView = showArrowOnlyOnSpectatorView or false;
 		objTable.showDescEvenWhenNotFirst = showDescEvenWhenNotFirst or false;
@@ -478,8 +480,12 @@ function HUDHandler:UpdateHUDHandler()
 
 		if cameraTable then
 			-- Camera pan events
-			if cameraTable.Position then
-				local pos = not cameraTable.Position.PresetName and cameraTable.Position or cameraTable.Position.Pos; -- severely ghetto mo check
+			local pos = cameraTable.Position;
+			if type(pos) == "table" then
+				local cameraTarget = MovableMan:FindObjectByUniqueID(pos.saveLoadHandlerMOUniqueID);
+				pos = cameraTarget and cameraTarget.Pos;
+			end
+			if pos then
 			
 				for k, player in pairs(self.saveTable.playersInTeamTables[team]) do
 					local screen = self.Activity:ScreenOfPlayer(player);
@@ -597,12 +603,13 @@ function HUDHandler:UpdateHUDHandler()
 				-- c++ objectives are per team, not per player, so we can't do it per player yet...
 				if objTable.Position and spectatorView then
 					local pos;
-					if objTable.Position.PresetName then -- severely ghetto mo check
-						pos = objTable.Position.Pos;
+					if type(objTable.Position) == "table" then
+						local objectiveTarget = MovableMan:FindObjectByUniqueID(objTable.Position.saveLoadHandlerMOUniqueID);
+						pos = objectiveTarget and objectiveTarget.Pos;
 					else
 						pos = objTable.Position;
 					end
-					if not (pos.Magnitude == 0) then -- if it's 0, 0 something probably went wrong, don't display it
+					if pos and not (pos.Magnitude == 0) then -- if it's 0, 0 something probably went wrong, don't display it
 						self.Activity:AddObjectivePoint(objTable.shortName, pos, team, GameActivity.ARROWDOWN);
 					end
 				end

@@ -10,6 +10,9 @@ function OnAttach(self, parent)
 end
 
 function Update(self)
+	--A deleted MO's memory goes to the next MO of its class, so the holder is kept by UniqueID and found again here.
+	local warpHolder = self.holderID and MovableMan:FindObjectByUniqueID(self.holderID);
+	warpHolder = warpHolder and ToActor(warpHolder);
 	if self.fuze then
 		--Trail effect
 		local part = CreateMOPixel("Warp Flicker");
@@ -28,25 +31,25 @@ function Update(self)
 			MovableMan:AddParticle(effect);
 			effect:GibThis();
 
-			if MovableMan:IsActor(self.holder) then
+			if MovableMan:IsActor(warpHolder) then
 
 				local effect = CreateMOSRotating("Warp Grenade Effect", "Techion.rte");
-				effect.Pos = self.holder.Pos;
+				effect.Pos = warpHolder.Pos;
 				MovableMan:AddParticle(effect);
 				effect:GibThis();
 
-				self.holder.Pos = self.Pos + Vector(0, -self.holder.Radius * 0.5);
-				self.holder:FlashWhite(200);
+				warpHolder.Pos = self.Pos + Vector(0, -warpHolder.Radius * 0.5);
+				warpHolder:FlashWhite(200);
 				--Telefrag! Kill actors if you teleport directly on top of them
 				for actor in MovableMan.Actors do
-					if actor.Team ~= self.holder.Team then
-						local dist = SceneMan:ShortestDistance(self.holder.Pos, actor.Pos, SceneMan.SceneWrapsX);
-						if dist:MagnitudeIsLessThan(5 + (self.holder.Radius * 0.5)) then
-							if (self.holder.Mass * 2) > actor.Mass then
-								self.holder.Vel = self.holder.Vel + Vector(dist.X, dist.Y):SetMagnitude(1) + Vector(0, -1);
+					if actor.Team ~= warpHolder.Team then
+						local dist = SceneMan:ShortestDistance(warpHolder.Pos, actor.Pos, SceneMan.SceneWrapsX);
+						if dist:MagnitudeIsLessThan(5 + (warpHolder.Radius * 0.5)) then
+							if (warpHolder.Mass * 2) > actor.Mass then
+								warpHolder.Vel = warpHolder.Vel + Vector(dist.X, dist.Y):SetMagnitude(1) + Vector(0, -1);
 								actor:GibThis();
 							else
-								self.holder:GibThis();
+								warpHolder:GibThis();
 							end
 						end
 					end
@@ -57,8 +60,8 @@ function Update(self)
 					parent:RemoveAttachable(self, true, true);
 				end
 
-				if not self.holder:HasObject(self.PresetName) then
-					self.holder:AddInventoryItem(CreateTDExplosive(self.PresetName));
+				if not warpHolder:HasObject(self.PresetName) then
+					warpHolder:AddInventoryItem(CreateTDExplosive(self.PresetName));
 				end
 
 				self.ToDelete = true;
@@ -66,21 +69,21 @@ function Update(self)
 				self:GibThis();
 			end
 		elseif self.ToDelete then
-			if MovableMan:IsActor(self.holder) then
+			if MovableMan:IsActor(warpHolder) then
 				local effect = CreateMOSRotating("Warp Grenade Effect", "Techion.rte");
-				effect.Pos = self.holder.Pos;
+				effect.Pos = warpHolder.Pos;
 				MovableMan:AddParticle(effect);
 				effect:GibThis();
 
-				self.holder.ToDelete = true;
+				warpHolder.ToDelete = true;
 			end
 		end
 	elseif self:IsActivated() then
 		--Get the holder
-		if self.holder == nil or self.holder.ID == rte.NoMOID then
+		if warpHolder == nil or warpHolder.ID == rte.NoMOID then
 			local newHolder = self:GetRootParent();
 			if MovableMan:IsActor(newHolder) then
-				self.holder = ToActor(newHolder);
+				self.holderID = newHolder.UniqueID;
 			end
 		end
 		

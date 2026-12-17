@@ -101,7 +101,8 @@ function ThreadedUpdate(self)
 				self.Reloadable = true;
 				
 				if self.ammoCounter == 0 then
-					self:Reload();
+					self.k98KReloadPending = true;
+					self:RequestSyncedUpdate();
 				else	
 					self.chamberSound:Play(self.Pos);
 					self.rotateAnim = true;
@@ -150,7 +151,8 @@ function ThreadedUpdate(self)
 
 		if self.reloadCycle and self.reloadTimer:IsPastSimMS(self.reloadDelay) then
 			if self.parent then
-				self:Reload();
+				self.k98KReloadPending = true;
+				self:RequestSyncedUpdate();
 			end
 		end
 		
@@ -291,6 +293,11 @@ function ThreadedUpdate(self)
 end
 
 function SyncedUpdate(self)
+	--Reloading swaps the magazine, so it can't happen while other threads may be looking at them.
+	if self.k98KReloadPending then
+		self.k98KReloadPending = nil;
+		self:Reload();
+	end
 	if self.shell then
 		MovableMan:AddParticle(self.shell);
 		self.shell = nil;

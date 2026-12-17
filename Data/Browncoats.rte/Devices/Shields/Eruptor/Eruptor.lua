@@ -42,7 +42,7 @@ function OnAttach(self, newParent)
 end
 
 function ThreadedUpdate(self)
-	self.hitActor = nil;
+	self.hitActorID = nil;
 
 	self.bashWindupSound.Pos = self.Pos;
 	self.bashSwingSound.Pos = self.Pos;
@@ -91,7 +91,8 @@ function ThreadedUpdate(self)
 					local rootMO = MO:GetRootParent();
 					if not self.hitMOTable[rootMO.UniqueID] and IsActor(rootMO) then
 						self.hitMOTable[rootMO.UniqueID] = true;
-						self.hitActor = ToActor(rootMO);
+						--A deleted MO's memory goes to the next MO of its class, so the hit actor is kept by UniqueID.
+						self.hitActorID = rootMO.UniqueID;
 						self.bashImpactSound:Play(self.Pos);
 						self:RequestSyncedUpdate();
 					end
@@ -109,17 +110,19 @@ function ThreadedUpdate(self)
 end
 
 function SyncedUpdate(self)
-	if self.hitActor and MovableMan:ValidMO(self.hitActor) then
-		local ctrl = self.hitActor:GetController();
+	local hitActor = self.hitActorID and MovableMan:FindObjectByUniqueID(self.hitActorID);
+	if MovableMan:ValidMO(hitActor) then
+		hitActor = ToActor(hitActor);
+		local ctrl = hitActor:GetController();
 		
-		self.hitActor.Status = math.max(1, self.hitActor.Status);
-		self.hitActor.AngularVel = self.hitActor.AngularVel - 5*self.FlipFactor;
+		hitActor.Status = math.max(1, hitActor.Status);
+		hitActor.AngularVel = hitActor.AngularVel - 5*self.FlipFactor;
 		for i = 0, 29 do --Go through and disable the gameplay-related controller states
 			ctrl:SetState(i, false);
 		end
 		
-		if self.hitActor.BodyHitSound then
-			self.hitActor.BodyHitSound:Play(self.hitActor.Pos);
+		if hitActor.BodyHitSound then
+			hitActor.BodyHitSound:Play(hitActor.Pos);
 		end
 		
 		local attachablesTriggered = 0;

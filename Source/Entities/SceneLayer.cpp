@@ -245,13 +245,13 @@ int SceneLayerImpl<TRACK_DRAWINGS, STATIC_TEXTURE>::SaveData(const std::string& 
 }
 
 template <bool TRACK_DRAWINGS, bool STATIC_TEXTURE>
-std::unique_ptr<BITMAP> SceneLayerImpl<TRACK_DRAWINGS, STATIC_TEXTURE>::CopyBitmap() const {
-	BITMAP* outputBitmap = create_bitmap_ex(bitmap_color_depth(m_MainBitmap), m_MainBitmap->w, m_MainBitmap->h);
+std::unique_ptr<BITMAP, BitmapDeleter> SceneLayerImpl<TRACK_DRAWINGS, STATIC_TEXTURE>::CopyBitmap() const {
+	BITMAP* outputBitmap = nullptr;
 	if (m_MainBitmap) {
 		outputBitmap = create_bitmap_ex(bitmap_color_depth(m_MainBitmap), m_MainBitmap->w, m_MainBitmap->h);
 		blit(m_MainBitmap, outputBitmap, 0, 0, 0, 0, m_MainBitmap->w, m_MainBitmap->h);
 	}
-	return std::unique_ptr<BITMAP>(outputBitmap);
+	return std::unique_ptr<BITMAP, BitmapDeleter>(outputBitmap);
 }
 
 template <bool TRACK_DRAWINGS, bool STATIC_TEXTURE>

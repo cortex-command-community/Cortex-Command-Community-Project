@@ -59,7 +59,8 @@ local handleMinionSpawning = function(self)
 					newMinion.RotAngle = RangeRand(-1.5, 1.5);
 					self:setupMinionAIMode(newMinion);
 					MovableMan:AddActor(newMinion);
-					table.insert(self.minions, newMinion);
+					--A deleted MO's memory goes to the next MO of its class, so the minions are kept by UniqueID and found again where they're used.
+					table.insert(self.minions, newMinion.UniqueID);
 		
 					if self.GoldCarried >= self.spawnCost then
 						self.GoldCarried = self.GoldCarried - self.spawnCost;
@@ -88,14 +89,18 @@ local handleMinionSpawning = function(self)
 end
 
 local cleanupDeadMinions = function(self)
-	for i = 1, #self.minions do
-		if not MovableMan:IsActor(self.minions[i]) or self.minions[i].Health <= 0 then
+	for i = #self.minions, 1, -1 do
+		local minion = MovableMan:FindObjectByUniqueID(self.minions[i]);
+		minion = minion and ToActor(minion);
+		if not minion or minion.Health <= 0 then
 			table.remove(self.minions, i);
 		end
 	end
 
-	for i = 1, #self.frenziedMinions do
-		if not MovableMan:IsActor(self.frenziedMinions[i]) or self.frenziedMinions[i].Health <= 0 then
+	for i = #self.frenziedMinions, 1, -1 do
+		local frenziedMinion = MovableMan:FindObjectByUniqueID(self.frenziedMinions[i]);
+		frenziedMinion = frenziedMinion and ToActor(frenziedMinion);
+		if not frenziedMinion or frenziedMinion.Health <= 0 then
 			table.remove(self.frenziedMinions, i);
 		end
 	end
@@ -116,38 +121,42 @@ local updateMinions = function(self)
 		end
 		
 		for i = 1, #self.minions do
-			local minion = self.minions[i];
-			
-			if SceneMan:ShortestDistance(self.Pos, minion.Pos, SceneMan.SceneWrapsX).Magnitude > self.minionDecayRadius then
-				minion.Health = minion.Health - 1;
-				for attachable in minion.Attachables do
-					local smoke = CreateMOSParticle("Small Smoke Ball 1");
-					smoke.Pos = attachable.Pos;
-					smoke.Lifetime = smoke.Lifetime * RangeRand(0.25, 1.5);
-					MovableMan:AddParticle(smoke);
-					if minion.Health < math.random(10) then
-						minion:RemoveAttachable(attachable, true, true);
-						if minion.Health > 0 then
-							break;
+			local minion = MovableMan:FindObjectByUniqueID(self.minions[i]);
+			minion = minion and ToActor(minion);
+			if minion then
+				if SceneMan:ShortestDistance(self.Pos, minion.Pos, SceneMan.SceneWrapsX).Magnitude > self.minionDecayRadius then
+					minion.Health = minion.Health - 1;
+					for attachable in minion.Attachables do
+						local smoke = CreateMOSParticle("Small Smoke Ball 1");
+						smoke.Pos = attachable.Pos;
+						smoke.Lifetime = smoke.Lifetime * RangeRand(0.25, 1.5);
+						MovableMan:AddParticle(smoke);
+						if minion.Health < math.random(10) then
+							minion:RemoveAttachable(attachable, true, true);
+							if minion.Health > 0 then
+								break;
+							end
 						end
 					end
+					if minion.Health <= 0 then
+						ActivityMan:GetActivity():ReportDeath(minion.Team, -1);
+					end
 				end
-				if minion.Health <= 0 then
-					ActivityMan:GetActivity():ReportDeath(minion.Team, -1);
+				self.minionsFrenzyPieSlice.Enabled = true;
+				
+				if self.isAIControlled and #self.minions > enemyCount then
+					self:SetNumberValue("MinionsFrenzy", 1);
 				end
-			end
-			self.minionsFrenzyPieSlice.Enabled = true;
-			
-			if self.isAIControlled and #self.minions > enemyCount then
-				self:SetNumberValue("MinionsFrenzy", 1);
 			end
 		end
 
 		self:updateFrenziedMinions();
 	end
 	if self:IsPlayerControlled() and self.HUDVisible then
-		for _, minion in pairs(self.minions) do
-			if minion.Age > 1000 then
+		for _, minionID in pairs(self.minions) do
+			local minion = MovableMan:FindObjectByUniqueID(minionID);
+			minion = minion and ToActor(minion);
+			if minion and minion.Age > 1000 then
 				PrimitiveMan:DrawBitmapPrimitive(ActivityMan:GetActivity():ScreenOfPlayer(self:GetController().Player), minion.AboveHUDPos + Vector(0, math.sin(self.Age * 0.01) * 2 - 3), self.indicatorArrow, self.Team, 0, false, false);
 			end
 		end
@@ -156,27 +165,30 @@ end
 
 local updateFrenziedMinions = function(self)
 	for i = 1, #self.frenziedMinions do
-		local frenziedMinion = self.frenziedMinions[i];
-		local isBrainhunting = frenziedMinion.AIMode == Actor.AIMODE_BRAINHUNT;
-		
-		if math.random() < 0.25 then
-			frenziedMinion.AIMode = isBrainhunting and Actor.AIMODE_GOTO or Actor.AIMODE_BRAINHUNT;
-			isBrainhunting = not isBrainhunting;
-			if not isBrainhunting then
-				local target = MovableMan:GetClosestEnemyActor(frenziedMinion.Team, self.Pos, self.enemySearchRadius, Vector());
-				if target then
-					frenziedMinion.AIMode = Actor.AIMODE_GOTO;
-					frenziedMinion:AddAIMOWaypoint(target);
-				else
-					frenziedMinion.AIMode = Actor.AIMODE_BRAINHUNT;
+		local frenziedMinion = MovableMan:FindObjectByUniqueID(self.frenziedMinions[i]);
+		frenziedMinion = frenziedMinion and ToActor(frenziedMinion);
+		if frenziedMinion then
+			local isBrainhunting = frenziedMinion.AIMode == Actor.AIMODE_BRAINHUNT;
+			
+			if math.random() < 0.25 then
+				frenziedMinion.AIMode = isBrainhunting and Actor.AIMODE_GOTO or Actor.AIMODE_BRAINHUNT;
+				isBrainhunting = not isBrainhunting;
+				if not isBrainhunting then
+					local target = MovableMan:GetClosestEnemyActor(frenziedMinion.Team, self.Pos, self.enemySearchRadius, Vector());
+					if target then
+						frenziedMinion.AIMode = Actor.AIMODE_GOTO;
+						frenziedMinion:AddAIMOWaypoint(target);
+					else
+						frenziedMinion.AIMode = Actor.AIMODE_BRAINHUNT;
+					end
 				end
 			end
-		end
 
-		if not isBrainhunting then
-			if not frenziedMinion.MOMoveTarget or not MovableMan:IsActor(frenziedMinion.MOMoveTarget) then
-				frenziedMinion.AIMode = Actor.AIMODE_BRAINHUNT;
-				isBrainhunting = true;
+			if not isBrainhunting then
+				if not frenziedMinion.MOMoveTarget or not MovableMan:IsActor(frenziedMinion.MOMoveTarget) then
+					frenziedMinion.AIMode = Actor.AIMODE_BRAINHUNT;
+					isBrainhunting = true;
+				end
 			end
 		end
 	end
@@ -267,7 +279,11 @@ function Update(self)
 		
 		self:cleanupDeadMinions();
 		for i = 1, #self.minions do
-			self:setupMinionAIMode(self.minions[i]);
+			local minion = MovableMan:FindObjectByUniqueID(self.minions[i]);
+			minion = minion and ToActor(minion);
+			if minion then
+				self:setupMinionAIMode(minion);
+			end
 		end
 	end
 	

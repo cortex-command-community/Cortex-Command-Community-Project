@@ -93,7 +93,7 @@ function Create(self)
 
 	for _, particleCollection in pairs({ MovableMan.Particles, MovableMan.AddedParticles }) do
 		for node in particleCollection do
-			if node and IsMOSRotating(node) and node.Team == team and node:IsInGroup("Automover Nodes") then
+			if node and IsMOSRotating(node) and node.Team == self.Team and node:IsInGroup("Automover Nodes") then
 				ToMOSRotating(node):SetNumberValue("shouldReaddNode", 1);
 			end
 		end
@@ -146,6 +146,7 @@ function Create(self)
 	self.addAllBoxesAndPathsTimer = Timer(50);
 	self.allBoxesAdded = false;
 	self.allPathsAdded = false;
+	self.nodeChangeCount = AutomoverData[self.Team].nodeChangeCount;
 
 	if not SceneMan.Scene:HasArea("NoGravityArea") then
 		local noGravArea = Area("NoGravityArea");
@@ -175,6 +176,11 @@ function Update(self)
 	if self.currentActivity.ActivityState == Activity.EDITING then
 		self:updateActivityEditingMode();
 	elseif self.currentActivity.ActivityState == Activity.RUNNING then
+		if self.nodeChangeCount ~= AutomoverData[self.Team].nodeChangeCount then
+			self.nodeChangeCount = AutomoverData[self.Team].nodeChangeCount;
+			self:discardEverythingBasedOnNodes();
+		end
+
 		if self.obstructionCheckTimer:IsPastSimTimeLimit() then
 			--self:checkForObstructions();
 			self.obstructionCheckTimer:Reset();
@@ -224,9 +230,12 @@ end
 automoverActorFunctions.actorMovementUpdate = function(self)
 	tracy.ZoneBegin();
 	for actorUniqueID, actorData in pairs(self.affectedActors) do
-		local actor = actorData.actor;
-		if not MovableMan:ValidMO(actor) or actor.Health <= 0 or not self.combinedAutomoverArea:IsInside(actor.Pos) then
-			self:removeActorFromAutomoverTable(actor, actorUniqueID);
+		--A deleted MO's memory goes to the next MO of its class, so the actor is found again by its UniqueID here, before anything below uses it.
+		local actor = MovableMan:FindObjectByUniqueID(actorUniqueID);
+		actor = MovableMan:IsActor(actor) and ToActor(actor) or nil;
+		actorData.actor = actor;
+		if not actor or actor.Health <= 0 or not self.combinedAutomoverArea:IsInside(actor.Pos) then
+			self:removeActorFromAutomoverTable(actorUniqueID);
 		else
 			if actor:NumberValueExists("Automover_LeaveAutomoverNetwork") then
 				self:setActorMovementModeToLeaveAutomovers(actorData);
@@ -239,8 +248,8 @@ automoverActorFunctions.actorMovementUpdate = function(self)
 
 			if actorData.movementMode ~= self.movementModes.leaveAutomovers then
 				if actor:IsPlayerControlled() then
-					local closestNode = self:findClosestNode(actor.Pos, nil, false, false);
-					if closestNode ~= nil and AutomoverData[self.Team].teleporterNodes[closestNode] ~= nil and AutomoverData[self.Team].nodeData[closestNode].zoneBox:IsWithinBox(actor.Pos) then
+					local closestNodeID = self:findClosestNode(actor.Pos, nil, false, false);
+					if closestNodeID ~= nil and AutomoverData[self.Team].teleporterNodes[closestNodeID] ~= nil and AutomoverData[self.Team].nodeData[closestNodeID].zoneBox:IsWithinBox(actor.Pos) then
 						actor.PieMenu:AddPieSliceIfPresetNameIsUnique(self.chooseTeleporterPieSlice, self);
 					else
 						actor.PieMenu:RemovePieSlicesByPresetName(self.chooseTeleporterPieSlice.PresetName);
@@ -418,23 +427,23 @@ automoverUtilityFunctions.updateActivityEditingMode = function(self)
 
 			for direction, matches in pairs(directionMatches) do
 				local distanceInDirectionMustBeNegative = direction == "up" or direction == "left";
-				for node, nodeData in pairs(teamNodeTable) do
-					if selectedEditorObject.PresetName:find("Teleporter Zone") == nil or not teamTeleporterTable[node] then
-						local ignoreXMatching = direction == "left" or direction == "right" or (node.PresetName:find("Horizontal Only") ~= nil);
-						local ignoreYMatching = direction == "up" or direction == "down" or (node.PresetName:find("Vertical Only") ~= nil);
+				for nodeID, nodeData in pairs(teamNodeTable) do
+					if selectedEditorObject.PresetName:find("Teleporter Zone") == nil or not teamTeleporterTable[nodeID] then
+						local ignoreXMatching = direction == "left" or direction == "right" or (nodeData.presetName:find("Horizontal Only") ~= nil);
+						local ignoreYMatching = direction == "up" or direction == "down" or (nodeData.presetName:find("Vertical Only") ~= nil);
 						if not (ignoreXMatching and ignoreYMatching) then
-							if self:fuzzyPositionMatch(selectedEditorObjectPos, node.Pos, ignoreXMatching, ignoreYMatching, 0, distanceInDirectionMustBeNegative) then
-								local distance = SceneMan:ShortestDistance(selectedEditorObjectPos, node.Pos, self.checkWrapping);
+							if self:fuzzyPositionMatch(selectedEditorObjectPos, nodeData.pos, ignoreXMatching, ignoreYMatching, 0, distanceInDirectionMustBeNegative) then
+								local distance = SceneMan:ShortestDistance(selectedEditorObjectPos, nodeData.pos, self.checkWrapping);
 								if not matches.exact or distance.SqrMagnitude < matches.exact.SqrMagnitude then
 									matches.exact = distance;
 								end
-							elseif self:fuzzyPositionMatch(selectedEditorObjectPos, node.Pos, ignoreXMatching, ignoreYMatching, 12, distanceInDirectionMustBeNegative) then
-								local distance = SceneMan:ShortestDistance(selectedEditorObjectPos, node.Pos, self.checkWrapping);
+							elseif self:fuzzyPositionMatch(selectedEditorObjectPos, nodeData.pos, ignoreXMatching, ignoreYMatching, 12, distanceInDirectionMustBeNegative) then
+								local distance = SceneMan:ShortestDistance(selectedEditorObjectPos, nodeData.pos, self.checkWrapping);
 								if not matches.closestFuzzyPositive or distance.SqrMagnitude < matches.closestFuzzyPositive.SqrMagnitude then
 									matches.closestFuzzyPositive = distance;
 								end
-							elseif self:fuzzyPositionMatch(selectedEditorObjectPos, node.Pos, ignoreXMatching, ignoreYMatching, -12, distanceInDirectionMustBeNegative) then
-								local distance = SceneMan:ShortestDistance(selectedEditorObjectPos, node.Pos, self.checkWrapping);
+							elseif self:fuzzyPositionMatch(selectedEditorObjectPos, nodeData.pos, ignoreXMatching, ignoreYMatching, -12, distanceInDirectionMustBeNegative) then
+								local distance = SceneMan:ShortestDistance(selectedEditorObjectPos, nodeData.pos, self.checkWrapping);
 								if not matches.closestFuzzyNegative or distance.SqrMagnitude < matches.closestFuzzyNegative.SqrMagnitude then
 									matches.closestFuzzyNegative = distance;
 								end
@@ -487,23 +496,23 @@ automoverUtilityFunctions.checkAllObstructions = function(self)
 		[Directions.Right] = Directions.Left,
 	};
 
-	for node, nodeData in pairs(teamNodeTable) do
+	for nodeID, nodeData in pairs(teamNodeTable) do
 		local previousConnectedNodeData = nodeData.connectedNodeData;
 		nodeData.connectedNodeData = {};
 
-		local nodesAffectedByThisAutomover = Automovers_CheckConnections(node);
+		local nodesAffectedByThisAutomover = Automovers_CheckConnections(self.Team, nodeID);
 		if nodesAffectedByThisAutomover ~= nil then
-			for direction, affectedNode in pairs(nodesAffectedByThisAutomover) do
-				local affectedNodeTable = teamNodeTable[affectedNode];
+			for direction, affectedNodeID in pairs(nodesAffectedByThisAutomover) do
+				local affectedNodeTable = teamNodeTable[affectedNodeID];
 				affectedNodeTable.connectedNodeData[oppositeDirections[direction]] = nil;
-				Automovers_CheckConnections(affectedNode);
+				Automovers_CheckConnections(self.Team, affectedNodeID);
 			end
 		end
 
 		for direction, _ in pairs(oppositeDirections) do
 			if type(previousConnectedNodeData[direction]) ~= type(nodeData.connectedNodeData[direction]) then
 				nodeConnectionsHaveChanged = true;
-				self.visualEffectsData[node] = {};
+				self.visualEffectsData[nodeID] = {};
 				break;
 			end
 		end
@@ -517,22 +526,40 @@ automoverUtilityFunctions.checkAllObstructions = function(self)
 	return nodeConnectionsHaveChanged;
 end
 
+automoverUtilityFunctions.discardEverythingBasedOnNodes = function(self)
+	for actorUniqueID, actorData in pairs(self.affectedActors) do
+		local actor = MovableMan:FindObjectByUniqueID(actorUniqueID);
+		if actorData.movementMode == self.movementModes.teleporting and MovableMan:ValidMO(actor) then
+			self:changeScaleOfMOSRotatingAndAttachables(ToActor(actor), 1);
+		end
+		self:removeActorFromAutomoverTable(actorUniqueID);
+	end
+
+	self.combinedAutomoverArea = Area();
+	self.pathTable = {};
+	self.visualEffectsData = {};
+	self.addAllBoxesCoroutine = coroutine.create(self.addAllBoxes);
+	self.addAllPathsCoroutine = coroutine.create(self.addAllPaths);
+	self.allBoxesAdded = false;
+	self.allPathsAdded = false;
+end
+
 automoverUtilityFunctions.addAllBoxesAndPaths = function(self)
 	tracy.ZoneBegin();
 	if not self.allBoxesAdded and coroutine.status(self.addAllBoxesCoroutine) == "dead" then
 		self.addAllBoxesCoroutine = coroutine.create(self.addAllBoxes);
 	end
 
-	coroutine.resume(self.addAllBoxesCoroutine, self);
-	self.allBoxesAdded = self.allBoxesAdded or coroutine.status(self.addAllBoxesCoroutine) == "dead";
+	local boxesSuccessful = coroutine.resume(self.addAllBoxesCoroutine, self);
+	self.allBoxesAdded = self.allBoxesAdded or (boxesSuccessful and coroutine.status(self.addAllBoxesCoroutine) == "dead");
 
 	if not self.allPathsAdded and coroutine.status(self.addAllPathsCoroutine) == "dead" then
 		self.addAllPathsCoroutine = coroutine.create(self.addAllPaths);
 	end
 
-	coroutine.resume(self.addAllPathsCoroutine, self);
+	local pathsSuccessful = coroutine.resume(self.addAllPathsCoroutine, self);
 
-	self.allPathsAdded = self.allPathsAdded or coroutine.status(self.addAllPathsCoroutine) == "dead";
+	self.allPathsAdded = self.allPathsAdded or (pathsSuccessful and coroutine.status(self.addAllPathsCoroutine) == "dead");
 	tracy.ZoneEnd();
 end
 
@@ -540,18 +567,17 @@ automoverUtilityFunctions.addAllBoxes = function(self)
 	local teamNodeTable = AutomoverData[self.Team].nodeData;
 
 	local addedNodeCount = 0;
-	for node, nodeData in pairs(teamNodeTable) do
+	for nodeID, nodeData in pairs(teamNodeTable) do
 		if nodeData.zoneBox ~= nil then
 			self.combinedAutomoverArea:AddBox(nodeData.zoneBox);
 			SceneMan.Scene:GetArea("NoGravityArea"):AddBox(nodeData.zoneBox);
 		else
-			print("Automover Error: Automover at position " .. tostring(node.Pos) .. " had no ZoneBox.");
+			print("Automover Error: Automover at position " .. tostring(nodeData.pos) .. " had no ZoneBox.");
 		end
 
 		for _, direction in pairs({Directions.Up, Directions.Left}) do
 			if nodeData.connectedNodeData[direction] then
-				local connectedNode = nodeData.connectedNodeData[direction].node;
-				local connectedNodeData = teamNodeTable[connectedNode];
+				local connectedNodeData = teamNodeTable[nodeData.connectedNodeData[direction].nodeID];
 
 				local connectingBoxTopLeftCornerOffset;
 				local connectingBoxBottomRightCornerOffset;
@@ -567,7 +593,7 @@ automoverUtilityFunctions.addAllBoxes = function(self)
 
 				nodeData.connectingAreas[direction] = Area();
 				--TODO Area::IsInside wraps things when you check it, so maybe can just store the box, if that's all we're using this for
-				for wrappedConnectingBox in SceneMan:WrapBox(Box(connectedNode.Pos + connectingBoxTopLeftCornerOffset, node.Pos + connectingBoxBottomRightCornerOffset)) do
+				for wrappedConnectingBox in SceneMan:WrapBox(Box(connectedNodeData.pos + connectingBoxTopLeftCornerOffset, nodeData.pos + connectingBoxBottomRightCornerOffset)) do
 					nodeData.connectingAreas[direction]:AddBox(wrappedConnectingBox);
 					self.combinedAutomoverArea:AddBox(wrappedConnectingBox);
 					SceneMan.Scene:GetArea("NoGravityArea"):AddBox(wrappedConnectingBox);
@@ -581,10 +607,10 @@ automoverUtilityFunctions.addAllBoxes = function(self)
 		end
 	end
 
-	for node, nodeData in pairs(teamNodeTable) do
+	for nodeID, nodeData in pairs(teamNodeTable) do
 		for _, direction in pairs({Directions.Down, Directions.Right}) do
 			if nodeData.connectedNodeData[direction] then
-				nodeData.connectingAreas[direction] = teamNodeTable[nodeData.connectedNodeData[direction].node].connectingAreas[(direction == Directions.Down and Directions.Up or Directions.Left)];
+				nodeData.connectingAreas[direction] = teamNodeTable[nodeData.connectedNodeData[direction].nodeID].connectingAreas[(direction == Directions.Down and Directions.Up or Directions.Left)];
 			end
 		end
 	end
@@ -598,58 +624,58 @@ automoverUtilityFunctions.addAllPaths = function(self)
 
 	local possibleConnectionDirections = {Directions.Up, Directions.Down, Directions.Left, Directions.Right};
 
-	for node, nodeData in pairs(teamNodeTable) do
+	for nodeID, nodeData in pairs(teamNodeTable) do
 		local tentativeNodes = {};
 		local confirmedNodes = {};
-		confirmedNodes[node] = { distance = 0, direction = Directions.None };
+		confirmedNodes[nodeID] = { distance = 0, direction = Directions.None };
 		local addedPathCount = 0;
 
 		local connectedNodeData = nodeData.connectedNodeData;
 		for _, direction in ipairs(possibleConnectionDirections) do
-			if connectedNodeData[direction] ~= nil and confirmedNodes[connectedNodeData[direction].node] == nil then
-				tentativeNodes[connectedNodeData[direction].node] = { distance = confirmedNodes[node].distance + connectedNodeData[direction].distance.Magnitude, direction = direction };
+			if connectedNodeData[direction] ~= nil and confirmedNodes[connectedNodeData[direction].nodeID] == nil then
+				tentativeNodes[connectedNodeData[direction].nodeID] = { distance = confirmedNodes[nodeID].distance + connectedNodeData[direction].distance.Magnitude, direction = direction };
 			end
 		end
 
-		if teamTeleporterTable[node] then
-			for teleporter, _ in pairs(teamTeleporterTable) do
-				if teleporter.UniqueID ~= node.UniqueID then
-					tentativeNodes[teleporter] = { distance = 48, direction = Directions.Any }; -- Teleporter extra distance is set as the smallest distance between two nodes, and its direction is set to Any to distinguish it.
+		if teamTeleporterTable[nodeID] then
+			for teleporterID, _ in pairs(teamTeleporterTable) do
+				if teleporterID ~= nodeID then
+					tentativeNodes[teleporterID] = { distance = 48, direction = Directions.Any }; -- Teleporter extra distance is set as the smallest distance between two nodes, and its direction is set to Any to distinguish it.
 				end
 			end
 		end
 
 		while next(tentativeNodes) ~= nil do
-			local closestNode;
+			local closestNodeID;
 			local distanceToClosestNode;
-			for tentativeNode, tentativeNodeData in pairs(tentativeNodes) do
+			for tentativeNodeID, tentativeNodeData in pairs(tentativeNodes) do
 				if distanceToClosestNode == nil or tentativeNodeData.distance < distanceToClosestNode then
-					closestNode = tentativeNode;
+					closestNodeID = tentativeNodeID;
 					distanceToClosestNode = tentativeNodeData.distance;
 				end
 			end
 
-			if closestNode == nil then
+			if closestNodeID == nil then
 				break;
 			end
 
-			confirmedNodes[closestNode] = { distance = distanceToClosestNode, direction = tentativeNodes[closestNode].direction };
-			tentativeNodes[closestNode] = nil;
+			confirmedNodes[closestNodeID] = { distance = distanceToClosestNode, direction = tentativeNodes[closestNodeID].direction };
+			tentativeNodes[closestNodeID] = nil;
 
-			local closestNodeConnectedNodeData = teamNodeTable[closestNode].connectedNodeData;
+			local closestNodeConnectedNodeData = teamNodeTable[closestNodeID].connectedNodeData;
 			for _, direction in ipairs(possibleConnectionDirections) do
-				if closestNodeConnectedNodeData[direction] ~= nil and confirmedNodes[closestNodeConnectedNodeData[direction].node] == nil then
-					local nodeInDirection = closestNodeConnectedNodeData[direction].node;
-					if tentativeNodes[nodeInDirection] == nil or tentativeNodes[nodeInDirection].distance > (closestNodeConnectedNodeData[direction].distance.Magnitude + confirmedNodes[closestNode].distance) then
-						tentativeNodes[nodeInDirection] = { distance = closestNodeConnectedNodeData[direction].distance.Magnitude + confirmedNodes[closestNode].distance, direction = confirmedNodes[closestNode].direction };
+				if closestNodeConnectedNodeData[direction] ~= nil and confirmedNodes[closestNodeConnectedNodeData[direction].nodeID] == nil then
+					local nodeInDirectionID = closestNodeConnectedNodeData[direction].nodeID;
+					if tentativeNodes[nodeInDirectionID] == nil or tentativeNodes[nodeInDirectionID].distance > (closestNodeConnectedNodeData[direction].distance.Magnitude + confirmedNodes[closestNodeID].distance) then
+						tentativeNodes[nodeInDirectionID] = { distance = closestNodeConnectedNodeData[direction].distance.Magnitude + confirmedNodes[closestNodeID].distance, direction = confirmedNodes[closestNodeID].direction };
 					end
 				end
 			end
 
-			if teamTeleporterTable[closestNode] then
-				for teleporter, _ in pairs(teamTeleporterTable) do
-					if teleporter.UniqueID ~= closestNode.UniqueID and confirmedNodes[teleporter] == nil then
-						tentativeNodes[teleporter] = { distance = confirmedNodes[closestNode].distance + 48, direction = confirmedNodes[closestNode].direction }; -- Teleporter extra distance is set as the smallest distance between two nodes, and its direction is set to Any to distinguish it.
+			if teamTeleporterTable[closestNodeID] then
+				for teleporterID, _ in pairs(teamTeleporterTable) do
+					if teleporterID ~= closestNodeID and confirmedNodes[teleporterID] == nil then
+						tentativeNodes[teleporterID] = { distance = confirmedNodes[closestNodeID].distance + 48, direction = confirmedNodes[closestNodeID].direction }; -- Teleporter extra distance is set as the smallest distance between two nodes, and its direction is set to Any to distinguish it.
 					end
 				end
 			end
@@ -660,7 +686,7 @@ automoverUtilityFunctions.addAllPaths = function(self)
 			end
 		end
 
-		self.pathTable[node] = confirmedNodes;
+		self.pathTable[nodeID] = confirmedNodes;
 		if coroutine.running() then
 			coroutine.yield();
 		end
@@ -669,24 +695,24 @@ automoverUtilityFunctions.addAllPaths = function(self)
 	return true;
 end
 
-automoverUtilityFunctions.findClosestNode = function(self, positionToFindClosestNodeFor, nodeToCheckForPathsFrom, checkForLineOfSight, checkThatPositionIsInsideNodeZoneBoxOrConnectingAreas)
+automoverUtilityFunctions.findClosestNode = function(self, positionToFindClosestNodeFor, nodeToCheckForPathsFromID, checkForLineOfSight, checkThatPositionIsInsideNodeZoneBoxOrConnectingAreas)
 	tracy.ZoneBegin();
 	local teamNodeTable = AutomoverData[self.Team].nodeData;
 
 	local nodesToCheck = teamNodeTable;
-	if nodeToCheckForPathsFrom ~= nil then
-		nodesToCheck = self.pathTable[nodeToCheckForPathsFrom];
+	if nodeToCheckForPathsFromID ~= nil then
+		nodesToCheck = self.pathTable[nodeToCheckForPathsFromID];
 	end
 
-	local closestNode;
+	local closestNodeID;
 	local distanceToClosestNodeSqr;
-	for node, _ in pairs(nodesToCheck) do
-		local nodeData = teamNodeTable[node];
-		local distanceToNode = SceneMan:ShortestDistance(node.Pos, positionToFindClosestNodeFor, self.checkWrapping);
+	for nodeID, _ in pairs(nodesToCheck) do
+		local nodeData = teamNodeTable[nodeID];
+		local distanceToNode = SceneMan:ShortestDistance(nodeData.pos, positionToFindClosestNodeFor, self.checkWrapping);
 		if distanceToClosestNodeSqr == nil or distanceToNode.SqrMagnitude < distanceToClosestNodeSqr then
 			local nodeSatisfiesConditions = true;
 			if checkForLineOfSight then
-				nodeSatisfiesConditions = not SceneMan:CastStrengthRay(node.Pos, distanceToNode, 15, Vector(), 4, 0, true);
+				nodeSatisfiesConditions = not SceneMan:CastStrengthRay(nodeData.pos, distanceToNode, 15, Vector(), 4, 0, true);
 			end
 			if nodeSatisfiesConditions and checkThatPositionIsInsideNodeZoneBoxOrConnectingAreas then
 				nodeSatisfiesConditions = nodeData.zoneBox:IsWithinBox(positionToFindClosestNodeFor);
@@ -707,29 +733,29 @@ automoverUtilityFunctions.findClosestNode = function(self, positionToFindClosest
 				end
 			end
 			if nodeSatisfiesConditions then
-				closestNode = node;
+				closestNodeID = nodeID;
 				distanceToClosestNodeSqr = distanceToNode.SqrMagnitude;
 			end
 		end
 	end
 
 	tracy.ZoneEnd();
-	return closestNode;
+	return closestNodeID;
 end
 
-automoverUtilityFunctions.findNodeWithShortestScenePath = function(self, positionToFindClosestNodeFor, nodeToCheckForPathsFrom, checkThatPositionIsInsideNodeZoneBoxOrConnectingAreas, pathfinderTeam, pathfinderDigStrength)
+automoverUtilityFunctions.findNodeWithShortestScenePath = function(self, positionToFindClosestNodeFor, nodeToCheckForPathsFromID, checkThatPositionIsInsideNodeZoneBoxOrConnectingAreas, pathfinderTeam, pathfinderDigStrength)
 	local teamNodeTable = AutomoverData[self.Team].nodeData;
 	local teamTeleporterTable = AutomoverData[self.Team].teleporterNodes;
 
 	local potentialClosestNodes = {}
-	for node, nodeData in pairs(teamNodeTable) do
-		local nodeSatisfiesConditions = nodeToCheckForPathsFrom == nil or (self.pathTable[nodeToCheckForPathsFrom] ~= nil and self.pathTable[nodeToCheckForPathsFrom][node] ~= nil);
+	for nodeID, nodeData in pairs(teamNodeTable) do
+		local nodeSatisfiesConditions = nodeToCheckForPathsFromID == nil or (self.pathTable[nodeToCheckForPathsFromID] ~= nil and self.pathTable[nodeToCheckForPathsFromID][nodeID] ~= nil);
 
 		if nodeSatisfiesConditions and checkThatPositionIsInsideNodeZoneBoxOrConnectingAreas then
 			nodeSatisfiesConditions = nodeData.zoneBox:IsWithinBox(positionToFindClosestNodeFor);
 			if not nodeSatisfiesConditions then
 				local connectingAreaDirectionToCheck = Directions.None;
-				local distanceToNode = SceneMan:ShortestDistance(node.Pos, positionToFindClosestNodeFor, self.checkWrapping);
+				local distanceToNode = SceneMan:ShortestDistance(nodeData.pos, positionToFindClosestNodeFor, self.checkWrapping);
 				if distanceToNode.Y + (nodeData.size.Y * 0.5) < 0 then
 					connectingAreaDirectionToCheck = Directions.Up;
 				elseif distanceToNode.Y - (nodeData.size.Y * 0.5) > 0 then
@@ -746,7 +772,7 @@ automoverUtilityFunctions.findNodeWithShortestScenePath = function(self, positio
 		end
 
 		if nodeSatisfiesConditions then
-			potentialClosestNodes[node] = node.Pos;
+			potentialClosestNodes[nodeID] = nodeData.pos;
 		end
 	end
 
@@ -778,9 +804,9 @@ automoverVisualEffectsFunctions.updateVisualEffects = function(self)
 	local selectedVisualEffects = self.visualEffectsConfig[self.visualEffectsSelectedType][self.visualEffectsSelectedSize];
 
 	if selectedVisualEffects.moveTimer:IsPastSimTimeLimit() then
-		for node, nodeData in pairs(AutomoverData[self.Team].nodeData) do
+		for nodeID, nodeData in pairs(AutomoverData[self.Team].nodeData) do
 			for _, direction in ipairs({Directions.Up, Directions.Left}) do
-				self:setupNodeVisualEffectsForDirectionIfAppropriate(node, nodeData, direction);
+				self:setupNodeVisualEffectsForDirectionIfAppropriate(nodeID, nodeData, direction);
 			end
 		end
 		self:updateVisualEffectsFrames();
@@ -791,7 +817,7 @@ automoverVisualEffectsFunctions.updateVisualEffects = function(self)
 	tracy.ZoneEnd();
 end
 
-automoverVisualEffectsFunctions.setupNodeVisualEffectsForDirectionIfAppropriate = function(self, node, nodeData, direction)
+automoverVisualEffectsFunctions.setupNodeVisualEffectsForDirectionIfAppropriate = function(self, nodeID, nodeData, direction)
 	local selectedVisualEffects = self.visualEffectsConfig[self.visualEffectsSelectedType][self.visualEffectsSelectedSize];
 
 	local nodeConnectionDataInDirection = nodeData.connectedNodeData[direction];
@@ -799,25 +825,25 @@ automoverVisualEffectsFunctions.setupNodeVisualEffectsForDirectionIfAppropriate 
 		return;
 	end
 
-	if self.visualEffectsData[node] ~= nil and self.visualEffectsData[node][direction] ~= nil and self.visualEffectsData[node][direction].endNode.UniqueID == nodeConnectionDataInDirection.node.UniqueID then
+	if self.visualEffectsData[nodeID] ~= nil and self.visualEffectsData[nodeID][direction] ~= nil and self.visualEffectsData[nodeID][direction].endNodeID == nodeConnectionDataInDirection.nodeID then
 		return;
 	end
 
 	local relevantAxis = direction == Directions.Up and "Y" or "X";
-	local nodeInDirectionData = AutomoverData[self.Team].nodeData[nodeConnectionDataInDirection.node];
+	local nodeInDirectionData = AutomoverData[self.Team].nodeData[nodeConnectionDataInDirection.nodeID];
 	local minDistanceToShowEffects = (nodeData.size[relevantAxis] * 0.5) + (nodeInDirectionData.size[relevantAxis] * 0.5) + (selectedVisualEffects.spriteSize * self.visualEffectsMinimumNumberOfSpacesNeededForDrawingObjectEffects);
 	if math.abs(nodeConnectionDataInDirection.distance[relevantAxis]) < minDistanceToShowEffects then
 		return;
 	end
 
-	if self.visualEffectsData[node] == nil then
-		self.visualEffectsData[node] = {};
+	if self.visualEffectsData[nodeID] == nil then
+		self.visualEffectsData[nodeID] = {};
 	end
 
-	self.visualEffectsData[node][direction] = {
+	self.visualEffectsData[nodeID][direction] = {
 		coolDownTimer = Timer(selectedVisualEffects.coolDownInterval),
 		isGoingBackwards = false,
-		endNode = nodeConnectionDataInDirection.node,
+		endNodeID = nodeConnectionDataInDirection.nodeID,
 		rotAngle = direction == Directions.Up and math.rad(90) or math.rad(180),
 		drawData = {},
 	};
@@ -825,12 +851,12 @@ automoverVisualEffectsFunctions.setupNodeVisualEffectsForDirectionIfAppropriate 
 	local numberOfSpritesToDraw, halfRemainderDistance = math.modf((math.abs(nodeConnectionDataInDirection.distance[relevantAxis]) - math.abs(nodeInDirectionData.size[relevantAxis])) / selectedVisualEffects.spriteSize);
 	halfRemainderDistance = halfRemainderDistance * selectedVisualEffects.spriteSize * 0.5;
 
-	local firstSpritePos = node.Pos + Vector();
+	local firstSpritePos = nodeData.pos + Vector();
 	firstSpritePos[relevantAxis] = firstSpritePos[relevantAxis] - (nodeData.size[relevantAxis] * 0.5) - (selectedVisualEffects.spriteSize * 0.5) - halfRemainderDistance;
 	for i = 1, numberOfSpritesToDraw do
 		local spriteIndexOffset = Vector();
 		spriteIndexOffset[relevantAxis] = -(selectedVisualEffects.spriteSize * (i - 1));
-		self.visualEffectsData[node][direction].drawData[i] = {
+		self.visualEffectsData[nodeID][direction].drawData[i] = {
 			position = firstSpritePos + spriteIndexOffset,
 			frame = selectedVisualEffects.minFrame - 1,
 		};
@@ -840,7 +866,7 @@ end
 automoverVisualEffectsFunctions.updateVisualEffectsFrames = function(self)
 	local selectedVisualEffects = self.visualEffectsConfig[self.visualEffectsSelectedType][self.visualEffectsSelectedSize];
 
-	for node, visualEffectsData in pairs(self.visualEffectsData) do
+	for nodeID, visualEffectsData in pairs(self.visualEffectsData) do
 		for direction, visualEffectsDataInDirection in pairs(visualEffectsData) do
 			if #visualEffectsDataInDirection.drawData > 0 and visualEffectsDataInDirection.coolDownTimer:IsPastSimTimeLimit() then
 				for index, drawData in ipairs(visualEffectsDataInDirection.drawData) do
@@ -868,7 +894,7 @@ end
 automoverVisualEffectsFunctions.drawVisualEffects = function(self)
 	local selectedVisualEffects = self.visualEffectsConfig[self.visualEffectsSelectedType][self.visualEffectsSelectedSize];
 
-	for node, visualEffectsData in pairs(self.visualEffectsData) do
+	for nodeID, visualEffectsData in pairs(self.visualEffectsData) do
 		for direction, visualEffectsDataInDirection in pairs(visualEffectsData) do
 			for _, drawData in ipairs(visualEffectsDataInDirection.drawData) do
 				if drawData.frame >= selectedVisualEffects.minFrame and drawData.frame < selectedVisualEffects.maxFrame then
@@ -906,7 +932,7 @@ automoverActorFunctions.addActorToAutomoverTable = function(self, actor)
 		movementMode = self.movementModes.freeze,
 		direction = Directions.None,
 		unstickTimer = Timer(2000),
-		currentClosestNode = self:findClosestNode(actor.Pos, nil, false, false),
+		currentClosestNodeID = self:findClosestNode(actor.Pos, nil, false, false),
 		waypointData = nil,
 	};
 
@@ -925,12 +951,12 @@ automoverActorFunctions.addActorToAutomoverTable = function(self, actor)
 	end
 end
 
-automoverActorFunctions.removeActorFromAutomoverTable = function(self, actor, optionalActorUniqueID)
-	if actor.UniqueID ~= 0 and optionalActorUniqueID == nil then
-		optionalActorUniqueID = actor.UniqueID;
-	end
-
+automoverActorFunctions.removeActorFromAutomoverTable = function(self, actorUniqueID)
+	local actor = MovableMan:FindObjectByUniqueID(actorUniqueID);
 	if MovableMan:ValidMO(actor) then
+		actor = ToActor(actor);
+		self.affectedActors[actorUniqueID].actor = actor;
+
 		if actor:NumberValueExists("Automover_OldMoveProximityLimit") then
 			actor.MoveProximityLimit = actor:GetNumberValue("Automover_OldMoveProximityLimit");
 			actor:RemoveNumberValue("Automover_OldMoveProximityLimit");
@@ -943,12 +969,10 @@ automoverActorFunctions.removeActorFromAutomoverTable = function(self, actor, op
 			ToAHuman(actor).LimbPushForcesAndCollisionsDisabled = false;
 		end
 
-		if self.affectedActors[optionalActorUniqueID] ~= nil then
-			self:convertWaypointDataToActorWaypoints(self.affectedActors[optionalActorUniqueID]);
-		end
+		self:convertWaypointDataToActorWaypoints(self.affectedActors[actorUniqueID]);
 	end
 
-	self.affectedActors[optionalActorUniqueID] = nil;
+	self.affectedActors[actorUniqueID] = nil;
 	self.affectedActorsCount = self.affectedActorsCount - 1;
 end
 
@@ -976,7 +1000,7 @@ automoverActorFunctions.convertActorWaypointsToWaypointData = function(self, act
 	local waypointData = actorData.waypointData;
 
 	if actor.MOMoveTarget then
-		waypointData.movableObjectTarget = actor.MOMoveTarget;
+		waypointData.movableObjectTargetID = actor.MOMoveTarget.UniqueID;
 	else
 		waypointData.sceneTargets = {}
 		if actor.MovePathEnd ~= actor.Pos then
@@ -998,8 +1022,11 @@ automoverActorFunctions.convertWaypointDataToActorWaypoints = function(self, act
 
 	if waypointData then
 		actor.AIMode = waypointData.previousAIMode;
-		if waypointData.movableObjectTarget then
-			actor:AddAIMOWaypoint(waypointData.movableObjectTarget);
+		if waypointData.movableObjectTargetID then
+			local movableObjectTarget = MovableMan:FindObjectByUniqueID(waypointData.movableObjectTargetID);
+			if movableObjectTarget then
+				actor:AddAIMOWaypoint(movableObjectTarget);
+			end
 		elseif waypointData.sceneTargets then
 			for _, sceneTarget in ipairs(waypointData.sceneTargets) do
 				actor:AddAISceneWaypoint(sceneTarget);
@@ -1011,41 +1038,42 @@ automoverActorFunctions.convertWaypointDataToActorWaypoints = function(self, act
 end
 
 automoverActorFunctions.setupManualTeleporterData = function(self, actorData)
+	local teamNodeTable = AutomoverData[self.Team].nodeData;
 	local teamTeleporterTable = AutomoverData[self.Team].teleporterNodes;
 
 	local actor = actorData.actor;
 
 	actorData.waypointData = nil;
 	actorData.manualTeleporterData = {};
-	manualTeleporterData = actorData.manualTeleporterData;
+	local manualTeleporterData = actorData.manualTeleporterData;
 
 	manualTeleporterData.actorTeleportationStage = 0;
 	manualTeleporterData.teleporterVisualsTimer = Timer(1000);
 
-	local startingTeleporter = self:findClosestNode(actor.Pos, nil, false, false);
-	manualTeleporterData.sortedTeleporters = {{ node = startingTeleporter, distance = 0 }};
+	local startingTeleporterID = self:findClosestNode(actor.Pos, nil, false, false);
+	manualTeleporterData.sortedTeleporters = {{ nodeID = startingTeleporterID, distance = 0 }};
 
-	for teleporterNode, _ in pairs(teamTeleporterTable) do
-		if teleporterNode.UniqueID ~= startingTeleporter.UniqueID then
-			local xDistanceToTeleporter = SceneMan:ShortestDistance(startingTeleporter.Pos, teleporterNode.Pos, self.checkWrapping).X;
+	for teleporterNodeID, _ in pairs(teamTeleporterTable) do
+		if teleporterNodeID ~= startingTeleporterID then
+			local xDistanceToTeleporter = SceneMan:ShortestDistance(teamNodeTable[startingTeleporterID].pos, teamNodeTable[teleporterNodeID].pos, self.checkWrapping).X;
 
 			local teleporterNodeAddedToSortedTable = false;
 			for index, sortedTeleporterData in ipairs(manualTeleporterData.sortedTeleporters) do
 				if xDistanceToTeleporter <= sortedTeleporterData.distance then
-					table.insert(manualTeleporterData.sortedTeleporters, index, { node = teleporterNode, distance = xDistanceToTeleporter });
+					table.insert(manualTeleporterData.sortedTeleporters, index, { nodeID = teleporterNodeID, distance = xDistanceToTeleporter });
 					teleporterNodeAddedToSortedTable = true;
 					break;
 				end
 			end
 
 			if not teleporterNodeAddedToSortedTable then
-				table.insert(manualTeleporterData.sortedTeleporters, #manualTeleporterData.sortedTeleporters + 1, { node = teleporterNode, distance = xDistanceToTeleporter });
+				table.insert(manualTeleporterData.sortedTeleporters, #manualTeleporterData.sortedTeleporters + 1, { nodeID = teleporterNodeID, distance = xDistanceToTeleporter });
 			end
 		end
 	end
 
 	for index, sortedTeleporterData in pairs(manualTeleporterData.sortedTeleporters) do
-		if sortedTeleporterData.node.UniqueID == startingTeleporter.UniqueID then
+		if sortedTeleporterData.nodeID == startingTeleporterID then
 			manualTeleporterData.currentChosenTeleporter = index;
 		end
 	end
@@ -1057,6 +1085,7 @@ automoverActorFunctions.chooseTeleporterForPlayerControlledActor = function(self
 	local actor = actorData.actor;
 	local actorController = actor:GetController();
 	local manualTeleporterData = actorData.manualTeleporterData;
+	local teamNodeTable = AutomoverData[self.Team].nodeData;
 
 	if manualTeleporterData.actorTeleportationStage == 0 then
 		if actorController:IsState(Controller.PRESS_LEFT) or (actorController:IsState(Controller.HOLD_LEFT) and self.heldInputTimer:IsPastSimMS(250)) then
@@ -1083,7 +1112,7 @@ automoverActorFunctions.chooseTeleporterForPlayerControlledActor = function(self
 
 		local player = actorController.Player;
 		local screen = self.currentActivity:ScreenOfPlayer(player);
-		CameraMan:SetScrollTarget(manualTeleporterData.sortedTeleporters[manualTeleporterData.currentChosenTeleporter].node.Pos, 1, screen);
+		CameraMan:SetScrollTarget(teamNodeTable[manualTeleporterData.sortedTeleporters[manualTeleporterData.currentChosenTeleporter].nodeID].pos, 1, screen);
 		FrameMan:ClearScreenText(screen);
 		FrameMan:SetScreenText("CHOOSING TELEPORTER: Move Left or Right to change teleporter. Press Fire to teleport. Open the Pie Menu to cancel.", screen, 0, 100, false);
 	else
@@ -1091,7 +1120,7 @@ automoverActorFunctions.chooseTeleporterForPlayerControlledActor = function(self
 		self:centreActorToClosestNodeIfMovingInAppropriateDirection(actorData, true);
 		if manualTeleporterData.teleporterVisualsTimer.SimTimeLimitProgress >= 1 then
 			if manualTeleporterData.actorTeleportationStage == 1 then
-				actor.Pos = manualTeleporterData.sortedTeleporters[manualTeleporterData.currentChosenTeleporter].node.Pos;
+				actor.Pos = teamNodeTable[manualTeleporterData.sortedTeleporters[manualTeleporterData.currentChosenTeleporter].nodeID].pos;
 				manualTeleporterData.actorTeleportationStage = manualTeleporterData.actorTeleportationStage + 1;
 				manualTeleporterData.teleporterVisualsTimer:Reset();
 			else
@@ -1199,8 +1228,15 @@ automoverActorFunctions.updateDirectionsFromWaypoints = function(self, actorData
 	end
 
 	local waypointData = actorData.waypointData;
+	if waypointData ~= nil and waypointData.movableObjectTargetID ~= nil and not MovableMan:ValidMO(MovableMan:FindObjectByUniqueID(waypointData.movableObjectTargetID)) then
+		self:convertWaypointDataToActorWaypoints(actorData);
+		self:changeScaleOfMOSRotatingAndAttachables(actor, 1);
+		actorData.movementMode = self.movementModes.freeze;
+		return;
+	end
+
 	if waypointData ~= nil then
-		if (waypointData.previousNode == nil or waypointData.nextNode == nil or waypointData.endNode == nil) and waypointData.setupActorWaypointDataCoroutine == nil then
+		if (waypointData.previousNodeID == nil or waypointData.nextNodeID == nil or waypointData.endNodeID == nil) and waypointData.setupActorWaypointDataCoroutine == nil then
 			actorData.movementMode = self.movementModes.freeze;
 			waypointData.setupActorWaypointDataCoroutine = coroutine.create(self.setupActorWaypointData);
 		elseif waypointData.setupActorWaypointDataCoroutine ~= nil and coroutine.status(waypointData.setupActorWaypointDataCoroutine) ~= "dead" then
@@ -1212,8 +1248,8 @@ automoverActorFunctions.updateDirectionsFromWaypoints = function(self, actorData
 			end
 			if actorData.movementMode == self.movementModes.teleporting then
 				self:handleTeleportingActorToAppropriateTeleporterForWaypoint(actorData);
-			elseif waypointData.previousNode.UniqueID ~= waypointData.endNode.UniqueID and not actorData.waypointData.targetIsBetweenPreviousAndNextNode then
-				if teamNodeTable[waypointData.nextNode].zoneInternalBox:IsWithinBox(actor.Pos) then
+			elseif waypointData.previousNodeID ~= waypointData.endNodeID and not actorData.waypointData.targetIsBetweenPreviousAndNextNode then
+				if teamNodeTable[waypointData.nextNodeID].zoneInternalBox:IsWithinBox(actor.Pos) then
 					self:handleActorInNextNodeZoneInternalBox(actorData);
 				end
 			else
@@ -1227,15 +1263,15 @@ automoverActorFunctions.setupActorWaypointData = function(self, actorData)
 	local teamNodeTable = AutomoverData[self.Team].nodeData;
 	local teamTeleporterTable = AutomoverData[self.Team].teleporterNodes;
 
-	local actor = actorData.actor;
+	-- This goes on over several updates, so the actor has to be gotten from actorData whenever it's needed.
 	local waypointData = actorData.waypointData;
 
-	waypointData.previousNode = self:findClosestNode(actor.Pos, nil, true, true);
-	if not waypointData.previousNode then
+	waypointData.previousNodeID = self:findClosestNode(actorData.actor.Pos, nil, true, true);
+	if not waypointData.previousNodeID then
 		self:setActorMovementModeToLeaveAutomovers(actorData);
 		return;
 	end
-	local targetPosition = waypointData.movableObjectTarget ~= nil and waypointData.movableObjectTarget.Pos or waypointData.sceneTargets[1];
+	local targetPosition = waypointData.movableObjectTargetID ~= nil and MovableMan:FindObjectByUniqueID(waypointData.movableObjectTargetID).Pos or waypointData.sceneTargets[1];
 	waypointData.targetPosition = Vector(targetPosition.X, targetPosition.Y);
 	waypointData.targetIsInsideAutomoverArea = self.combinedAutomoverArea:IsInside(waypointData.targetPosition);
 	waypointData.targetIsBetweenPreviousAndNextNode = false;
@@ -1245,35 +1281,35 @@ automoverActorFunctions.setupActorWaypointData = function(self, actorData)
 
 	local nodeWithShortestPathCoroutine = coroutine.create(self.findNodeWithShortestScenePath);
 	while coroutine.status(nodeWithShortestPathCoroutine) ~= "dead" do
-		local _, result = coroutine.resume(nodeWithShortestPathCoroutine, self, waypointData.targetPosition, waypointData.previousNode, waypointData.targetIsInsideAutomoverArea, actor.Team, actor.DigStrength);
+		local _, result = coroutine.resume(nodeWithShortestPathCoroutine, self, waypointData.targetPosition, waypointData.previousNodeID, waypointData.targetIsInsideAutomoverArea, actorData.actor.Team, actorData.actor.DigStrength);
 		if result then
-			waypointData.endNode = result.key;
+			waypointData.endNodeID = result.key;
 		else
 			coroutine.yield();
 		end
 	end
 
-	if waypointData.endNode == nil then
+	if waypointData.endNodeID == nil then
 		nodeWithShortestPathCoroutine = coroutine.create(self.findNodeWithShortestScenePath);
 		while coroutine.status(nodeWithShortestPathCoroutine) ~= "dead" do
-			local _, result = coroutine.resume(nodeWithShortestPathCoroutine, self, waypointData.targetPosition, waypointData.previousNode, false, actor.Team, actor.DigStrength);
+			local _, result = coroutine.resume(nodeWithShortestPathCoroutine, self, waypointData.targetPosition, waypointData.previousNodeID, false, actorData.actor.Team, actorData.actor.DigStrength);
 			if result then
-				waypointData.endNode = result.key;
+				waypointData.endNodeID = result.key;
 			else
 				coroutine.yield();
 			end
 		end
 
-		if waypointData.endNode == nil then
-			waypointData.endNode = self:findClosestNode(waypointData.targetPosition, waypointData.previousNode, false, false);
+		if waypointData.endNodeID == nil then
+			waypointData.endNodeID = self:findClosestNode(waypointData.targetPosition, waypointData.previousNodeID, false, false);
 		end
 
 		if waypointData.targetIsInsideAutomoverArea then
 			nodeWithShortestPathCoroutine = coroutine.create(self.findNodeWithShortestScenePath);
-			local _, result = coroutine.resume(nodeWithShortestPathCoroutine, self, waypointData.targetPosition, nil, true, actor.Team, actor.DigStrength);
+			local _, result = coroutine.resume(nodeWithShortestPathCoroutine, self, waypointData.targetPosition, nil, true, actorData.actor.Team, actorData.actor.DigStrength);
 			if result then
-				local closestPotentiallyNonConnectedNode = result.key;
-				local nonConnectedNodeThatEncompassesTargetExists = closestPotentiallyNonConnectedNode ~= nil and self.pathTable[waypointData.previousNode][closestPotentiallyNonConnectedNode] == nil;
+				local closestPotentiallyNonConnectedNodeID = result.key;
+				local nonConnectedNodeThatEncompassesTargetExists = closestPotentiallyNonConnectedNodeID ~= nil and self.pathTable[waypointData.previousNodeID][closestPotentiallyNonConnectedNodeID] == nil;
 				if nonConnectedNodeThatEncompassesTargetExists then
 					waypointData.targetIsInsideAutomoverArea = false;
 				end
@@ -1283,22 +1319,22 @@ automoverActorFunctions.setupActorWaypointData = function(self, actorData)
 		end
 	end
 
-	if waypointData.previousNode.UniqueID == waypointData.endNode.UniqueID then
+	if waypointData.previousNodeID == waypointData.endNodeID then
 		self:accountForSameStartingAndEndingNodeWhenSettingUpActorWaypointData(actorData);
 	else
-		actorData.direction = self.pathTable[waypointData.previousNode][waypointData.endNode].direction;
+		actorData.direction = self.pathTable[waypointData.previousNodeID][waypointData.endNodeID].direction;
 		if actorData.direction == Directions.Any then
-			waypointData.nextNode = waypointData.previousNode;
+			waypointData.nextNodeID = waypointData.previousNodeID;
 			if not self:makeActorMoveToStartingNodeIfAppropriateWhenSettingUpActorWaypointData(actorData) then
 				actorData.movementMode = self.movementModes.teleporting;
 			end
 		else
-			waypointData.nextNode = teamNodeTable[waypointData.previousNode].connectedNodeData[actorData.direction].node;
+			waypointData.nextNodeID = teamNodeTable[waypointData.previousNodeID].connectedNodeData[actorData.direction].nodeID;
 			self:makeActorMoveToStartingNodeIfAppropriateWhenSettingUpActorWaypointData(actorData);
 		end
 
-		if waypointData.nextNode.UniqueID == waypointData.endNode.UniqueID and waypointData.targetIsInsideAutomoverArea then
-			local areaToCheckForTargetPos = teamNodeTable[waypointData.previousNode].connectingAreas[actorData.direction];
+		if waypointData.nextNodeID == waypointData.endNodeID and waypointData.targetIsInsideAutomoverArea then
+			local areaToCheckForTargetPos = teamNodeTable[waypointData.previousNodeID].connectingAreas[actorData.direction];
 			waypointData.targetIsBetweenPreviousAndNextNode = areaToCheckForTargetPos ~= nil and areaToCheckForTargetPos:IsInside(waypointData.targetPosition);
 		end
 	end
@@ -1311,12 +1347,12 @@ automoverActorFunctions.accountForSameStartingAndEndingNodeWhenSettingUpActorWay
 	local waypointData = actorData.waypointData;
 
 	if waypointData.targetIsInsideAutomoverArea then
-		local zoneBox = teamNodeTable[waypointData.previousNode].zoneBox;
+		local zoneBox = teamNodeTable[waypointData.previousNodeID].zoneBox;
 		local actorAndTargetAreInSameArea = zoneBox:IsWithinBox(actor.Pos) or zoneBox:IsWithinBox(waypointData.targetPosition);
 		local directionOfConnectingAreaActorIsIn = Directions.None;
 		local directionOfConnectingAreaTargetIsIn = Directions.None;
 		if not actorAndTargetAreInSameArea then
-			for direction, connectingArea in pairs(teamNodeTable[waypointData.previousNode].connectingAreas) do
+			for direction, connectingArea in pairs(teamNodeTable[waypointData.previousNodeID].connectingAreas) do
 				if connectingArea:IsInside(actor.Pos) then
 					directionOfConnectingAreaActorIsIn = direction;
 				end
@@ -1335,12 +1371,12 @@ automoverActorFunctions.accountForSameStartingAndEndingNodeWhenSettingUpActorWay
 			else
 				actorData.direction = distanceFromActorToTargetPosition[relevantAxis] > 0 and Directions.Up or Directions.Down;
 			end
-			waypointData.nextNode = waypointData.previousNode;
+			waypointData.nextNodeID = waypointData.previousNodeID;
 			actorData.targetIsBetweenPreviousAndNextNode = true;
 		else
 			actorData.direction = self.oppositeDirections[directionOfConnectingAreaActorIsIn];
-			waypointData.nextNode = waypointData.previousNode;
-			waypointData.endNode = teamNodeTable[waypointData.previousNode].connectedNodeData[directionOfConnectingAreaTargetIsIn].node;
+			waypointData.nextNodeID = waypointData.previousNodeID;
+			waypointData.endNodeID = teamNodeTable[waypointData.previousNodeID].connectedNodeData[directionOfConnectingAreaTargetIsIn].nodeID;
 		end
 	else
 		self:makeActorMoveToStartingNodeIfAppropriateWhenSettingUpActorWaypointData(actorData);
@@ -1351,7 +1387,7 @@ automoverActorFunctions.makeActorMoveToStartingNodeIfAppropriateWhenSettingUpAct
 	local actor = actorData.actor;
 	local waypointData = actorData.waypointData;
 
-	local distanceFromActorToPreviousNode = SceneMan:ShortestDistance(waypointData.previousNode.Pos, actor.Pos, self.checkWrapping);
+	local distanceFromActorToPreviousNode = SceneMan:ShortestDistance(AutomoverData[self.Team].nodeData[waypointData.previousNodeID].pos, actor.Pos, self.checkWrapping);
 	local relevantAxis;
 	local distanceThreshold;
 	if actorData.direction == Directions.Any or actorData.direction == Directions.None then
@@ -1368,7 +1404,7 @@ automoverActorFunctions.makeActorMoveToStartingNodeIfAppropriateWhenSettingUpAct
 		else
 			actorData.direction = distanceFromActorToPreviousNode[relevantAxis] > 0 and Directions.Up or Directions.Down;
 		end
-		waypointData.nextNode = waypointData.previousNode;
+		waypointData.nextNodeID = waypointData.previousNodeID;
 		return true;
 	end
 
@@ -1381,21 +1417,21 @@ automoverActorFunctions.handleTeleportingActorToAppropriateTeleporterForWaypoint
 	local actor = actorData.actor;
 	local waypointData = actorData.waypointData;
 
-	local actorHasTeleported = waypointData.previousNode.UniqueID ~= waypointData.nextNode.UniqueID
+	local actorHasTeleported = waypointData.previousNodeID ~= waypointData.nextNodeID
 	if waypointData.teleporterVisualsTimer:IsPastSimTimeLimit() then
 		if not actorHasTeleported then
-			if teamTeleporterTable[waypointData.endNode] then
-				waypointData.nextNode = waypointData.endNode;
+			if teamTeleporterTable[waypointData.endNodeID] then
+				waypointData.nextNodeID = waypointData.endNodeID;
 			else
 				local closestTeleporterDistance;
-				for teleporterNode, _ in pairs(teamTeleporterTable) do
-					if self.pathTable[teleporterNode][waypointData.endNode] ~= nil and (closestTeleporterDistance == nil or self.pathTable[teleporterNode][waypointData.endNode].distance < closestTeleporterDistance) then
-						closestTeleporterDistance = self.pathTable[teleporterNode][waypointData.endNode].distance;
-						waypointData.nextNode = teleporterNode;
+				for teleporterNodeID, _ in pairs(teamTeleporterTable) do
+					if self.pathTable[teleporterNodeID][waypointData.endNodeID] ~= nil and (closestTeleporterDistance == nil or self.pathTable[teleporterNodeID][waypointData.endNodeID].distance < closestTeleporterDistance) then
+						closestTeleporterDistance = self.pathTable[teleporterNodeID][waypointData.endNodeID].distance;
+						waypointData.nextNodeID = teleporterNodeID;
 					end
 				end
 			end
-			actor.Pos = waypointData.nextNode.Pos;
+			actor.Pos = AutomoverData[self.Team].nodeData[waypointData.nextNodeID].pos;
 			waypointData.teleporterVisualsTimer:Reset();
 		else
 			actorData.movementMode = self.movementModes.freeze;
@@ -1418,31 +1454,32 @@ automoverActorFunctions.handleActorInNextNodeZoneInternalBox = function(self, ac
 	local actor = actorData.actor;
 	local waypointData = actorData.waypointData;
 
-	waypointData.previousNode = waypointData.nextNode;
-	if waypointData.previousNode.UniqueID == waypointData.endNode.UniqueID then
+	waypointData.previousNodeID = waypointData.nextNodeID;
+	if waypointData.previousNodeID == waypointData.endNodeID then
 		return;
 	end
 
-	if teamTeleporterTable[waypointData.previousNode] then
-		actor.Pos = waypointData.nextNode.Pos;
+	if teamTeleporterTable[waypointData.previousNodeID] then
+		actor.Pos = teamNodeTable[waypointData.nextNodeID].pos;
 	end
 
-	actorData.direction = self.pathTable[waypointData.previousNode][waypointData.endNode].direction;
+	actorData.direction = self.pathTable[waypointData.previousNodeID][waypointData.endNodeID].direction;
 	if actorData.direction == Directions.Any then
 		actorData.movementMode = self.movementModes.teleporting;
 		waypointData.teleporterVisualsTimer:Reset();
 		return;
 	else
-		waypointData.nextNode = teamNodeTable[waypointData.previousNode].connectedNodeData[actorData.direction].node;
+		waypointData.nextNodeID = teamNodeTable[waypointData.previousNodeID].connectedNodeData[actorData.direction].nodeID;
 	end
 
-	waypointData.nextNode = teamNodeTable[waypointData.previousNode].connectedNodeData[actorData.direction].node;
-	if waypointData.movableObjectTarget then
-		waypointData.targetPosition = Vector(waypointData.movableObjectTarget.Pos.X, waypointData.movableObjectTarget.Pos.Y);
+	waypointData.nextNodeID = teamNodeTable[waypointData.previousNodeID].connectedNodeData[actorData.direction].nodeID;
+	if waypointData.movableObjectTargetID then
+		local movableObjectTarget = MovableMan:FindObjectByUniqueID(waypointData.movableObjectTargetID);
+		waypointData.targetPosition = Vector(movableObjectTarget.Pos.X, movableObjectTarget.Pos.Y);
 	end
 
-	if waypointData.nextNode.UniqueID == waypointData.endNode.UniqueID and waypointData.targetIsInsideAutomoverArea then
-		local areaToCheckForTargetPos = teamNodeTable[waypointData.previousNode].connectingAreas[actorData.direction];
+	if waypointData.nextNodeID == waypointData.endNodeID and waypointData.targetIsInsideAutomoverArea then
+		local areaToCheckForTargetPos = teamNodeTable[waypointData.previousNodeID].connectingAreas[actorData.direction];
 		waypointData.targetIsBetweenPreviousAndNextNode = areaToCheckForTargetPos ~= nil and areaToCheckForTargetPos:IsInside(waypointData.targetPosition);
 	end
 end
@@ -1468,7 +1505,7 @@ automoverActorFunctions.handleActorThatHasReachedItsEndNode = function(self, act
 	if waypointData.targetIsInsideAutomoverArea then
 		if not waypointData.actorReachedTargetInsideAutomoverArea then
 			local distanceFromActorToTargetPosition = SceneMan:ShortestDistance(waypointData.targetPosition, actor.Pos, self.checkWrapping);
-			local thresholdForTreatingTargetAsReached = waypointData.movableObjectTarget == nil and self.sceneWaypointThresholdForTreatingTargetAsReached or self.movableObjectWaypointThresholdForTreatingTargetAsReached;
+			local thresholdForTreatingTargetAsReached = waypointData.movableObjectTargetID == nil and self.sceneWaypointThresholdForTreatingTargetAsReached or self.movableObjectWaypointThresholdForTreatingTargetAsReached;
 			actorData.direction = getDirectionForDistanceLargerAxis(distanceFromActorToTargetPosition, thresholdForTreatingTargetAsReached);
 			if actorData.direction == Directions.None then
 				waypointData.actorReachedTargetInsideAutomoverArea = true;
@@ -1476,25 +1513,25 @@ automoverActorFunctions.handleActorThatHasReachedItsEndNode = function(self, act
 			end
 		elseif waypointData.actorReachedTargetInsideAutomoverArea then
 			actorData.movementMode = self.movementModes.freeze;
-			if waypointData.movableObjectTarget ~= nil then
-				if SceneMan:ShortestDistance(actor.Pos, waypointData.movableObjectTarget.Pos, self.checkWrapping):MagnitudeIsGreaterThan(self.movableObjectWaypointThresholdForTreatingTargetAsReached * 2) then
-					waypointData.previousNode = nil;
-					waypointData.nextNode = nil;
-					waypointData.endNode = nil;
+			if waypointData.movableObjectTargetID ~= nil then
+				if SceneMan:ShortestDistance(actor.Pos, MovableMan:FindObjectByUniqueID(waypointData.movableObjectTargetID).Pos, self.checkWrapping):MagnitudeIsGreaterThan(self.movableObjectWaypointThresholdForTreatingTargetAsReached * 2) then
+					waypointData.previousNodeID = nil;
+					waypointData.nextNodeID = nil;
+					waypointData.endNodeID = nil;
 				end
 			else
 				if #waypointData.sceneTargets > 1 then
 					table.remove(waypointData.sceneTargets, 1);
-					waypointData.previousNode = nil;
-					waypointData.nextNode = nil;
-					waypointData.endNode = nil;
+					waypointData.previousNodeID = nil;
+					waypointData.nextNodeID = nil;
+					waypointData.endNodeID = nil;
 				else
 					actorData.waypointData = nil;
 				end
 			end
 		end
 	else
-		if teamNodeTable[waypointData.endNode].zoneBox:IsWithinBox(actor.Pos) and waypointData.exitPath == nil then
+		if teamNodeTable[waypointData.endNodeID].zoneBox:IsWithinBox(actor.Pos) and waypointData.exitPath == nil then
 			waypointData.exitPath = {};
 			SceneMan.Scene:CalculatePathAsync(
 				function(pathRequest)
@@ -1516,7 +1553,7 @@ automoverActorFunctions.handleActorThatHasReachedItsEndNode = function(self, act
 			end
 			actorData.direction = getDirectionForDistanceLargerAxis(distanceFromActorToFirstExitPathPosition, 0);
 
-			local endNodeData = teamNodeTable[waypointData.endNode];
+			local endNodeData = teamNodeTable[waypointData.endNodeID];
 			if #waypointData.exitPath > 0 and not endNodeData.zoneBox:IsWithinBox(waypointData.exitPath[1]) and (endNodeData.connectedNodeData[actorData.direction] == nil or not endNodeData.connectingAreas[actorData.direction]:IsInside(waypointData.exitPath[1])) then
 				local velocityToAddToActor = distanceFromActorToFirstExitPathPosition.Normalized:FlipX(true):FlipY(true) * self.movementAcceleration * 5;
 				if math.abs(velocityToAddToActor.X) < 1 and velocityToAddToActor.Y < 0 and SceneMan.GlobalAcc.Y > 0 then
@@ -1556,10 +1593,9 @@ automoverActorFunctions.centreActorToClosestNodeIfMovingInAppropriateDirection =
 
 	actorData.centeringAxes = {};
 
-	local oldClosestNode = actorData.currentClosestNode;
-	local closestNode = self:findClosestNode(actor.Pos, actorData.currentClosestNode, true, true) or actorData.currentClosestNode;
-	actorData.currentClosestNode = closestNode;
-	if not closestNode then
+	local closestNodeID = self:findClosestNode(actor.Pos, actorData.currentClosestNodeID, true, true) or actorData.currentClosestNodeID;
+	actorData.currentClosestNodeID = closestNodeID;
+	if not closestNodeID then
 		actor:FlashWhite(100);
 		actor:MoveOutOfTerrain(0);
 		self:setActorMovementModeToLeaveAutomovers(actorData);
@@ -1571,8 +1607,8 @@ automoverActorFunctions.centreActorToClosestNodeIfMovingInAppropriateDirection =
 	forceCentring = forceCentring or isStuck;
 	local directionToUseForCentering;
 	local directionConnectingArea;
-	if not forceCentring and not teamNodeTable[closestNode].zoneBox:IsWithinBox(actor.Pos) then
-		for direction, connectingArea in pairs(teamNodeTable[closestNode].connectingAreas) do
+	if not forceCentring and not teamNodeTable[closestNodeID].zoneBox:IsWithinBox(actor.Pos) then
+		for direction, connectingArea in pairs(teamNodeTable[closestNodeID].connectingAreas) do
 			if connectingArea:IsInside(actor.Pos) then
 				directionToUseForCentering = direction;
 				directionConnectingArea = connectingArea;
@@ -1586,7 +1622,8 @@ automoverActorFunctions.centreActorToClosestNodeIfMovingInAppropriateDirection =
 		if IsACRocket(actor) or IsACDropShip(actor) then
 			actorSizeCenteringAdjustment.Y = 0;
 		end
-		local distanceToClosestNode = SceneMan:ShortestDistance(closestNode.Pos + actorSizeCenteringAdjustment, actor.Pos, self.checkWrapping);
+		local closestNodePos = teamNodeTable[closestNodeID].pos;
+		local distanceToClosestNode = SceneMan:ShortestDistance(closestNodePos + actorSizeCenteringAdjustment, actor.Pos, self.checkWrapping);
 		local centeringAxes;
 		if forceCentring then
 			centeringAxes = { "X", "Y" };
@@ -1606,7 +1643,7 @@ automoverActorFunctions.centreActorToClosestNodeIfMovingInAppropriateDirection =
 				for pos in actor.MovePath do
 					local adjustedPos = pos;
 					if directionConnectingArea:IsInside(pos) then
-						adjustedPos[centeringAxis] = closestNode.Pos[centeringAxis];
+						adjustedPos[centeringAxis] = closestNodePos[centeringAxis];
 					end
 					table.insert(positionsToFixUp, adjustedPos);
 				end
@@ -1633,7 +1670,7 @@ automoverActorFunctions.centreActorToClosestNodeIfMovingInAppropriateDirection =
 				end
 
 				actor.Vel[centeringAxis] = gravityAdjustment[centeringAxis];
-				actor.Pos[centeringAxis] = closestNode.Pos[centeringAxis] + actorSizeCenteringAdjustment[centeringAxis];
+				actor.Pos[centeringAxis] = closestNodePos[centeringAxis] + actorSizeCenteringAdjustment[centeringAxis];
 			end
 		end
 

@@ -317,8 +317,11 @@ function TacticsHandler:ApplyTaskToSquadActors(squad, task)
 				actor:ClearAIWaypoints();
 				if task.Type == "Defend" or task.Type == "Attack" then
 					actor.AIMode = Actor.AIMODE_GOTO;
-					if task.Position.PresetName then -- ghetto check if this is an MO, IsMOSRotating wigs out
-						actor:AddAIMOWaypoint(task.Position);
+					if type(task.Position) == "table" then
+						local taskTarget = MovableMan:FindObjectByUniqueID(task.Position.saveLoadHandlerMOUniqueID);
+						if taskTarget then
+							actor:AddAIMOWaypoint(taskTarget);
+						end
 					else
 						actor:AddAISceneWaypoint(task.Position);
 						if task.Type == "Defend" then
@@ -499,7 +502,8 @@ function TacticsHandler:AddTask(name, team, taskPos, taskType, priority, retaskT
 		task = {};
 		task.Name = name;
 		task.Type = taskType;
-		task.Position = taskPos;
+		-- An MO given as a position is kept as a SaveLoadHandler MO reference, since a deleted MO's memory goes to the next MO of its class.
+		task.Position = taskPos.PresetName and { saveLoadHandlerMOUniqueID = taskPos.UniqueID } or taskPos;
 		if task.Position.Name and not taskType == "PatrolArea" then -- ghetto isarea check	
 			-- non-patrol task types have no applicable behavior for areas, so just pick a point and stick with it.
 			task.Position = task.Position.RandomPoint;
@@ -658,7 +662,11 @@ function TacticsHandler:UpdateSquads(team)
 
 							-- all is well, update task
 							
-							local pos = not task.Position.PresetName and task.Position or task.Position.Pos; -- severely ghetto MO check
+							local pos = task.Position;
+							if type(pos) == "table" then
+								local taskTarget = MovableMan:FindObjectByUniqueID(pos.saveLoadHandlerMOUniqueID);
+								pos = taskTarget and taskTarget.Pos or actor.Pos;
+							end
 							
 							if task.Type == "Attack" then
 							

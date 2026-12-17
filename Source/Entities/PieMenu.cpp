@@ -410,6 +410,15 @@ PieSlice* PieMenu::RemovePieSlice(const PieSlice* pieSliceToRemove) {
 					m_ActiveSubPieMenu = nullptr;
 				}
 			}
+			if (m_HoveredPieSlice == removedPieSlice) {
+				m_HoveredPieSlice = nullptr;
+			}
+			if (m_ActivatedPieSlice == removedPieSlice) {
+				m_ActivatedPieSlice = nullptr;
+			}
+			if (m_AlreadyActivatedPieSlice == removedPieSlice) {
+				m_AlreadyActivatedPieSlice = nullptr;
+			}
 			RepopulateAndRealignCurrentPieSlices();
 		}
 	}
@@ -523,7 +532,7 @@ PieSlice* PieMenu::ReplacePieSlice(const PieSlice* pieSliceToReplace, PieSlice* 
 			m_HoveredPieSlice = replacementPieSlice;
 		}
 		if (m_ActivatedPieSlice == pieSliceToReplace) {
-			m_ActivatedPieSlice = replacedPieSlice;
+			m_ActivatedPieSlice = replacementPieSlice;
 		}
 		if (m_AlreadyActivatedPieSlice == pieSliceToReplace) {
 			m_AlreadyActivatedPieSlice = replacementPieSlice;

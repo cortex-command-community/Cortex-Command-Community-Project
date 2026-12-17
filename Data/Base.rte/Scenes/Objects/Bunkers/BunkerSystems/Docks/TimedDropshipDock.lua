@@ -24,12 +24,16 @@ function Create(self)
 		-- without also saving our timers, we will hold these guys for the full duration.
 		-- but that's fine. who's gonna notice?
 	
-		self.craft = self.saveLoadHandler:LoadLocallySavedMO(self, "savedDockedCraft");
+		local craft = self.saveLoadHandler:LoadLocallySavedMO(self, "savedDockedCraft");
+		self.craftID = craft and craft.UniqueID;
 		self.HasDockedCraft = true;
 	end
 end
 
 function Update(self)
+	--A deleted object's memory goes to the next object of its class, so the craft is found again by its UniqueID instead of kept.
+	local craft = self.craftID and MovableMan:FindObjectByUniqueID(self.craftID);
+	craft = craft and ToACraft(craft);
 	if UInputMan:KeyPressed(Key.U) then
 		self:ReloadScripts();
 	end
@@ -39,20 +43,20 @@ function Update(self)
 		self.ToSettle = true;
 	end
 
-	if self.craft and MovableMan:ValidMO(self.craft) then
+	if MovableMan:ValidMO(craft) then
 		--This block runs before HoldTimer it's passed
 		if not self.HoldTimer:IsPastSimMS(self.HoldTime) then
 			if not self.HasDockedCraft then
-				self.craft.AIMode = Actor.AIMODE_STAY;
+				craft.AIMode = Actor.AIMODE_STAY;
 				self.HasDockedCraft = true;
 			end
-			if self.craft.Status < Actor.DYING then
-				self.craft.Status = Actor.UNSTABLE;	--Deactivated
+			if craft.Status < Actor.DYING then
+				craft.Status = Actor.UNSTABLE;	--Deactivated
 			end
 			self.ReleaseTimer:Reset(); -- During the time the HoldTimer isn't reached, prevent ReleaseTimer from going
 		else
-			if self.craft.Status < Actor.DYING then
-				self.craft.Status = 0;
+			if craft.Status < Actor.DYING then
+				craft.Status = 0;
 			end
 		end
 
@@ -60,7 +64,7 @@ function Update(self)
 			if self.confirmCapture and self.HoldTimer:IsPastSimMS(650) then
 				self.confirmCapture = false;
 				
-				self.craft:SetNumberValue("Docked", 1);
+				craft:SetNumberValue("Docked", 1);
 
 				for i = 1, 2 do				
 					local direction = 1;
@@ -88,29 +92,29 @@ function Update(self)
 			end
 		
 			--Disable collisions with the ship
-			self.craft:SetWhichMOToNotHit(self, 100);
+			craft:SetWhichMOToNotHit(self, 100);
 			--Pin the ship and pull it nicely into the docking unit.
-			local dist = SceneMan:ShortestDistance(self.craft.Pos, self.Pos + Vector(0, -self.craft.Radius * 0.5), SceneMan.SceneWrapsX);
-			self.craft.Vel = self.craft.Vel * 0.9 + dist/(3 + self.craft.Vel.Magnitude);
-			self.craft.AngularVel = self.craft.AngularVel * 0.9 - self.craft.RotAngle * 3;
+			local dist = SceneMan:ShortestDistance(craft.Pos, self.Pos + Vector(0, -craft.Radius * 0.5), SceneMan.SceneWrapsX);
+			craft.Vel = craft.Vel * 0.9 + dist/(3 + craft.Vel.Magnitude);
+			craft.AngularVel = craft.AngularVel * 0.9 - craft.RotAngle * 3;
 
 			--Heal the craft
-			if self.healTimer:IsPastSimMS(self.craft.Mass) then
+			if self.healTimer:IsPastSimMS(craft.Mass) then
 				self.healTimer:Reset();
-				if self.craft.WoundCount > 0 then
-					self.craft:RemoveWounds(1);
-				elseif self.craft.Health < self.craft.MaxHealth then
-					self.craft.Health = math.min(self.craft.Health + 1, self.craft.MaxHealth);
+				if craft.WoundCount > 0 then
+					craft:RemoveWounds(1);
+				elseif craft.Health < craft.MaxHealth then
+					craft.Health = math.min(craft.Health + 1, craft.MaxHealth);
 				end
 			end
 		end
 
 		if self.ReleaseTimer:IsPastSimMS(self.ReleaseTime) then -- Once ReleaseTimer stops resetting it can finally run
-			self.craft.AIMode = Actor.AIMODE_RETURN
-			self.craft.DeliveryState = ACraft.LAUNCH;
-			self.craft.AltitudeMoveState = ACraft.ASCEND;
-			self.craft:RemoveNumberValue("Docked");
-			self.craft = nil; --Forget about the craft thus starting all over again
+			craft.AIMode = Actor.AIMODE_RETURN
+			craft.DeliveryState = ACraft.LAUNCH;
+			craft.AltitudeMoveState = ACraft.ASCEND;
+			craft:RemoveNumberValue("Docked");
+			self.craftID = nil; --Forget about the craft thus starting all over again
 			self.ReleaseTimer:Reset();
 			self.releaseSound:Play(self.Pos);
 
@@ -140,11 +144,11 @@ function Update(self)
 			end
 		end
 	elseif self.ReleaseTimer:IsPastSimMS(self.ReleaseTime * 4) and self.updateTimer:IsPastSimMS(200) then
-		self.craft = nil;
+		self.craftID = nil;
 		for mo in MovableMan:GetMOsInRadius(self.Pos, self.detectionRange, -1, true) do
 			--See if a live rocket is within 45 pixel range of the docking unit
 			if mo.ClassName == "ACDropShip" and not ToActor(mo):IsDead() then
-				self.craft = ToACDropShip(mo);
+				self.craftID = mo.UniqueID;
 				self.confirmCapture = true;
 				self.captureSound:Play(self.Pos);
 			end
@@ -156,7 +160,8 @@ function Update(self)
 end
 
 function OnSave(self)
-	if self.craft then
-		self.saveLoadHandler:SaveMOLocally(self, "savedDockedCraft", self.craft);
+	local craft = self.craftID and MovableMan:FindObjectByUniqueID(self.craftID);
+	if craft then
+		self.saveLoadHandler:SaveMOLocally(self, "savedDockedCraft", craft);
 	end
 end

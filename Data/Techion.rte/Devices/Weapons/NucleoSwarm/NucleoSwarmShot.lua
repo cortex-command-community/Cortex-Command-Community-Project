@@ -22,7 +22,7 @@ function Create(self)
 			if moCheck ~= rte.NoMOID then
 				local actor = MovableMan:GetMOFromID(MovableMan:GetMOFromID(moCheck).RootID);
 				if actor and actor.Team ~= self.Team and actor.GetsHitByMOs then
-					self.target = actor;
+					self.targetID = actor.UniqueID;
 					break;
 				end
 			end
@@ -49,12 +49,14 @@ end
 function Update(self)
 	local useAdjust = self.adjustmentAmount;
 
-	if self.target ~= nil and self.target.ID ~= rte.NoMOID then
-		self.tPos = Vector(self.target.Pos.X, self.target.Pos.Y);
+	--A deleted MO's memory goes to the next MO of its class, so the target is kept by UniqueID and found again here.
+	local target = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
+	if target and target.ID ~= rte.NoMOID then
+		self.tPos = Vector(target.Pos.X, target.Pos.Y);
 		useAdjust = self.targetingAdjustmentAmount;
 		self.seekerDelay = 0;
 	else
-		self.target = nil;
+		self.targetID = nil;
 	end
 
 	if self.tPos ~= nil then
@@ -62,7 +64,7 @@ function Update(self)
 		local checkDir = checkDirB:SetMagnitude(useAdjust * (self.moveTimer.ElapsedSimTimeMS/1000));
 		self.Vel = Vector(self.Vel.X + checkDir.X, self.Vel.Y + checkDir.Y):SetMagnitude(self.speed);
 
-		if self.seekerTimer:IsPastSimMS(self.seekerDelay) and self.target == nil then
+		if self.seekerTimer:IsPastSimMS(self.seekerDelay) and self.targetID == nil then
 			self.seekerTimer:Reset();
 			self.seekerDelay = 1000 - math.random(1000);
 			for actor in MovableMan.Actors do
@@ -70,8 +72,8 @@ function Update(self)
 					self.potentialtargetdist = SceneMan:ShortestDistance(self.Pos, actor.Pos, SceneMan.SceneWrapsX);
 					if (self.lastdist == nil or (self.lastdist ~= nil and self.potentialtargetdist:MagnitudeIsLessThan(self.lastdist))) and not self.potentialtargetdist:MagnitudeIsGreaterThan(500) and SceneMan:CastStrengthRay(self.Pos, self.potentialtargetdist:SetMagnitude(self.potentialtargetdist.Magnitude - actor.Radius), 0, Vector(), 5, rte.airID, SceneMan.SceneWrapsX) == false then
 						self.lastdist = self.potentialtargetdist.Magnitude;
-						self.target = actor;
-						self.lasttargetpos = Vector(self.target.Pos.X, self.target.Pos.Y);
+						self.targetID = actor.UniqueID;
+						self.lasttargetpos = Vector(actor.Pos.X, actor.Pos.Y);
 					end
 				end
 			end

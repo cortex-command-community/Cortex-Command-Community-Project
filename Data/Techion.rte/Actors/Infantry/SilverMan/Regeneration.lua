@@ -14,13 +14,23 @@ function ThreadedUpdate(self)
 			if damageRatio > 0 then
 				self.regenDelay = self.regenDelay * (1 + damageRatio);
 			else
-				local healed = self:RemoveWounds(1);
-				if healed ~= 0 and self.Health < self.MaxHealth then
-					self:AddHealth(self.healAmount);
-					if self.Health > self.MaxHealth	then
-						self.Health = self.MaxHealth;
-					end
-				end
+				self.regenerationHealPending = true;
+				self:RequestSyncedUpdate();
+			end
+		end
+		self.lastWoundCount = self.WoundCount;
+	end
+end
+
+function SyncedUpdate(self)
+	--Removing a wound removes an object, so it can't happen while other threads may be looking at it.
+	if self.regenerationHealPending then
+		self.regenerationHealPending = nil;
+		local healed = self:RemoveWounds(1);
+		if healed ~= 0 and self.Health < self.MaxHealth then
+			self:AddHealth(self.healAmount);
+			if self.Health > self.MaxHealth	then
+				self.Health = self.MaxHealth;
 			end
 		end
 		self.lastWoundCount = self.WoundCount;

@@ -358,6 +358,8 @@ function NativeDropShipAI:Update(Owner)
 	if Owner.Vel.Largest > 3 or Owner.AIMode == Actor.AIMODE_STAY or Owner.AIMode == Actor.AIMODE_SENTRY or Owner.AIMode == Actor.AIMODE_GOTO then
 		self.StuckTimer:Reset();
 	elseif Owner.AIMode == Actor.AIMODE_SCUTTLE or self.StuckTimer:IsPastSimMS(40000) then
-		Owner:GibThis();
+		--Gibbing makes and removes objects, so it can't happen while other threads may be looking at them.
+		self.scuttlePending = true;
+		Owner:RequestSyncedUpdate();
 	end
 end

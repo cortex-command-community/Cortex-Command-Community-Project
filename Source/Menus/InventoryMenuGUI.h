@@ -2,6 +2,7 @@
 
 #include "Timer.h"
 #include "Vector.h"
+#include "FrameMan.h"
 
 #include "GUI.h"
 #include "GUIControlManager.h"
@@ -215,8 +216,8 @@ namespace RTE {
 		Timer m_CarouselAnimationTimer; //!< Timer for progressing carousel animations.
 		std::array<std::unique_ptr<CarouselItemBox>, c_ItemsPerRow> m_CarouselItemBoxes; //!< An array of CarouselItemBoxes that make up the carousel. Used in Carousel MenuMode.
 		std::unique_ptr<CarouselItemBox> m_CarouselExitingItemBox; //!< A special case CarouselItemBox used to display the item that is exiting during animations. Used in Carousel MenuMode.
-		std::unique_ptr<BITMAP> m_CarouselBitmap; //!< The intermediary Bitmap onto which the carousel's items and mass indicators are drawn. It is then drawn onto the Bitmap the carousel is drawn to. Used in Carousel MenuMode.
-		std::unique_ptr<BITMAP> m_CarouselBGBitmap; //!< The intermediary Bitmap onto which the carousel's background boxes are drawn. It is then drawn onto the Bitmap the carousel is drawn to. Used in Carousel MenuMode.
+		std::unique_ptr<BITMAP, BitmapDeleter> m_CarouselBitmap; //!< The intermediary Bitmap onto which the carousel's items and mass indicators are drawn. It is then drawn onto the Bitmap the carousel is drawn to. Used in Carousel MenuMode.
+		std::unique_ptr<BITMAP, BitmapDeleter> m_CarouselBGBitmap; //!< The intermediary Bitmap onto which the carousel's background boxes are drawn. It is then drawn onto the Bitmap the carousel is drawn to. Used in Carousel MenuMode.
 
 		bool m_GUIDisplayOnly; //!< Whether this GUI is display only, or can be interacted with, and thereby affect the inventory it's displaying. Used in Full/Transfer MenuModes.
 		bool m_GUIShowEmptyRows; //!< Whether this GUI should show empty rows, up to the FullPageViewItemLimit.

@@ -68,8 +68,9 @@ function SharedBehaviors.ProcessAlarmEvent(AI, Owner)
 						local FoundMO = MovableMan:GetMOFromID(ID);
 						if FoundMO then
 							FoundMO = FoundMO:GetRootParent();
+							FoundMO = IsAHuman(FoundMO) and ToAHuman(FoundMO) or IsACrab(FoundMO) and ToACrab(FoundMO) or nil;
 
-							if not FoundMO.EquippedItem or not FoundMO.EquippedItem:HasObjectInGroup("Weapons - Explosive") then
+							if not FoundMO or not FoundMO.EquippedItem or not FoundMO.EquippedItem:HasObjectInGroup("Weapons - Explosive") then
 								FoundMO = nil; -- don't shoot at without weapons or actors using tools
 							end
 
@@ -83,7 +84,7 @@ function SharedBehaviors.ProcessAlarmEvent(AI, Owner)
 									AI.TargetLostTimer:Reset();
 
 									-- try to shoot back
-									AI.UnseenTarget = FoundMO;
+									AI.UnseenTargetUniqueID = FoundMO.UniqueID;
 									AI:CreateSuppressBehavior(Owner);
 
 									AI.AlarmPos = Event.ScenePos;
@@ -125,10 +126,11 @@ function SharedBehaviors.BrainSearch(AI, Owner, Abort)
 		Owner:EquipNamedDevice(AI.PlayerPreferredHD, true);
 	end
 
+	--The search goes on over several frames, and a deleted MO's memory goes to the next MO of its class, so the brains are kept by UniqueID.
 	local Brains = {};
 	for Act in MovableMan.Actors do
 		if Act.Team ~= Owner.Team and Act:HasObjectInGroup("Brains") then
-			table.insert(Brains, Act);
+			table.insert(Brains, Act.UniqueID);
 		end
 	end
 
@@ -138,7 +140,7 @@ function SharedBehaviors.BrainSearch(AI, Owner, Abort)
 			if GmActiv:PlayerActive(player) and GmActiv:GetTeamOfPlayer(player) ~= Owner.Team then
 				local Act = GmActiv:GetPlayerBrain(player);
 				if Act and MovableMan:IsActor(Act) then
-					table.insert(Brains, Act);
+					table.insert(Brains, Act.UniqueID);
 				end
 			end
 		end
@@ -146,15 +148,17 @@ function SharedBehaviors.BrainSearch(AI, Owner, Abort)
 
 	if #Brains > 0 then
 		if #Brains == 1 then
-			if MovableMan:IsActor(Brains[1]) then
+			local Brain = MovableMan:FindObjectByUniqueID(Brains[1]);
+			if MovableMan:IsActor(Brain) then
 				Owner:ClearAIWaypoints();
-				Owner:AddAIMOWaypoint(Brains[1]);
+				Owner:AddAIMOWaypoint(Brain);
 				AI:CreateGoToBehavior(Owner);
 			end
 		else	-- lobotomy test
-			local ClosestBrain;
+			local closestBrainID;
 			local minDist = math.huge;
-			for _, Act in pairs(Brains) do
+			for _, brainID in pairs(Brains) do
+				local Act = MovableMan:FindObjectByUniqueID(brainID);
 				-- measure how easy the path to the destination is to traverse
 				if MovableMan:IsActor(Act) then
 					Owner:ClearAIWaypoints();
@@ -209,13 +213,14 @@ function SharedBehaviors.BrainSearch(AI, Owner, Abort)
 					local score = pathLength * 0.55 + math.floor(pathObstMaxHeight/27) * 8;
 					if score < minDist then
 						minDist = score;
-						ClosestBrain = Act;
+						closestBrainID = brainID;
 					end
 				end
 			end
 
 			--Owner:ClearAIWaypoints(); -- this part freezes the script when facing the opposing brain
 
+			local ClosestBrain = closestBrainID and MovableMan:FindObjectByUniqueID(closestBrainID);
 			if MovableMan:IsActor(ClosestBrain) then
 				Owner:ClearAIWaypoints(); -- moving the function here fixes it (4zK)
 				Owner:AddAIMOWaypoint(ClosestBrain);
@@ -615,7 +620,7 @@ function SharedBehaviors.GoToWpt(AI, Owner, Abort)
 						-- WTF is the following code for? It causes us to idle and do nothing forever??
 						if Owner.MOMoveTarget.Team == Owner.Team then
 							if Trace.Largest > Owner.Height * 0.3 + (Owner.MOMoveTarget.Height or 100) * 0.3 then
-								Waypoint.Pos = Owner.MOMoveTarget.Pos;
+								Waypoint.Pos = Vector(Owner.MOMoveTarget.Pos.X, Owner.MOMoveTarget.Pos.Y); -- Pos is a reference into the target, so it's copied to outlive it
 							else	-- arrived
 								if not AI.flying then
 									while true do
@@ -643,7 +648,7 @@ function SharedBehaviors.GoToWpt(AI, Owner, Abort)
 								end
 							end
 						elseif Trace.Largest < Owner.Height * 0.33 + (Owner.MOMoveTarget.Height or 100) * 0.33 then -- enemy MO
-							Waypoint.Pos = Owner.MOMoveTarget.Pos;
+							Waypoint.Pos = Vector(Owner.MOMoveTarget.Pos.X, Owner.MOMoveTarget.Pos.Y); -- Pos is a reference into the target, so it's copied to outlive it
 						end
 					end
 
@@ -652,7 +657,7 @@ function SharedBehaviors.GoToWpt(AI, Owner, Abort)
 
 						-- digging
 						if digState ~= AHuman.NOTDIGGING then
-							if not AI.Target and Owner:EquipDiggingTool(true) then	-- switch to the digger if we have one
+							if not AI.TargetUniqueID and Owner:EquipDiggingTool(true) then	-- switch to the digger if we have one
 								if Owner.FirearmIsEmpty then	-- reload if it's empty
 									AI.fire = false;
 									AI.Ctrl:SetState(Controller.WEAPON_RELOAD, true);
@@ -742,7 +747,7 @@ function SharedBehaviors.GoToWpt(AI, Owner, Abort)
 								Owner:EquipFirearm(true);
 							end
 						else	-- not digging
-							if not AI.Target then
+							if not AI.TargetUniqueID then
 								AI.fire = false;
 							end
 
@@ -845,7 +850,7 @@ function SharedBehaviors.GoToWpt(AI, Owner, Abort)
 										end
 									else
 										-- do we have a target we want to shoot at?
-										if Owner.Head and AI.Target and AI.canHitTarget and AI.BehaviorName ~= "AttackTarget" then
+										if Owner.Head and AI.TargetUniqueID and AI.canHitTarget and AI.BehaviorName ~= "AttackTarget" then
 											-- are we also flying
 											if AI.flying and Owner.Jetpack.JetpackType == AEJetpack.Standard then
 												-- predict jetpack movement when jumping and there is a target (check one direction)
@@ -1009,7 +1014,7 @@ function SharedBehaviors.GoToWpt(AI, Owner, Abort)
 		end
 
 		-- movement commands
-		if (AI.Target and AI.BehaviorName ~= "AttackTarget" and not AI.PickupHD) or (Owner.AIMode ~= Actor.AIMODE_SQUAD and (AI.BehaviorName == "ShootArea" or AI.BehaviorName == "FaceAlarm")) then
+		if (AI.TargetUniqueID and AI.BehaviorName ~= "AttackTarget" and not AI.PickupHDUniqueID) or (Owner.AIMode ~= Actor.AIMODE_SQUAD and (AI.BehaviorName == "ShootArea" or AI.BehaviorName == "FaceAlarm")) then
 			if Owner.aggressive then	-- the aggressive behavior setting makes the AI pursue waypoint at all times
 				AI.lateralMoveState = nextLatMove;
 			else
@@ -1040,13 +1045,13 @@ function SharedBehaviors.CalculateThreatLevel(MO, Owner)
 
 	-- prioritize the weaker humans over crabs
 	if MO.ClassName == "AHuman" then
-		if MO.FirearmIsReady then	-- prioritize armed targets
+		if ToAHuman(MO).FirearmIsReady then	-- prioritize armed targets
 			priority = priority + 1.0;
 		else
 			priority = priority + 0.5;
 		end
 	elseif MO.ClassName == "ACrab" then
-		if MO.FirearmIsReady then	-- prioritize armed targets
+		if ToACrab(MO).FirearmIsReady then	-- prioritize armed targets
 			priority = priority + 0.7;
 		else
 			priority = priority + 0.3;
@@ -1055,7 +1060,7 @@ function SharedBehaviors.CalculateThreatLevel(MO, Owner)
 		priority = priority * 0.3;
 	end
 
-	return priority - MO.Health / 500; -- prioritize damaged targets
+	return priority - ToActor(MO).Health / 500; -- prioritize damaged targets
 end
 
 -- get the projectile properties from the magazine

@@ -236,7 +236,7 @@ function DockingHandler:SpawnUndersideDockingCraft(craft, specificDock)
 			print("direction: " .. direction);
 			craft:AddAISceneWaypoint(dockTable.dockPosition + Vector(-275 * direction, 0))
 			
-			dockTable.activeCraft = craft;
+			dockTable.activeCraft = { saveLoadHandlerMOUniqueID = craft.UniqueID };
 			dockTable.dockingStage = 1;
 			
 			dockingSuccess = true;
@@ -273,7 +273,7 @@ function DockingHandler:SpawnUndersideDockingCraft(craft, specificDock)
 			
 			craft:AddAISceneWaypoint(dockTable.dockPosition + Vector(0, -250));
 			
-			dockTable.activeCraft = craft;
+			dockTable.activeCraft = { saveLoadHandlerMOUniqueID = craft.UniqueID };
 			dockTable.dockingStage = 1;
 			
 			dockingSuccess = true;
@@ -344,7 +344,7 @@ function DockingHandler:UpdateUndersideDockingCraft()
 							local direction = i % 2 == 0 and 1 or -1;	
 							craft:AddAISceneWaypoint(dockTable.dockPosition + Vector(-275 * direction, 0))
 							
-							dockTable.activeCraft = craft;
+							dockTable.activeCraft = { saveLoadHandlerMOUniqueID = craft.UniqueID };
 							dockTable.dockingStage = 1;
 							
 							noDockFound = false;
@@ -357,7 +357,7 @@ function DockingHandler:UpdateUndersideDockingCraft()
 					
 						-- Put the craft in the wait table
 						
-						table.insert(self.mainTable.playerDSDockWaitList, craft);
+						table.insert(self.mainTable.playerDSDockWaitList, { saveLoadHandlerMOUniqueID = craft.UniqueID });
 						
 					end		
 					
@@ -373,9 +373,9 @@ function DockingHandler:UpdateUndersideDockingCraft()
 			
 			for i=#self.mainTable.playerDSDockWaitList, 1, -1 do
 			
-				local craft = self.mainTable.playerDSDockWaitList[i];
+				local craft = MovableMan:FindObjectByUniqueID(self.mainTable.playerDSDockWaitList[i].saveLoadHandlerMOUniqueID);
 				
-				if not craft or not MovableMan:ValidMO(craft) then
+				if not craft then
 					table.remove(self.mainTable.playerDSDockWaitList, i)
 					
 					-- this break will make everyone wait for 4 seconds again, but that's fine
@@ -400,7 +400,7 @@ function DockingHandler:UpdateUndersideDockingCraft()
 						SceneMan:ForceBounds(pos);				
 						craft:AddAISceneWaypoint(pos);
 						
-						dockTable.activeCraft = craft;
+						dockTable.activeCraft = { saveLoadHandlerMOUniqueID = craft.UniqueID };
 						dockTable.dockingStage = 1;
 						
 						table.remove(self.mainTable.playerDSDockWaitList, i)
@@ -418,9 +418,9 @@ function DockingHandler:UpdateUndersideDockingCraft()
 		if dockTable.activeCraft then
 			
 			local direction = i % 2 == 0 and 1 or -1;	
-			local craft = dockTable.activeCraft;
+			local craft = MovableMan:FindObjectByUniqueID(dockTable.activeCraft.saveLoadHandlerMOUniqueID);
 			
-			if craft and MovableMan:ValidMO(craft) then
+			if craft then
 			
 				craft = ToACraft(craft)
 				
@@ -496,9 +496,9 @@ function DockingHandler:UpdateUndersideDockingCraft()
 	for i, dockTable in ipairs(self.mainTable.activeRocketDockTable) do
 		if dockTable.activeCraft then
 
-			local craft = dockTable.activeCraft;
+			local craft = MovableMan:FindObjectByUniqueID(dockTable.activeCraft.saveLoadHandlerMOUniqueID);
 
-			if craft and MovableMan:ValidMO(craft) then
+			if craft then
 			
 				craft = ToACraft(craft)
 				
@@ -589,7 +589,7 @@ function DockingHandler:SpawnRegularDockingCraft(craft, specificDock)
 			
 			craft:AddAISceneWaypoint(dockTable.dockPosition);	
 			
-			dockTable.activeCraft = craft;
+			dockTable.activeCraft = { saveLoadHandlerMOUniqueID = craft.UniqueID };
 			dockTable.dockingStage = 1;
 			
 			dockingSuccess = true;
@@ -623,7 +623,7 @@ function DockingHandler:SpawnRegularDockingCraft(craft, specificDock)
 			
 			craft:AddAISceneWaypoint(dockTable.dockPosition);
 			
-			dockTable.activeCraft = craft;
+			dockTable.activeCraft = { saveLoadHandlerMOUniqueID = craft.UniqueID };
 			dockTable.dockingStage = 1;
 			
 			dockingSuccess = true;
@@ -675,7 +675,7 @@ function DockingHandler:UpdateRegularDockingCraft()
 							craft:AddAISceneWaypoint(pos);
 							craft:AddAISceneWaypoint(dockTable.dockPosition);
 							
-							dockTable.activeCraft = craft;
+							dockTable.activeCraft = { saveLoadHandlerMOUniqueID = craft.UniqueID };
 							dockTable.dockingStage = 1;
 							
 							noDockFound = false;
@@ -688,7 +688,7 @@ function DockingHandler:UpdateRegularDockingCraft()
 					
 						-- Put the craft in the wait table
 						
-						table.insert(self.mainTable.playerDSDockWaitList, craft);
+						table.insert(self.mainTable.playerDSDockWaitList, { saveLoadHandlerMOUniqueID = craft.UniqueID });
 						
 					end		
 					
@@ -704,9 +704,9 @@ function DockingHandler:UpdateRegularDockingCraft()
 			
 			for i=#self.mainTable.playerDSDockWaitList, 1, -1 do
 			
-				local craft = self.mainTable.playerDSDockWaitList[i];
+				local craft = MovableMan:FindObjectByUniqueID(self.mainTable.playerDSDockWaitList[i].saveLoadHandlerMOUniqueID);
 				
-				if not craft or not MovableMan:ValidMO(craft) then
+				if not craft then
 					table.remove(self.mainTable.playerDSDockWaitList, i)
 					
 					-- this break will make everyone wait for 4 seconds again, but that's fine
@@ -733,7 +733,7 @@ function DockingHandler:UpdateRegularDockingCraft()
 						craft:AddAISceneWaypoint(pos);
 						craft:AddAISceneWaypoint(dockTable.dockPosition);
 						
-						dockTable.activeCraft = craft;
+						dockTable.activeCraft = { saveLoadHandlerMOUniqueID = craft.UniqueID };
 						dockTable.dockingStage = 1;
 						
 						table.remove(self.mainTable.playerDSDockWaitList, i)
@@ -751,9 +751,9 @@ function DockingHandler:UpdateRegularDockingCraft()
 		if dockTable.activeCraft then
 			
 			local direction = i % 2 == 0 and 1 or -1;	
-			local craft = dockTable.activeCraft;
+			local craft = MovableMan:FindObjectByUniqueID(dockTable.activeCraft.saveLoadHandlerMOUniqueID);
 			
-			if craft and MovableMan:ValidMO(craft) then
+			if craft then
 			
 				craft = ToACraft(craft)
 				
@@ -791,9 +791,9 @@ function DockingHandler:UpdateRegularDockingCraft()
 	for i, dockTable in ipairs(self.mainTable.activeRocketDockTable) do
 		if dockTable.activeCraft then
 
-			local craft = dockTable.activeCraft;
+			local craft = MovableMan:FindObjectByUniqueID(dockTable.activeCraft.saveLoadHandlerMOUniqueID);
 
-			if craft and MovableMan:ValidMO(craft) then
+			if craft then
 			
 				craft = ToACraft(craft)
 				

@@ -599,14 +599,14 @@ function DecisionDay:SpawnAreaDefinedAIDefenders()
 	for box in self.bunkerAreas[bunkerId].leftDefendersArea.Boxes do
 		local actor = self:SpawnInfantry(self.aiTeam, defenderType, box.Center, Actor.AIMODE_SENTRY, true);
 		actor:AddToGroup("AI Sentries");
-		self.aiData.actors.sentries[actor.UniqueID] = actor;
+		self.aiData.actors.sentries[actor.UniqueID] = true;
 		self.aiData.actors.sentries.count = self.aiData.actors.sentries.count + 1;
 	end
 
 	for box in self.bunkerAreas[bunkerId].rightDefendersArea.Boxes do
 		local actor = self:SpawnInfantry(self.aiTeam, defenderType, box.Center, Actor.AIMODE_SENTRY, false);
 		actor:AddToGroup("AI Sentries");
-		self.aiData.actors.sentries[actor.UniqueID] = actor;
+		self.aiData.actors.sentries[actor.UniqueID] = true;
 		self.aiData.actors.sentries.count = self.aiData.actors.sentries.count + 1;
 	end
 
@@ -615,7 +615,7 @@ function DecisionDay:SpawnAreaDefinedAIDefenders()
 	for box in self.bunkerAreas[bunkerId].internalDefendersArea.Boxes do
 		local actor = self:SpawnInfantry(self.aiTeam, defenderType, box.Center, Actor.AIMODE_SENTRY, box.Center.X > areaCenterPointX);
 		actor:AddToGroup("AI Sentries");
-		self.aiData.actors.sentries[actor.UniqueID] = actor;
+		self.aiData.actors.sentries[actor.UniqueID] = true;
 		self.aiData.actors.sentries.count = self.aiData.actors.sentries.count + 1;
 	end
 
@@ -626,7 +626,7 @@ function DecisionDay:SpawnAreaDefinedAIDefenders()
 		actor.HFlipped = box.Center.X > areaCenterPointX;
 		actor.PinStrength = 0;
 		actor:AddToGroup("AI Internal Turrets");
-		self.aiData.actors.internalTurrets[actor.UniqueID] = actor;
+		self.aiData.actors.internalTurrets[actor.UniqueID] = true;
 		self.aiData.actors.internalTurrets.count = self.aiData.actors.internalTurrets.count + 1;
 		MovableMan:AddActor(actor);
 	end
@@ -638,7 +638,7 @@ function DecisionDay:SpawnAreaDefinedAIDefenders()
 				local actor = self:SpawnInfantry(self.aiTeam, defenderType, box.Center, Actor.AIMODE_SENTRY, box.Center.X > areaCenterPointX);
 				actor:AddToGroup("AI Region Defenders");
 				actor:AddToGroup("AI Region Defenders - " .. bunkerRegionName);
-				self.aiData.actors.sentries[actor.UniqueID] = actor;
+				self.aiData.actors.sentries[actor.UniqueID] = true;
 				self.aiData.actors.sentries.count = self.aiData.actors.sentries.count + 1;
 			end
 		end
@@ -698,7 +698,7 @@ function DecisionDay:ResumeLoadedGame()
 	self.aiData.attackRetargetTimer.ElapsedSimTimeMS = self.aiData.attackRetargetTimer:GetSimTimeLimitMS(); -- We don't save ai attack target, so make sure we pick an attack target right away.
 
 	local function handleActorTableEntry(actor, tableToAddActorTo)
-		tableToAddActorTo[actor.UniqueID] = IsAHuman(actor) and ToAHuman(actor) or ToACrab(actor);
+		tableToAddActorTo[actor.UniqueID] = true;
 		tableToAddActorTo.count = tableToAddActorTo.count + 1;
 	end
 
@@ -706,7 +706,7 @@ function DecisionDay:ResumeLoadedGame()
 		if self.currentStage < self.stages.frontBunkerCaptured and actor.Team == self.humanTeam and IsACDropShip(actor) then
 			actor.ImpulseDamageThreshold = 1;
 			actor.GlobalAccScalar = 1.75;
-			self.initialDropShipsAndVelocities[#self.initialDropShipsAndVelocities + 1] = { dropShip = ToACDropShip(actor), velX = actor.Vel.X };
+			self.initialDropShipsAndVelocities[#self.initialDropShipsAndVelocities + 1] = { dropShipID = actor.UniqueID, velX = actor.Vel.X };
 		elseif actor:IsInGroup("Brains") and actor.Team == self.humanTeam then
 			for _, player in pairs(self.humanPlayers) do
 				if actor:IsInGroup("Brain " .. tostring(player)) then
@@ -1020,7 +1020,7 @@ function DecisionDay:UpdateCamera()
 		if self.currentStage == self.stages.showInitialText and self.messageTimer.SimTimeLimitProgress > 0.75 then
 			scrollTargetAndSpeed = {nil, fastScroll};
 		else
-			local dropShipToFollow = #self.initialDropShipsAndVelocities > 0 and self.initialDropShipsAndVelocities[1].dropShip or nil;
+			local dropShipToFollow = #self.initialDropShipsAndVelocities > 0 and MovableMan:FindObjectByUniqueID(self.initialDropShipsAndVelocities[1].dropShipID) or nil;
 			if dropShipToFollow then
 				scrollTargetAndSpeed = {dropShipToFollow.Pos, veryFastScroll};
 			else
@@ -1246,22 +1246,24 @@ function DecisionDay:SpawnAndUpdateInitialDropShips()
 		end
 		craft.GlobalAccScalar = 1.75;
 		MovableMan:AddActor(craft);
-		self.initialDropShipsAndVelocities[#self.initialDropShipsAndVelocities + 1] = { dropShip = craft, velX = math.random(-5, 5) };
+		self.initialDropShipsAndVelocities[#self.initialDropShipsAndVelocities + 1] = { dropShipID = craft.UniqueID, velX = math.random(-5, 5) };
 
 		self.alliedData.spawnTimer:Reset();
 	end
 
 	for i = #self.initialDropShipsAndVelocities, 1, -1 do
 		local initialDropShipAndVelocity = self.initialDropShipsAndVelocities[i];
-		if not MovableMan:ValidMO(initialDropShipAndVelocity.dropShip) then
+		local dropShip = MovableMan:FindObjectByUniqueID(initialDropShipAndVelocity.dropShipID);
+		if not MovableMan:ValidMO(dropShip) then
 			table.remove(self.initialDropShipsAndVelocities, i);
 			if i == 1 and not self.initialDropShipDestroyed then
 				self.initialDropShipDestroyed = true;
 			end
 		else
-			initialDropShipAndVelocity.dropShip.Vel.X = initialDropShipAndVelocity.velX;
-			if initialDropShipAndVelocity.dropShip.TravelImpulse.Magnitude > 10 or initialDropShipAndVelocity.dropShip.Age > 100000 then
-				initialDropShipAndVelocity.dropShip:GibThis();
+			dropShip = ToACDropShip(dropShip);
+			dropShip.Vel.X = initialDropShipAndVelocity.velX;
+			if dropShip.TravelImpulse.Magnitude > 10 or dropShip.Age > 100000 then
+				dropShip:GibThis();
 			end
 		end
 	end
@@ -1415,8 +1417,11 @@ function DecisionDay:UpdateRegionCapturing()
 						bunkerRegionData.ownerTeam = capturingTeam;
 						bunkerRegionData.captureCount = 0;
 
-						for _, captureDisplayScreen in ipairs(bunkerRegionData.captureDisplayScreens) do
-							captureDisplayScreen.Lifetime = 2000;
+						for _, captureDisplayScreenID in ipairs(bunkerRegionData.captureDisplayScreens) do
+							local captureDisplayScreen = MovableMan:FindObjectByUniqueID(captureDisplayScreenID);
+							if captureDisplayScreen then
+								captureDisplayScreen.Lifetime = 2000;
+							end
 						end
 
 						local useLeftReplacementComputer = captureBox.Center.X >= bunkerRegionData.totalArea.Center.X;
@@ -1445,8 +1450,9 @@ function DecisionDay:UpdateRegionCapturing()
 								end
 							end
 							for box, boxData in pairs(self.popoutTurretsData[bunkerRegionData.bunkerId].boxData) do
-								if boxData.actor and MovableMan:ValidMO(boxData.actor) then
-									boxData.actor:GibThis();
+								local popoutTurret = boxData.actorID and MovableMan:FindObjectByUniqueID(boxData.actorID);
+								if MovableMan:ValidMO(popoutTurret) then
+									ToActor(popoutTurret):GibThis();
 								end
 							end
 						elseif bunkerRegionName:find("Vault") and bunkerRegionData.ownerTeam == self.humanTeam and not bunkerRegionData.hasBeenCapturedAtLeastOnceByHumanTeam then
@@ -1461,8 +1467,10 @@ function DecisionDay:UpdateRegionCapturing()
 								end
 							end
 							self:UpdateAndCleanupDataTables(bunkerRegionData.ownerTeam == self.humanTeam and self.aiTeam or self.humanTeam);
-							for key, actor in pairs(self.aiData.actors.internalTurrets) do
-								if key ~= "count" then
+							for key in pairs(self.aiData.actors.internalTurrets) do
+								local actor = key ~= "count" and MovableMan:FindObjectByUniqueID(key);
+								actor = actor and ToActor(actor);
+								if actor then
 									MovableMan:ChangeActorTeam(actor, bunkerRegionData.ownerTeam);
 								end
 							end
@@ -1513,15 +1521,22 @@ function DecisionDay:UpdateRegionScreens()
 						local fauxdanDisplayScreen = self.fauxdanDisplayScreenTemplate:Clone();
 						fauxdanDisplayScreen.Pos = boxCenterPos;
 						MovableMan:AddParticle(fauxdanDisplayScreen);
-						bunkerRegionData.fauxdanDisplayScreens[fauxdanDisplayScreenKey] = fauxdanDisplayScreen;
+						--A deleted MO's memory goes to the next MO of its class, so the screens are kept by UniqueID.
+						bunkerRegionData.fauxdanDisplayScreens[fauxdanDisplayScreenKey] = fauxdanDisplayScreen.UniqueID;
 					elseif boxBlockedByCaptureDisplay and bunkerRegionData.fauxdanDisplayScreens[fauxdanDisplayScreenKey] ~= nil then
-						bunkerRegionData.fauxdanDisplayScreens[fauxdanDisplayScreenKey].ToDelete = true;
+						local fauxdanDisplayScreen = MovableMan:FindObjectByUniqueID(bunkerRegionData.fauxdanDisplayScreens[fauxdanDisplayScreenKey]);
+						if fauxdanDisplayScreen then
+							fauxdanDisplayScreen.ToDelete = true;
+						end
 						bunkerRegionData.fauxdanDisplayScreens[fauxdanDisplayScreenKey] = nil;
 					end
 				end
 			elseif next(bunkerRegionData.fauxdanDisplayScreens) ~= nil then
-				for _, fauxdanDisplayScreen in pairs(bunkerRegionData.fauxdanDisplayScreens) do
-					fauxdanDisplayScreen.ToDelete = true;
+				for _, fauxdanDisplayScreenID in pairs(bunkerRegionData.fauxdanDisplayScreens) do
+					local fauxdanDisplayScreen = MovableMan:FindObjectByUniqueID(fauxdanDisplayScreenID);
+					if fauxdanDisplayScreen then
+						fauxdanDisplayScreen.ToDelete = true;
+					end
 				end
 				bunkerRegionData.fauxdanDisplayScreens = {};
 			end
@@ -1532,11 +1547,13 @@ function DecisionDay:UpdateRegionScreens()
 						local captureDisplayScreen = self.captureDisplayScreenTemplate:Clone();
 						captureDisplayScreen.Pos = box.Center;
 						MovableMan:AddParticle(captureDisplayScreen);
-						bunkerRegionData.captureDisplayScreens[#bunkerRegionData.captureDisplayScreens + 1] = captureDisplayScreen;
+						bunkerRegionData.captureDisplayScreens[#bunkerRegionData.captureDisplayScreens + 1] = captureDisplayScreen.UniqueID;
 					end
 				end
-				for index, captureDisplayScreen in ipairs(bunkerRegionData.captureDisplayScreens) do
+				for index, captureDisplayScreenID in ipairs(bunkerRegionData.captureDisplayScreens) do
+					local captureDisplayScreen = MovableMan:FindObjectByUniqueID(captureDisplayScreenID);
 					if MovableMan:ValidMO(captureDisplayScreen) then
+						captureDisplayScreen = ToMOSParticle(captureDisplayScreen);
 						captureDisplayScreen.Frame = math.floor((bunkerRegionData.captureCount / bunkerRegionData.captureLimit) * (captureDisplayScreen.FrameCount));
 						captureDisplayScreen.Age = 0;
 					end
@@ -1566,10 +1583,11 @@ function DecisionDay:UpdateVaultTickIncome()
 end
 
 function DecisionDay:UpdateAndCleanupDataTables(teamToCleanup)
+	--A deleted MO's memory goes to the next MO of its class, so the actor tables are keyed by UniqueID, and an actor is found again by its key where it's used.
 	local cleanupDataTables = function(actorsSupertable)
 		for actorsTableName, actorsTable in pairs(actorsSupertable) do
-			for key, actor in pairs(actorsTable) do
-				if key ~= "count" and actor.UniqueID ~= key then
+			for key in pairs(actorsTable) do
+				if key ~= "count" and not MovableMan:FindObjectByUniqueID(key) then
 					actorsTable[key] = nil;
 					actorsTable.count = actorsTable.count - 1;
 				end
@@ -1598,7 +1616,7 @@ function DecisionDay:UpdateAndCleanupDataTables(teamToCleanup)
 				for bunkerBox in self.bunkerAreas[bunkerId].totalArea.Boxes do
 					for movableObject in MovableMan:GetMOsInBox(bunkerBox, self.aiTeam, true) do
 						if IsAHuman(movableObject) or IsACrab(movableObject) then
-							self.aiData.enemiesInsideBunkers[bunkerId][#self.aiData.enemiesInsideBunkers[bunkerId] + 1] = ToActor(movableObject);
+							self.aiData.enemiesInsideBunkers[bunkerId][#self.aiData.enemiesInsideBunkers[bunkerId] + 1] = movableObject.UniqueID;
 						end
 					end
 				end
@@ -1644,16 +1662,18 @@ function DecisionDay:UpdateAIInternalReinforcements(forceInstantSpawning)
 		end
 	end
 
-	for internalReinforcementDoor, actorsToSpawn in pairs(self.internalReinforcementsData.doorsAndActorsToSpawn) do
+	for internalReinforcementDoorID, actorsToSpawn in pairs(self.internalReinforcementsData.doorsAndActorsToSpawn) do
+		local internalReinforcementDoor = MovableMan:FindObjectByUniqueID(internalReinforcementDoorID);
+		internalReinforcementDoor = internalReinforcementDoor and ToMOSRotating(internalReinforcementDoor);
 		if MovableMan:ValidMO(internalReinforcementDoor) and (forceInstantSpawning or internalReinforcementDoor.Frame == internalReinforcementDoor.FrameCount - 1) then
 			for _, actorToSpawn in pairs(actorsToSpawn) do
 				actorToSpawn.Team = internalReinforcementDoor.Team;
 				actorToSpawn:AddToGroup("AI Internal Reinforcements");
-				self.aiData.actors.internalReinforcements[actorToSpawn.UniqueID] = actorToSpawn;
+				self.aiData.actors.internalReinforcements[actorToSpawn.UniqueID] = true;
 				self.aiData.actors.internalReinforcements.count = self.aiData.actors.internalReinforcements.count + 1;
 				MovableMan:AddActor(actorToSpawn);
 			end
-			self.internalReinforcementsData.doorsAndActorsToSpawn[internalReinforcementDoor] = nil;
+			self.internalReinforcementsData.doorsAndActorsToSpawn[internalReinforcementDoorID] = nil;
 		end
 	end
 end
@@ -1715,8 +1735,10 @@ function DecisionDay:UpdateAIDecisions()
 
 		self:UpdateAndCleanupDataTables(self.aiTeam);
 
-		for key, actor in pairs(self.aiData.actors.attackers) do
-			if key ~= "count" and actor.HasEverBeenAddedToMovableMan then
+		for key in pairs(self.aiData.actors.attackers) do
+			local actor = key ~= "count" and MovableMan:FindObjectByUniqueID(key);
+			actor = actor and ToActor(actor);
+			if actor and actor.HasEverBeenAddedToMovableMan then
 				local shouldChangeTarget = false;
 				if actor.AIMode == Actor.AIMODE_BRAINHUNT then
 					shouldChangeTarget = true;
@@ -1787,7 +1809,7 @@ function DecisionDay:SpawnBunkerAlliedDefenders(bunkerId)
 		spawnedActor.PlayerControllable = false;
 		spawnedActor.HUDVisible = false;
 		spawnedActor:AddToGroup("Allied Sentries");
-		self.alliedData.actors.sentries[spawnedActor.UniqueID] = spawnedActor;
+		self.alliedData.actors.sentries[spawnedActor.UniqueID] = true;
 		self.alliedData.actors.sentries.count = self.alliedData.actors.sentries.count + 1;
 	end
 	if bunkerId == self.bunkerIds.frontBunker then
@@ -1810,8 +1832,10 @@ function DecisionDay:UpdateAlliedAttackersWaypoint(optionalSpecificActorToUpdate
 		optionalSpecificActorToUpdate.AIMode = Actor.AIMODE_GOTO;
 	else
 		self:UpdateAndCleanupDataTables(self.humanTeam);
-		for key, actor in pairs(self.alliedData.actors.attackers) do
-			if key ~= "count" then
+		for key in pairs(self.alliedData.actors.attackers) do
+			local actor = key ~= "count" and MovableMan:FindObjectByUniqueID(key);
+			actor = actor and ToActor(actor);
+			if actor then
 				actor:ClearAIWaypoints();
 				actor:AddAISceneWaypoint(targetPosition + Vector(math.random(-25, 25), 0));
 				actor.AIMode = Actor.AIMODE_GOTO;
@@ -1855,8 +1879,10 @@ function DecisionDay:DoHumanBrainPieSliceHandling()
 			end
 		end
 		self:UpdateAndCleanupDataTables(self.humanTeam);
-		for key, actor in pairs(self.alliedData.actors.attackers) do
-			if key ~= "count" then
+		for key in pairs(self.alliedData.actors.attackers) do
+			local actor = key ~= "count" and MovableMan:FindObjectByUniqueID(key);
+			actor = actor and ToActor(actor);
+			if actor then
 				actor.PlayerControllable = self.humansAreControllingAlliedActors;
 				actor.HUDVisible = self.humansAreControllingAlliedActors;
 				if not self.humansAreControllingAlliedActors then
@@ -1971,7 +1997,7 @@ function DecisionDay:DoAlliedSpawns(forceSpawn)
 				actor = ToActor(actor);
 				actor:AddToGroup("Allied Attackers");
 				actor.HUDVisible = self.humansAreControllingAlliedActors;
-				self.alliedData.actors.attackers[actor.UniqueID] = actor;
+				self.alliedData.actors.attackers[actor.UniqueID] = true;
 				self.alliedData.actors.attackers.count = self.alliedData.actors.attackers.count + 1;
 				self:UpdateAlliedAttackersWaypoint(actor);
 			end
@@ -1994,7 +2020,7 @@ function DecisionDay:DoAIExternalSpawns()
 				numberOfActorsSpawned = numberOfActorsSpawned + 1;
 				actor = ToActor(actor);
 				actor:AddToGroup("AI Attackers");
-				self.aiData.actors.attackers[actor.UniqueID] = actor;
+				self.aiData.actors.attackers[actor.UniqueID] = true;
 				self.aiData.actors.attackers.count = self.aiData.actors.attackers.count + 1;
 
 				if self.aiData.attackTarget ~= nil then
@@ -2022,14 +2048,15 @@ function DecisionDay:UpdateMainBunkerExternalPopoutTurrets()
 	local bunkerId = self.bunkerIds.mainBunker;
 	if self.popoutTurretsData[bunkerId].enabled then
 		for box, boxData in pairs(self.popoutTurretsData[bunkerId].boxData) do
-			if boxData.actor and not MovableMan:ValidMO(boxData.actor) then
-				boxData.actor = nil;
+			--A deleted MO's memory goes to the next MO of its class, so the turret is kept by UniqueID and found again here.
+			if boxData.actorID and not MovableMan:ValidMO(MovableMan:FindObjectByUniqueID(boxData.actorID)) then
+				boxData.actorID = nil;
 				boxData.respawnTimer:Reset();
-			elseif not boxData.actor and boxData.respawnTimer:IsPastSimTimeLimit() then
+			elseif not boxData.actorID and boxData.respawnTimer:IsPastSimTimeLimit() then
 				local popoutTurret = self.popoutTurretTemplate:Clone();
 				popoutTurret.Status = Actor.INACTIVE;
 				popoutTurret.Pos = box.Center;
-				boxData.actor = popoutTurret;
+				boxData.actorID = popoutTurret.UniqueID;
 				boxData.movementTimer:Reset();
 				MovableMan:AddActor(popoutTurret);
 			end
@@ -2059,15 +2086,16 @@ function DecisionDay:UpdateMainBunkerExternalPopoutTurrets()
 		end
 
 		for box, boxData in pairs(self.popoutTurretsData[bunkerId].boxData) do
-			if not boxData.movementTimer:IsPastSimTimeLimit() and boxData.actor then
+			local popoutTurret = boxData.actorID and MovableMan:FindObjectByUniqueID(boxData.actorID);
+			if not boxData.movementTimer:IsPastSimTimeLimit() and popoutTurret then
 				local startPos = self.popoutTurretsData[bunkerId].turretsActivated and box.Center or box.Center + Vector(25, 25);
 				local endPos = self.popoutTurretsData[bunkerId].turretsActivated and box.Center + Vector(25, 25) or box.Center;
-				boxData.actor.Pos.X = Lerp(0, 1, startPos.X, endPos.X, boxData.movementTimer.SimTimeLimitProgress);
-				boxData.actor.Pos.Y = Lerp(0, 1, startPos.Y, endPos.Y, boxData.movementTimer.SimTimeLimitProgress);
+				popoutTurret.Pos.X = Lerp(0, 1, startPos.X, endPos.X, boxData.movementTimer.SimTimeLimitProgress);
+				popoutTurret.Pos.Y = Lerp(0, 1, startPos.Y, endPos.Y, boxData.movementTimer.SimTimeLimitProgress);
 				if boxData.movementSound:IsBeingPlayed() then
-					boxData.movementSound.Pos = boxData.actor.Pos;
+					boxData.movementSound.Pos = popoutTurret.Pos;
 				else
-					boxData.movementSound:Play(boxData.actor.Pos);
+					boxData.movementSound:Play(popoutTurret.Pos);
 				end
 			elseif boxData.movementTimer:IsPastSimTimeLimit() then
 				boxData.movementSound:Stop();
@@ -2329,8 +2357,10 @@ function DecisionDay:CalculateInternalReinforcementPositionsToEnemyTargets(bunke
 		coroutine.yield(); -- Yield after initial setup, so we can set up our coroutines separately from running them.
 	end
 
-	for _, enemyToTarget in ipairs(enemiesToTarget) do
-		if MovableMan:ValidMO(enemyToTarget) then
+	--Enemies are kept by UniqueID and found again after every yield, since a deleted MO's memory goes to the next MO of its class.
+	for _, enemyToTargetID in ipairs(enemiesToTarget) do
+		local enemyToTarget = MovableMan:FindObjectByUniqueID(enemyToTargetID);
+		if enemyToTarget then
 			local internalReinforcementPositionForEnemy;
 			local shortestPathCoroutine = coroutine.create(FindStartPositionWithShortestPathToEndPosition);
 			while coroutine.status(shortestPathCoroutine) ~= "dead" do
@@ -2339,6 +2369,10 @@ function DecisionDay:CalculateInternalReinforcementPositionsToEnemyTargets(bunke
 					internalReinforcementPositionForEnemy = result.position;
 				else
 					coroutine.yield();
+					enemyToTarget = MovableMan:FindObjectByUniqueID(enemyToTargetID);
+					if not enemyToTarget then
+						break;
+					end
 				end
 			end
 
@@ -2346,7 +2380,7 @@ function DecisionDay:CalculateInternalReinforcementPositionsToEnemyTargets(bunke
 				if not internalReinforcementPositionsToEnemyTargets[internalReinforcementPositionForEnemy] then
 					internalReinforcementPositionsToEnemyTargets[internalReinforcementPositionForEnemy] = {};
 				end
-				table.insert(internalReinforcementPositionsToEnemyTargets[internalReinforcementPositionForEnemy], enemyToTarget);
+				table.insert(internalReinforcementPositionsToEnemyTargets[internalReinforcementPositionForEnemy], enemyToTargetID);
 			end
 		end
 	end
@@ -2377,7 +2411,7 @@ function DecisionDay:CreateInternalReinforcements(loadout, internalReinforcement
 			doorParticle.Pos = internalReinforcementPosition;
 			doorParticle.Team = self.aiTeam;
 			MovableMan:AddParticle(doorParticle);
-			self.internalReinforcementsData.doorsAndActorsToSpawn[doorParticle] = {};
+			self.internalReinforcementsData.doorsAndActorsToSpawn[doorParticle.UniqueID] = {};
 
 			local numberOfInternalReinforcementsToCreateAtPosition = math.min(#enemyTargetsForPosition, 5);
 			if numberOfInternalReinforcementsToCreateAtPosition == 1 and math.random() < (self.difficultyRatio * 0.5) then
@@ -2408,14 +2442,19 @@ function DecisionDay:CreateInternalReinforcements(loadout, internalReinforcement
 				else
 					internalReinforcement.AIMode = Actor.AIMODE_GOTO;
 					local internalReinforcementTarget = enemyTargetsForPosition[math.random(#enemyTargetsForPosition)];
-					if internalReinforcementTarget.ClassName == "Vector" then
+					
+					if type(internalReinforcementTarget) == "userdata" then
 						internalReinforcement:AddAISceneWaypoint(internalReinforcementTarget);
 					else
-						internalReinforcement:AddAIMOWaypoint(internalReinforcementTarget);
+						local actor = MovableMan:FindObjectByUniqueID(internalReinforcementTarget);
+						
+						if actor then
+							internalReinforcement:AddAIMOWaypoint(actor);
+						end
 					end
 				end
 
-				table.insert(self.internalReinforcementsData.doorsAndActorsToSpawn[doorParticle], internalReinforcement);
+				table.insert(self.internalReinforcementsData.doorsAndActorsToSpawn[doorParticle.UniqueID], internalReinforcement);
 
 				numberOfReinforcementsCreated = numberOfReinforcementsCreated + 1;
 				maxFundsForInternalReinforcements = maxFundsForInternalReinforcements - internalReinforcement:GetTotalValue(self.aiTeamTech, 1);

@@ -34,22 +34,23 @@ function Create(self)
 	self.returnSound = CreateSoundContainer("Grapple Gun Return", "Base.rte");
 
 	--TODO: Rewrite this junk
+	local parentGun, parent;
 	for gun in MovableMan:GetMOsInRadius(self.Pos, 50) do
 		if gun and gun.ClassName == "HDFirearm" and gun.PresetName == "Grapple Gun" and SceneMan:ShortestDistance(self.Pos, ToHDFirearm(gun).MuzzlePos, self.mapWrapsX):MagnitudeIsLessThan(5) then
-			self.parentGun = ToHDFirearm(gun);
-			self.parent = MovableMan:GetMOFromID(gun.RootID);
-			if MovableMan:IsActor(self.parent) then
-				self.parent = ToActor(self.parent);
-				if IsAHuman(self.parent) then
-					self.parent = ToAHuman(self.parent);
-				elseif IsACrab(self.parent) then
-					self.parent = ToACrab(self.parent);
+			parentGun = ToHDFirearm(gun);
+			parent = MovableMan:GetMOFromID(gun.RootID);
+			if MovableMan:IsActor(parent) then
+				parent = ToActor(parent);
+				if IsAHuman(parent) then
+					parent = ToAHuman(parent);
+				elseif IsACrab(parent) then
+					parent = ToACrab(parent);
 				end
 
-				self.Vel = (self.parent.Vel * 0.5) + Vector(self.fireVel, 0):RadRotate(self.parent:GetAimAngle(true));
-				self.parentGun:RemoveNumberValue("GrappleMode");
-				for part in self.parent.Attachables do
-					local radcheck = SceneMan:ShortestDistance(self.parent.Pos, part.Pos, self.mapWrapsX).Magnitude + part.Radius;
+				self.Vel = (parent.Vel * 0.5) + Vector(self.fireVel, 0):RadRotate(parent:GetAimAngle(true));
+				parentGun:RemoveNumberValue("GrappleMode");
+				for part in parent.Attachables do
+					local radcheck = SceneMan:ShortestDistance(parent.Pos, part.Pos, self.mapWrapsX).Magnitude + part.Radius;
 					if self.parentRadius == nil or radcheck > self.parentRadius then
 						self.parentRadius = radcheck;
 					end
@@ -61,39 +62,50 @@ function Create(self)
 		end
 	end
 
-	if self.parentGun == nil then	-- Failed to find our gun, abort
+	if parentGun == nil then	-- Failed to find our gun, abort
 		self.ToDelete = true;
+	else
+		self.parentGunID = parentGun.UniqueID;
+		self.parentID = parent and parent.UniqueID;
 	end
 end
 function Update(self)
-	if self.parent and IsMOSRotating(self.parent) and self.parent:HasObject("Grapple Gun") then
+	--A deleted object's memory goes to the next object of its class, so the gun, its user, the hooked object and the crank sound are found again by their UniqueIDs instead of kept.
+	local parentGun = self.parentGunID and MovableMan:FindObjectByUniqueID(self.parentGunID);
+	parentGun = parentGun and ToHDFirearm(parentGun);
+	local parent = self.parentID and MovableMan:FindObjectByUniqueID(self.parentID);
+	parent = parent and ToMOSRotating(parent);
+	local hookedMO = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
+
+	if parent and parent:HasObject("Grapple Gun") then
 		local controller;
-		local startPos = self.parent.Pos;
+		local startPos = parent.Pos;
 
 		self.ToDelete = false;
 		self.ToSettle = false;
 
-		self.lineVec = SceneMan:ShortestDistance(self.parent.Pos, self.Pos, self.mapWrapsX);
+		self.lineVec = SceneMan:ShortestDistance(parent.Pos, self.Pos, self.mapWrapsX);
 		self.lineLength = self.lineVec.Magnitude;
 
-		if self.parentGun and self.parentGun.ID ~= rte.NoMOID then
-			self.parent = ToMOSRotating(MovableMan:GetMOFromID(self.parentGun.RootID));
+		if parentGun and parentGun.ID ~= rte.NoMOID then
+			parent = ToMOSRotating(MovableMan:GetMOFromID(parentGun.RootID));
+			self.parentID = parent.UniqueID;
 
-			if self.parentGun.Magazine then
-				self.parentGun.Magazine.Scale = 0;
+			if parentGun.Magazine then
+				parentGun.Magazine.Scale = 0;
 			end
-			startPos = self.parentGun.Pos;
-			local flipAng = self.parent.HFlipped and 3.14 or 0;
-			self.parentGun.RotAngle = self.lineVec.AbsRadAngle + flipAng;
+			startPos = parentGun.Pos;
+			local flipAng = parent.HFlipped and 3.14 or 0;
+			parentGun.RotAngle = self.lineVec.AbsRadAngle + flipAng;
 
-			local mode = self.parentGun:GetNumberValue("GrappleMode");
+			local mode = parentGun:GetNumberValue("GrappleMode");
 
 			if mode ~= 0 then
 				self.pieSelection = mode;
-				self.parentGun:RemoveNumberValue("GrappleMode");
+				parentGun:RemoveNumberValue("GrappleMode");
 			end
 
-			if self.parentGun.FiredFrame then
+			if parentGun.FiredFrame then
 				if self.actionMode == 1 then
 					self.ToDelete = true;
 				else
@@ -101,56 +113,59 @@ function Update(self)
 				end
 			end
 
-			if self.parentGun.FiredFrame and self.canRelease and (Vector(self.parentGun.Vel.X, self.parentGun.Vel.Y) ~= Vector(0, -1) or self.parentGun:IsActivated()) then
+			if parentGun.FiredFrame and self.canRelease and (Vector(parentGun.Vel.X, parentGun.Vel.Y) ~= Vector(0, -1) or parentGun:IsActivated()) then
 				self.ToDelete = true;
 			end
 		end
 
-		if IsAHuman(self.parent) then
-			self.parent = ToAHuman(self.parent);
+		if IsAHuman(parent) then
+			parent = ToAHuman(parent);
 			-- We now have a user that controls this grapple
-			controller = self.parent:GetController();
+			controller = parent:GetController();
 			-- Point the gun towards the hook if our user is holding it
-			if (self.parentGun and self.parentGun.ID ~= rte.NoMOID) and (self.parentGun:GetRootParent().ID == self.parent.ID) then
-				if self.parent:IsPlayerControlled() then
+			if (parentGun and parentGun.ID ~= rte.NoMOID) and (parentGun:GetRootParent().ID == parent.ID) then
+				if parent:IsPlayerControlled() then
 					if controller:IsState(Controller.WEAPON_RELOAD) then
 						self.ToDelete = true;
 					end
-					if self.parentGun.Magazine then
-						self.parentGun.Magazine.RoundCount = 0;
+					if parentGun.Magazine then
+						parentGun.Magazine.RoundCount = 0;
 					end
 				end
-				local offset = Vector(self.lineLength, 0):RadRotate(self.parent.FlipFactor * (self.lineVec.AbsRadAngle - self.parent:GetAimAngle(true)));
-				self.parentGun.StanceOffset = offset;
-				if self.parent.EquippedItem and self.parent.EquippedItem.ID == self.parentGun.ID and (self.parent.Vel:MagnitudeIsLessThan(5) and controller:IsState(Controller.AIM_SHARP)) then
-					self.parentGun.RotAngle = self.parent:GetAimAngle(false) * self.parentGun.FlipFactor;
-					startPos = self.parent.Pos;
+				local offset = Vector(self.lineLength, 0):RadRotate(parent.FlipFactor * (self.lineVec.AbsRadAngle - parent:GetAimAngle(true)));
+				parentGun.StanceOffset = offset;
+				if parent.EquippedItem and parent.EquippedItem.ID == parentGun.ID and (parent.Vel:MagnitudeIsLessThan(5) and controller:IsState(Controller.AIM_SHARP)) then
+					parentGun.RotAngle = parent:GetAimAngle(false) * parentGun.FlipFactor;
+					startPos = parent.Pos;
 				else
-					self.parentGun.SharpStanceOffset = offset;
+					parentGun.SharpStanceOffset = offset;
 				end
 			end
 			-- Prevent the user from spinning like crazy
-			if self.parent.Status > Actor.STABLE then
-				self.parent.AngularVel = self.parent.AngularVel/(1 + math.abs(self.parent.AngularVel) * 0.01);
+			if parent.Status > Actor.STABLE then
+				parent.AngularVel = parent.AngularVel/(1 + math.abs(parent.AngularVel) * 0.01);
 			end
-		else	-- If the gun is by itself, hide the HUD
-			self.parentGun.HUDVisible = false;
+		elseif parentGun then	-- If the gun is by itself, hide the HUD
+			parentGun.HUDVisible = false;
 		end
 		-- Add sound when extending / retracting
-		if MovableMan:IsParticle(self.crankSound) then
-			self.crankSound.PinStrength = 1000;
-			self.crankSound.ToDelete = false;
-			self.crankSound.ToSettle = false;
-			self.crankSound.Pos = startPos;
+		local crankSound = self.crankSoundID and MovableMan:FindObjectByUniqueID(self.crankSoundID);
+		if crankSound then
+			crankSound = ToAEmitter(crankSound);
+			crankSound.PinStrength = 1000;
+			crankSound.ToDelete = false;
+			crankSound.ToSettle = false;
+			crankSound.Pos = startPos;
 			if self.lastSetLineLength ~= self.setLineLength then
-				self.crankSound:EnableEmission(true);
+				crankSound:EnableEmission(true);
 			else
-				self.crankSound:EnableEmission(false);
+				crankSound:EnableEmission(false);
 			end
 		else
-			self.crankSound = CreateAEmitter("Grapple Gun Sound Crank");
-			self.crankSound.Pos = startPos;
-			MovableMan:AddParticle(self.crankSound);
+			crankSound = CreateAEmitter("Grapple Gun Sound Crank");
+			crankSound.Pos = startPos;
+			MovableMan:AddParticle(crankSound);
+			self.crankSoundID = crankSound.UniqueID;
 		end
 
 		self.lastSetLineLength = self.setLineLength;
@@ -167,22 +182,23 @@ function Update(self)
 			if SceneMan:CastStrengthRay(self.Pos, ray, 0, self.rayVec, 0, rte.airID, self.mapWrapsX) then
 				self.actionMode = 2;
 			else	-- Detect MOs and stick if found
-				local moRay = SceneMan:CastMORay(self.Pos, ray, self.parent.ID, -2, rte.airID, false, 0);
+				local moRay = SceneMan:CastMORay(self.Pos, ray, parent.ID, -2, rte.airID, false, 0);
 				if moRay ~= rte.NoMOID then
-					self.target = MovableMan:GetMOFromID(moRay);
+					hookedMO = MovableMan:GetMOFromID(moRay);
+					self.targetID = hookedMO.UniqueID;
 					-- Treat pinned MOs as terrain
-					if self.target.PinStrength > 0 then
+					if hookedMO.PinStrength > 0 then
 						self.actionMode = 2;
 					else
-						self.stickPosition = SceneMan:ShortestDistance(self.target.Pos, self.Pos, self.mapWrapsX);
-						self.stickRotation = self.target.RotAngle;
+						self.stickPosition = SceneMan:ShortestDistance(hookedMO.Pos, self.Pos, self.mapWrapsX);
+						self.stickRotation = hookedMO.RotAngle;
 						self.stickDirection = self.RotAngle;
 						self.actionMode = 3;
 					end
 					-- Inflict damage
 					local part = CreateMOPixel("Grapple Gun Damage Particle");
 					part.Pos = self.Pos;
-					part.Vel = SceneMan:ShortestDistance(self.Pos, self.target.Pos, self.mapWrapsX):SetMagnitude(self.Vel.Magnitude);
+					part.Vel = SceneMan:ShortestDistance(self.Pos, hookedMO.Pos, self.mapWrapsX):SetMagnitude(self.Vel.Magnitude);
 					MovableMan:AddParticle(part);
 				end
 			end
@@ -200,7 +216,7 @@ function Update(self)
 					self.limitReached = true;
 					self.clickSound:Play(startPos);
 				end
-				local movetopos = self.parent.Pos + (self.lineVec):SetMagnitude(self.maxLineLength);
+				local movetopos = parent.Pos + (self.lineVec):SetMagnitude(self.maxLineLength);
 				if self.mapWrapsX == true then
 					if movetopos.X > SceneMan.SceneWidth then
 						movetopos = Vector(movetopos.X - SceneMan.SceneWidth, movetopos.Y);
@@ -215,11 +231,11 @@ function Update(self)
 			end
 		elseif self.actionMode > 1 then	-- Hook has stuck
 			-- Actor mass and velocity affect pull strength negatively, rope length affects positively (diminishes the former)
-			local parentForces = 1 + (self.parent.Vel.Magnitude * 10 + self.parent.Mass)/(1 + self.lineLength);
+			local parentForces = 1 + (parent.Vel.Magnitude * 10 + parent.Mass)/(1 + self.lineLength);
 			local terrVector = Vector();
 			-- Check if there is terrain between the hook and the user
 			if self.parentRadius ~= nil then
-				self.terrcheck = SceneMan:CastStrengthRay(self.parent.Pos, self.lineVec:SetMagnitude(self.parentRadius), 0, terrVector, 2, rte.airID, self.mapWrapsX);
+				self.terrcheck = SceneMan:CastStrengthRay(parent.Pos, self.lineVec:SetMagnitude(self.parentRadius), 0, terrVector, 2, rte.airID, self.mapWrapsX);
 			else
 				self.terrcheck = false;
 			end
@@ -245,30 +261,30 @@ function Update(self)
 			end
 
 			-- Control the rope if the user is holding the gun
-			if self.parentGun and self.parentGun.ID ~= rte.NoMOID and controller then
+			if parentGun and parentGun.ID ~= rte.NoMOID and controller then
 				-- These forces are to help the user nudge across obstructing terrain
-				local nudge = math.sqrt(self.lineVec.Magnitude + self.parent.Radius)/(10 + self.parent.Vel.Magnitude);
+				local nudge = math.sqrt(self.lineVec.Magnitude + parent.Radius)/(10 + parent.Vel.Magnitude);
 				-- Retract automatically by holding fire or control the rope through the pie menu
-				if self.parentGun:IsActivated() and self.climbTimer:IsPastSimMS(self.climbDelay) then
+				if parentGun:IsActivated() and self.climbTimer:IsPastSimMS(self.climbDelay) then
 					self.climbTimer:Reset();
-					if self.pieSelection == 0 and self.parentGun:IsActivated() then
+					if self.pieSelection == 0 and parentGun:IsActivated() then
 
 						if self.setLineLength > self.autoClimbIntervalA and self.terrcheck == false then
 							self.setLineLength = self.setLineLength - (self.autoClimbIntervalA/parentForces);
 						else
-							self.parentGun:RemoveNumberValue("GrappleMode");
+							parentGun:RemoveNumberValue("GrappleMode");
 							self.pieSelection = 0;
 							if self.terrcheck ~= false then
 								-- Try to nudge past terrain
-								local aimvec = Vector(self.lineVec.Magnitude, 0):SetMagnitude(nudge):RadRotate((self.lineVec.AbsRadAngle + self.parent:GetAimAngle(true))/2 + self.parent.FlipFactor * 0.7);
-								self.parent.Vel = self.parent.Vel + aimvec;
+								local aimvec = Vector(self.lineVec.Magnitude, 0):SetMagnitude(nudge):RadRotate((self.lineVec.AbsRadAngle + parent:GetAimAngle(true))/2 + parent.FlipFactor * 0.7);
+								parent.Vel = parent.Vel + aimvec;
 							end
 						end
 					elseif self.pieSelection == 2 then
 						if self.setLineLength < (self.maxLineLength - self.autoClimbIntervalB) then
 							self.setLineLength = self.setLineLength + self.autoClimbIntervalB;
 						else
-							self.parentGun:RemoveNumberValue("GrappleMode");
+							parentGun:RemoveNumberValue("GrappleMode");
 							self.pieSelection = 0;
 						end
 					end
@@ -303,8 +319,8 @@ function Update(self)
 
 									elseif self.terrcheck ~= false then
 										-- Try to nudge past terrain
-										local aimvec = Vector(self.lineVec.Magnitude, 0):SetMagnitude(nudge):RadRotate((self.lineVec.AbsRadAngle + self.parent:GetAimAngle(true))/2 + self.parent.FlipFactor * 0.7);
-										self.parent.Vel = self.parent.Vel + aimvec;
+										local aimvec = Vector(self.lineVec.Magnitude, 0):SetMagnitude(nudge):RadRotate((self.lineVec.AbsRadAngle + parent:GetAimAngle(true))/2 + parent.FlipFactor * 0.7);
+										parent.Vel = parent.Vel + aimvec;
 									end
 								elseif self.climb == 4 then
 									if (self.setLineLength+self.climbInterval) <= self.maxLineLength then
@@ -333,8 +349,8 @@ function Update(self)
 								self.climb = 1;
 							elseif self.terrcheck ~= false then
 								-- Try to nudge past terrain
-								local aimvec = Vector(self.lineVec.Magnitude, 0):SetMagnitude(nudge):RadRotate((self.lineVec.AbsRadAngle + self.parent:GetAimAngle(true))/2 + self.parent.FlipFactor * 0.7);
-								self.parent.Vel = self.parent.Vel + aimvec;
+								local aimvec = Vector(self.lineVec.Magnitude, 0):SetMagnitude(nudge):RadRotate((self.lineVec.AbsRadAngle + parent:GetAimAngle(true))/2 + parent.FlipFactor * 0.7);
+								parent.Vel = parent.Vel + aimvec;
 							end
 						end
 
@@ -350,17 +366,17 @@ function Update(self)
 			if self.actionMode == 2 then	-- Stuck terrain
 				if self.stretchMode then
 					local pullVec = self.lineVec:SetMagnitude(0.15 * math.sqrt(self.lineLength)/parentForces);
-					self.parent.Vel = self.parent.Vel + pullVec;
+					parent.Vel = parent.Vel + pullVec;
 				elseif self.lineLength > self.setLineLength then
 					local hookVel = SceneMan:ShortestDistance(Vector(self.PrevPos.X, self.PrevPos.Y), Vector(self.Pos.X, self.Pos.Y), self.mapWrapsX);
 
-					local pullAmountNumber = self.lineVec.AbsRadAngle - self.parent.Vel.AbsRadAngle;
+					local pullAmountNumber = self.lineVec.AbsRadAngle - parent.Vel.AbsRadAngle;
 					if pullAmountNumber < 0 then
 						pullAmountNumber = pullAmountNumber * -1;
 					end
 
 					pullAmountNumber = pullAmountNumber/6.28;
-					self.parent:AddAbsForce(self.lineVec:SetMagnitude(((self.lineLength - self.setLineLength)^3) * pullAmountNumber) + hookVel:SetMagnitude(math.pow(self.lineLength - self.setLineLength, 2) * 0.8), self.parent.Pos);
+					parent:AddAbsForce(self.lineVec:SetMagnitude(((self.lineLength - self.setLineLength)^3) * pullAmountNumber) + hookVel:SetMagnitude(math.pow(self.lineLength - self.setLineLength, 2) * 0.8), parent.Pos);
 
 					local moveToPos = self.Pos + (self.lineVec * -1):SetMagnitude(self.setLineLength);
 					if self.mapWrapsX == true then
@@ -371,24 +387,24 @@ function Update(self)
 						end
 					end
 
-					self.parent.Pos = moveToPos;
+					parent.Pos = moveToPos;
 
-					local pullAmountNumber = math.abs(self.lineVec.AbsRadAngle - self.parent.Vel.AbsRadAngle)/6.28;
+					local pullAmountNumber = math.abs(self.lineVec.AbsRadAngle - parent.Vel.AbsRadAngle)/6.28;
 					-- Break the rope if the forces are too high
-					if (self.parent.Vel - self.lineVec:SetMagnitude(self.parent.Vel.Magnitude * pullAmountNumber)):MagnitudeIsGreaterThan(self.lineStrength) then
+					if (parent.Vel - self.lineVec:SetMagnitude(parent.Vel.Magnitude * pullAmountNumber)):MagnitudeIsGreaterThan(self.lineStrength) then
 						self.ToDelete = true;
 					end
 
-					self.parent.Vel = self.parent.Vel + self.lineVec;
+					parent.Vel = parent.Vel + self.lineVec;
 				end
 
 			elseif self.actionMode == 3 then	-- Stuck MO
-				if self.target.ID ~= rte.NoMOID then
-					self.Pos = self.target.Pos + Vector(self.stickPosition.X, self.stickPosition.Y):RadRotate(self.target.RotAngle - self.stickRotation);
-					self.RotAngle = self.stickDirection + (self.target.RotAngle - self.stickRotation);
+				if hookedMO and hookedMO.ID ~= rte.NoMOID then
+					self.Pos = hookedMO.Pos + Vector(self.stickPosition.X, self.stickPosition.Y):RadRotate(hookedMO.RotAngle - self.stickRotation);
+					self.RotAngle = self.stickDirection + (hookedMO.RotAngle - self.stickRotation);
 
 					local jointStiffness;
-					local target = self.target;
+					local target = hookedMO;
 					if target.ID ~= target.RootID then
 						local mo = target:GetRootParent();
 						if mo.ID ~= rte.NoMOID and IsAttachable(target) then
@@ -399,22 +415,22 @@ function Update(self)
 
 					if self.stretchMode then
 						local pullVec = self.lineVec:SetMagnitude(self.stretchPullRatio * math.sqrt(self.lineLength)/parentForces);
-						self.parent.Vel = self.parent.Vel + pullVec;
+						parent.Vel = parent.Vel + pullVec;
 
 						local targetForces = 1 + (target.Vel.Magnitude * 10 + target.Mass)/(1 + self.lineLength);
 						target.Vel = target.Vel - (pullVec) * parentForces/targetForces;
 					elseif self.lineLength > self.setLineLength then
 						-- Take wrapping to account, treat all distances relative to hook
-						local parentPos = target.Pos + SceneMan:ShortestDistance(target.Pos, self.parent.Pos, self.mapWrapsX);
+						local parentPos = target.Pos + SceneMan:ShortestDistance(target.Pos, parent.Pos, self.mapWrapsX);
 						-- Add forces to both user and the target MO
 						local hookVel = SceneMan:ShortestDistance(Vector(self.PrevPos.X, self.PrevPos.Y), Vector(self.Pos.X, self.Pos.Y), self.mapWrapsX);
 
-						local pullAmountNumber = self.lineVec.AbsRadAngle - self.parent.Vel.AbsRadAngle;
+						local pullAmountNumber = self.lineVec.AbsRadAngle - parent.Vel.AbsRadAngle;
 						if pullAmountNumber < 0 then
 							pullAmountNumber = pullAmountNumber * -1;
 						end
 						pullAmountNumber = pullAmountNumber/6.28;
-						self.parent:AddAbsForce(self.lineVec:SetMagnitude(((self.lineLength - self.setLineLength)^3) * pullAmountNumber) + hookVel:SetMagnitude(math.pow(self.lineLength - self.setLineLength, 2) * 0.8), self.parent.Pos);
+						parent:AddAbsForce(self.lineVec:SetMagnitude(((self.lineLength - self.setLineLength)^3) * pullAmountNumber) + hookVel:SetMagnitude(math.pow(self.lineLength - self.setLineLength, 2) * 0.8), parent.Pos);
 
 						pullAmountNumber = (self.lineVec * -1).AbsRadAngle - (hookVel).AbsRadAngle;
 						if pullAmountNumber < 0 then
@@ -438,8 +454,8 @@ function Update(self)
 			if self.canTap == true then
 				controller:SetState(Controller.BODY_PRONE, false);
 				self.climb = 0;
-				if self.parentGun ~= nil and self.parentGun.ID ~= rte.NoMOID then
-					self.parentGun:RemoveNumberValue("GrappleMode");
+				if parentGun ~= nil and parentGun.ID ~= rte.NoMOID then
+					parentGun:RemoveNumberValue("GrappleMode");
 				end
 
 				self.tapTimer:Reset();
@@ -460,31 +476,33 @@ function Update(self)
 		end
 
 		-- Fine tuning: take the seam into account when drawing the rope
-		local drawPos = self.parent.Pos + self.lineVec:SetMagnitude(self.lineLength);
+		local drawPos = parent.Pos + self.lineVec:SetMagnitude(self.lineLength);
 		if self.ToDelete == true then
-			drawPos = self.parent.Pos + (self.lineVec * 0.5);
-			if self.parentGun and self.parentGun.Magazine then
+			drawPos = parent.Pos + (self.lineVec * 0.5);
+			if parentGun and parentGun.Magazine then
 				-- Show the magazine as if the hook is being retracted
-				self.parentGun.Magazine.Pos = drawPos;
-				self.parentGun.Magazine.Scale = 1;
-				self.parentGun.Magazine.Frame = 0;
+				parentGun.Magazine.Pos = drawPos;
+				parentGun.Magazine.Scale = 1;
+				parentGun.Magazine.Frame = 0;
 			end
 			self.returnSound:Play(drawPos);
 		end
 		
 		PrimitiveMan:DrawLinePrimitive(startPos, drawPos, 249);
-	elseif self.parentGun and IsHDFirearm(self.parentGun) then
-		self.parent = self.parentGun;
+	elseif parentGun then
+		self.parentID = parentGun.UniqueID;
 	else
 		self.ToDelete = true;
 	end
 end
 function Destroy(self)
-	if MovableMan:IsParticle(self.crankSound) then
-		self.crankSound.ToDelete = true;
+	local crankSound = self.crankSoundID and MovableMan:FindObjectByUniqueID(self.crankSoundID);
+	if crankSound then
+		crankSound.ToDelete = true;
 	end
-	if self.parentGun and self.parentGun.ID ~= rte.NoMOID then
-		self.parentGun.HUDVisible = true;
-		self.parentGun:RemoveNumberValue("GrappleMode");
+	local parentGun = self.parentGunID and MovableMan:FindObjectByUniqueID(self.parentGunID);
+	if parentGun and parentGun.ID ~= rte.NoMOID then
+		parentGun.HUDVisible = true;
+		parentGun:RemoveNumberValue("GrappleMode");
 	end
 end

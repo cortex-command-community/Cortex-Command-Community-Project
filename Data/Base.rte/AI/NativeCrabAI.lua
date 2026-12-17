@@ -79,8 +79,8 @@ function NativeCrabAI:Update(Owner)
 				self.BehaviorCleanup = nil;
 			end
 
-			self.Target = nil;
-			self.UnseenTarget = nil;
+			self.TargetUniqueID = nil;
+			self.UnseenTargetUniqueID = nil;
 			self.OldTargetPos = nil;
 			self.fire = false;
 			self.SentryFacing = Owner.HFlipped;
@@ -90,12 +90,13 @@ function NativeCrabAI:Update(Owner)
 		self.PlayerInterferedTimer:Reset();
 	end
 
-	if self.Target and not MovableMan:ValidMO(self.Target) then
-		self.Target = nil;
+	--A deleted MO's memory goes to the next MO of its class, so targets are kept by UniqueID.
+	if self.TargetUniqueID and not MovableMan:ValidMO(MovableMan:FindObjectByUniqueID(self.TargetUniqueID)) then
+		self.TargetUniqueID = nil;
 	end
 
-	if self.UnseenTarget and not MovableMan:ValidMO(self.UnseenTarget) then
-		self.UnseenTarget = nil;
+	if self.UnseenTargetUniqueID and not MovableMan:ValidMO(MovableMan:FindObjectByUniqueID(self.UnseenTargetUniqueID)) then
+		self.UnseenTargetUniqueID = nil;
 	end
 
 	-- switch to the next behavior, if avaliable
@@ -185,7 +186,7 @@ function NativeCrabAI:Update(Owner)
 								if IsHDFirearm(Owner.EquippedItem) and Leader:GetController():IsState(Controller.WEAPON_FIRE) then
 									local OwnerWeapon = ToHDFirearm(Owner.EquippedItem);
 									if not OwnerWeapon:IsTool() and LeaderWeapon:GetAIBlastRadius() >= OwnerWeapon:GetAIBlastRadius() * 0.5 and OwnerWeapon:CompareTrajectories(LeaderWeapon) < math.max(100, OwnerWeapon:GetAIBlastRadius()) then
-										self.Target = nil;
+										self.TargetUniqueID = nil;
 										self.squadShoot = true;
 									end
 								end
@@ -223,7 +224,7 @@ function NativeCrabAI:Update(Owner)
 
 			if Owner.AIMode == Actor.AIMODE_SQUAD then
 				-- look where the SL looks, if not moving
-				if not self.Target and self.lateralMoveState == Actor.LAT_STILL then
+				if not self.TargetUniqueID and self.lateralMoveState == Actor.LAT_STILL then
 					local Leader = ToActor(Owner.MOMoveTarget);
 					if Leader and SceneMan:ShortestDistance(Owner.Pos, Leader.Pos, false).Largest < Owner.Height then
 						self.deviceState = AHuman.AIMING;
@@ -271,7 +272,7 @@ function NativeCrabAI:Update(Owner)
 		end
 
 		-- listen and react to relevant AlarmEvents
-		if not self.Target and not self.UnseenTarget then
+		if not self.TargetUniqueID and not self.UnseenTargetUniqueID then
 			if self.AlarmTimer:IsPastSimTimeLimit() and SharedBehaviors.ProcessAlarmEvent(self, Owner) then
 				self.AlarmTimer:Reset();
 			end
@@ -397,7 +398,7 @@ function NativeCrabAI:CreateAttackBehavior(Owner)
 
 	self.NextCleanup = function(AI)
 		AI.fire = false;
-		AI.Target = nil;
+		AI.TargetUniqueID = nil;
 		AI.deviceState = ACrab.STILL;
 	end
 end
@@ -415,7 +416,7 @@ function NativeCrabAI:CreateSuppressBehavior(Owner)
 
 	self.NextCleanup = function(AI)
 		AI.fire = false;
-		AI.UnseenTarget = nil;
+		AI.UnseenTargetUniqueID = nil;
 		AI.deviceState = ACrab.STILL;
 	end
 end

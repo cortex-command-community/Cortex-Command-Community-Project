@@ -30,7 +30,8 @@ function Update(self)
 			effectPar.Pos = self.MuzzlePos;
 			effectPar.PinStrength = 1000;
 			MovableMan:AddParticle(effectPar);
-			self.particleTable[#self.particleTable+1] = effectPar;
+			--A deleted MO's memory goes to the next MO of its class, so the particles are kept by UniqueID and found again where they're used.
+			self.particleTable[#self.particleTable+1] = effectPar.UniqueID;
 		end
 
 		if self.chargeCounter <= self.maxCharge then
@@ -39,11 +40,12 @@ function Update(self)
 		end
 
 		for i = 1, #self.particleTable do
-			if MovableMan:IsParticle(self.particleTable[i]) then
-				self.particleTable[i].ToDelete = false;
-				self.particleTable[i].ToSettle = false;
-				self.particleTable[i].PinStrength = 1000;
-				self.particleTable[i].Pos = self.MuzzlePos;
+			local particle = MovableMan:FindObjectByUniqueID(self.particleTable[i]);
+			if particle then
+				particle.ToDelete = false;
+				particle.ToSettle = false;
+				particle.PinStrength = 1000;
+				particle.Pos = self.MuzzlePos;
 			end
 		end
 
@@ -85,8 +87,9 @@ function Update(self)
 			end
 
 			for i = 1, #self.particleTable do
-				if MovableMan:IsParticle(self.particleTable[i]) then
-					self.particleTable[i].ToDelete = true;
+				local particle = MovableMan:FindObjectByUniqueID(self.particleTable[i]);
+				if particle then
+					particle.ToDelete = true;
 				end
 			end
 
@@ -101,8 +104,9 @@ function Update(self)
 		end
 
 		for i = 1, #self.particleTable do
-			if MovableMan:IsParticle(self.particleTable[i]) then
-				self.particleTable[i].ToDelete = true;
+			local particle = MovableMan:FindObjectByUniqueID(self.particleTable[i]);
+			if particle then
+				particle.ToDelete = true;
 			end
 		end
 		
@@ -113,8 +117,9 @@ end
 
 function Destroy(self)
 	for i = 1, #self.particleTable do
-		if MovableMan:IsParticle(self.particleTable[i]) then
-			self.particleTable[i].ToDelete = true;
+		local particle = MovableMan:FindObjectByUniqueID(self.particleTable[i]);
+		if particle then
+			particle.ToDelete = true;
 		end
 	end
 end

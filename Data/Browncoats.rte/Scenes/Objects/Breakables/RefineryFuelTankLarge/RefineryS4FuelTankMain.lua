@@ -1,16 +1,17 @@
 function Create(self)
 	-- TODO figure out something better than having all these mosrotatings in Actors
+	--A deleted MO's memory goes to the next MO of its class, so the tanks and doors are kept by UniqueID.
 	self.auxiliaryTanksTable = {};
 	for par in MovableMan.Particles do
 		if par.PresetName == "Browncoat Refinery Fuel Tank Large Vertical S4 Auxiliary" then
-			table.insert(self.auxiliaryTanksTable, par);
+			table.insert(self.auxiliaryTanksTable, par.UniqueID);
 		end
 	end
 
 	self.doorsTable = {};
 	for actor in MovableMan.Actors do
 		if actor.PresetName == "Refinery Objective Blast Door Stuck" then
-			table.insert(self.doorsTable, actor);
+			table.insert(self.doorsTable, actor.UniqueID);
 		end
 	end
 end
@@ -23,15 +24,17 @@ function Update(self)
 			self:GibThis();
 			CameraMan:AddScreenShake(30, self.Pos);
 			
-			for k, door in pairs(self.doorsTable) do
+			for k, doorID in pairs(self.doorsTable) do
+				local door = MovableMan:FindObjectByUniqueID(doorID);
 				if MovableMan:ValidMO(door) then
-					door:GibThis();
+					ToMOSRotating(door):GibThis();
 				end
 			end
 			
 			local activity = ActivityMan:GetActivity();
 			activity:SendMessage("RefineryAssault_S4TankBlownUp");
-			for k, tank in pairs(self.auxiliaryTanksTable) do
+			for k, tankID in pairs(self.auxiliaryTanksTable) do
+				local tank = MovableMan:FindObjectByUniqueID(tankID);
 				if MovableMan:ValidMO(tank) then
 					tank:SendMessage("RefineryAssault_S4TankBlownUp");
 				end

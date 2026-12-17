@@ -28,7 +28,7 @@ function DebugFunctionsScript:UpdateScript()
 	
 	for act in MovableMan.Actors do
 		if act:IsPlayerControlled() then
-			self.lastControlledActor = act;
+			self.lastControlledActorID = act.UniqueID;
 		end
 	end
 	
@@ -37,8 +37,10 @@ function DebugFunctionsScript:UpdateScript()
 	
 		-- Space to teleport last controlled actor to cursor
 		if UInputMan:KeyPressed(Key.SPACE) then
-			if self.lastControlledActor then
-				self.lastControlledActor.Pos = CameraMan:GetScrollTarget(0);
+			--A deleted MO's memory goes to the next MO of its class, so the actor is kept by UniqueID and found again here.
+			local lastControlledActor = self.lastControlledActorID and MovableMan:FindObjectByUniqueID(self.lastControlledActorID);
+			if MovableMan:IsActor(lastControlledActor) then
+				lastControlledActor.Pos = CameraMan:GetScrollTarget(0);
 			end
 		end
 

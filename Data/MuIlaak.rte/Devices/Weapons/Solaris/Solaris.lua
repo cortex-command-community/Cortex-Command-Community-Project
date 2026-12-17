@@ -139,7 +139,8 @@ function ThreadedUpdate(self)
 	elseif self:IsReloading() then
 		emitSmoke(self, math.floor((var.cooldown:LeftTillSimTimeLimitMS()/self.ReloadTime) * RangeRand(0.5, 2.0) + RangeRand(0.50, 0.75)));
 	elseif self.RoundInMagCount >= 0 then
-		self:Reload();
+		self.solarisReloadPending = true;
+		self:RequestSyncedUpdate();
 	end
 end
 
@@ -147,6 +148,11 @@ end
 local AddParticle = MovableMan.AddParticle;
 
 function SyncedUpdate(self)
+	--Reloading swaps the magazine, so it can't happen while other threads may be looking at them.
+	if self.solarisReloadPending then
+		self.solarisReloadPending = nil;
+		self:Reload();
+	end
 	local var = self.var;
 	if var.addedWound then
 		local mo = MovableMan:FindObjectByUniqueID(var.addedWoundToUniqueID);

@@ -1,18 +1,21 @@
 function Create(self)
-	self.trailGlow = CreateMOPixel("Incendiary Bullet Trail Glow Light");
+	local trailGlow = CreateMOPixel("Incendiary Bullet Trail Glow Light");
 	self.trailLength = 40;
 
-	self.trailGlow.Pos = self.Pos - Vector(self.Vel.X, self.Vel.Y) * rte.PxTravelledPerFrame * 0.5;
-	MovableMan:AddParticle(self.trailGlow);
+	trailGlow.Pos = self.Pos - Vector(self.Vel.X, self.Vel.Y) * rte.PxTravelledPerFrame * 0.5;
+	MovableMan:AddParticle(trailGlow);
+	self.trailGlowID = trailGlow.UniqueID;
 
 	self.fire = CreatePEmitter("Flame Hurt Short");
 end
 
 function Update(self)
-	if self.trailGlow and MovableMan:IsParticle(self.trailGlow) then
-		self.trailGlow.Pos = self.Pos - Vector(self.Vel.X, self.Vel.Y):SetMagnitude(math.min(self.Vel.Magnitude * rte.PxTravelledPerFrame, self.trailLength) * 0.5);
-		self.trailGlow.Vel = self.Vel * 0.5;
-		self.trailGlow.Lifetime = self.Age + TimerMan.DeltaTimeMS;
+	--A deleted object's memory goes to the next object of its class, so the trail is found again by its UniqueID.
+	local trailGlow = MovableMan:FindObjectByUniqueID(self.trailGlowID);
+	if trailGlow then
+		trailGlow.Pos = self.Pos - Vector(self.Vel.X, self.Vel.Y):SetMagnitude(math.min(self.Vel.Magnitude * rte.PxTravelledPerFrame, self.trailLength) * 0.5);
+		trailGlow.Vel = self.Vel * 0.5;
+		trailGlow.Lifetime = self.Age + TimerMan.DeltaTimeMS;
 	end
 
 	if math.random() < 0.5 then
@@ -31,10 +34,11 @@ function Update(self)
 				local trace = Vector(self.Vel.X, self.Vel.Y) * rte.PxTravelledPerFrame;
 				local skipPx = 2;
 				local obstacleRay = SceneMan:CastObstacleRay(Vector(self.Pos.X, self.Pos.Y), trace, Vector(), hitPos, rte.NoMOID, self.Team, rte.airID, skipPx);
-				if obstacleRay >= 0 then
+				if obstacleRay >= 0 and self.fire then
 					self.fire.Pos = hitPos;
 					self.fire.Vel = Vector(self.Vel.X, self.Vel.Y):SetMagnitude(skipPx);
 					MovableMan:AddParticle(self.fire);
+					self.fire = nil;
 				end
 			else
 				local smoke = CreateMOSParticle("Tiny Smoke Ball 1");

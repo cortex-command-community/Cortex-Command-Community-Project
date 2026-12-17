@@ -17,79 +17,79 @@ function Create(self)
 		end
 	end
 
-	function self.UpdateInertSAM(self)
+	function self.UpdateInertSAM(self, sam, samTarget)
 		if self.SearchTimer:IsPastSimMS(300) then
 			local ArmedSAM = CreateAEmitter("Armed SAM", "Base.rte")
 			if ArmedSAM then
-				self.SAM.ToDelete = true
-				self.SAM.HitsMOs = false
-				self.SAM.GetsHitByMOs = false
+				sam.ToDelete = true
+				sam.HitsMOs = false
+				sam.GetsHitByMOs = false
 
-				ArmedSAM.Pos = self.SAM.Pos
-				ArmedSAM.Vel = self.SAM.Vel
-				ArmedSAM.Team = self.SAM.Team
+				ArmedSAM.Pos = sam.Pos
+				ArmedSAM.Vel = sam.Vel
+				ArmedSAM.Team = sam.Team
 				ArmedSAM.IgnoresTeamHits = true
-				ArmedSAM.RotAngle = self.SAM.RotAngle
-				ArmedSAM.AngularVel = self.SAM.AngularVel
+				ArmedSAM.RotAngle = sam.RotAngle
+				ArmedSAM.AngularVel = sam.AngularVel
 
 				self.proximityFuze = nil -- Reset the proximity fuze
 
 				-- Don't target the center of a craft
-				if self.SAM_Target.ClassName == "ACDropShip" then
-					if self.SAM_Target.Pos.X > self.SAM.Pos.X then
-						self.SAM_Offset = Vector(-self.SAM_Target.Radius, 0) -- Left
+				if samTarget.ClassName == "ACDropShip" then
+					if samTarget.Pos.X > sam.Pos.X then
+						self.SAM_Offset = Vector(-samTarget.Radius, 0) -- Left
 					else
-						self.SAM_Offset = Vector(self.SAM_Target.Radius, 0) -- Right
+						self.SAM_Offset = Vector(samTarget.Radius, 0) -- Right
 					end
 				else
-					self.SAM_Offset = Vector(0, self.SAM_Target.Radius * 0.5) -- Below
+					self.SAM_Offset = Vector(0, samTarget.Radius * 0.5) -- Below
 				end
 
 				-- Initialize missile velocity history and targeting data
-				self.SAM_AimPos = self.SAM_Target.Pos + self.SAM_Target:RotateOffset(self.SAM_Offset)
-				self.SAM_LastVel = Vector(self.SAM.Vel.X, self.SAM.Vel.Y)
+				self.SAM_AimPos = samTarget.Pos + samTarget:RotateOffset(self.SAM_Offset)
+				self.SAM_LastVel = Vector(sam.Vel.X, sam.Vel.Y)
 
-				self.SAM = ArmedSAM
-				MovableMan:AddMO(self.SAM)
+				MovableMan:AddMO(ArmedSAM)
+				self.SAMID = ArmedSAM.UniqueID
 
 				self.UpdateSAM = self.UpdateArmedSAM -- Use the UpdateArmedSAM-function from now on
 			else
-				self.SAM = nil
+				self.SAMID = nil
 			end
 		else
-			local angError = math.asin(Vector(0, -1):Cross(self.SAM:RotateOffset(Vector(1, 0)))) -- The angle between missile facing and straight up
-			self.SAM.RotAngle = self.SAM.RotAngle + math.min(math.max(angError, -0.02), 0.02)
-			self.SAM.AngularVel = self.SAM.AngularVel * 0.95
+			local angError = math.asin(Vector(0, -1):Cross(sam:RotateOffset(Vector(1, 0)))) -- The angle between missile facing and straight up
+			sam.RotAngle = sam.RotAngle + math.min(math.max(angError, -0.02), 0.02)
+			sam.AngularVel = sam.AngularVel * 0.95
 		end
 	end
 
-	function self.UpdateArmedSAM(self)
+	function self.UpdateArmedSAM(self, sam, samTarget)
 		-- Find the velocity vector that will take the missile to the target
-		local FutureVel = self.SAM.Vel + (self.SAM.Vel - self.SAM_LastVel) * 10
-		local OptimalVel = SceneMan:ShortestDistance(self.SAM.Pos, self.SAM_AimPos, false)
+		local FutureVel = sam.Vel + (sam.Vel - self.SAM_LastVel) * 10
+		local OptimalVel = SceneMan:ShortestDistance(sam.Pos, self.SAM_AimPos, false)
 		local angError = math.asin(OptimalVel.Normalized:Cross(FutureVel.Normalized)) -- The angle between FutureVel and OptimalVel
 
 		-- Gradually turn towards the optimal velocity vector
-		self.SAM.RotAngle = self.SAM.RotAngle + math.min(math.max(angError, -0.04), 0.04)
+		sam.RotAngle = sam.RotAngle + math.min(math.max(angError, -0.04), 0.04)
 
 		-- Gradually return the thruster to the starting position if the missile is facing the target
 		if math.abs(angError) < 0.15 then
-			self.SAM.EmitAngle = self.SAM.EmitAngle * 0.8 + math.pi * 0.2
+			sam.EmitAngle = sam.EmitAngle * 0.8 + math.pi * 0.2
 		else
-			self.SAM.EmitAngle = math.max(math.min(self.SAM.EmitAngle + angError * 0.1, 4.14), 2.14) -- Vector thrust
+			sam.EmitAngle = math.max(math.min(sam.EmitAngle + angError * 0.1, 4.14), 2.14) -- Vector thrust
 		end
 
 		-- Detonate the missile when appropriate
 		local range = SceneMan:ShortestDistance(
-			self.SAM.Pos,
-			self.SAM_Target.Pos + self.SAM_Target:RotateOffset(self.SAM_Offset),
+			sam.Pos,
+			samTarget.Pos + samTarget:RotateOffset(self.SAM_Offset),
 			false
 		).Magnitude
 		if self.proximityFuze then
 			if range < 30 then
-				self.SAM:GibThis() -- The target is close enough; detonate
+				sam:GibThis() -- The target is close enough; detonate
 			elseif math.abs(angError) > 1.5 and range > self.proximityFuze then -- The missile is moving away from the target: detonate
-				self.SAM:GibThis()
+				sam:GibThis()
 			else
 				self.proximityFuze = range
 			end
@@ -97,47 +97,53 @@ function Create(self)
 			self.proximityFuze = range
 		end
 
-		self.SAM.AngularVel = self.SAM.AngularVel * 0.96 + (self.SAM.EmitAngle - math.pi) * 0.05 -- The vector thrust will cause the SAM to rotate
-		self.SAM_LastVel = self.SAM_LastVel * 0.6 + self.SAM.Vel * 0.4 -- Used to calculate the acceleration of the missile
+		sam.AngularVel = sam.AngularVel * 0.96 + (sam.EmitAngle - math.pi) * 0.05 -- The vector thrust will cause the SAM to rotate
+		self.SAM_LastVel = self.SAM_LastVel * 0.6 + sam.Vel * 0.4 -- Used to calculate the acceleration of the missile
 		self.SAM_AimPos = self.SAM_AimPos * 0.6
 			+ (
-					self.SAM_Target.Pos
-					+ self.SAM_Target:RotateOffset(self.SAM_Offset)
-					+ self.SAM_Target.Vel * math.min(range / 50, 20)
+					samTarget.Pos
+					+ samTarget:RotateOffset(self.SAM_Offset)
+					+ samTarget.Vel * math.min(range / 50, 20)
 				)
 				* 0.4; -- Filter the AimPos to reduce noise
 	end
 end
 
 function Update(self)
-	if self.SAM then -- Check if any old missile is alive
-		if MovableMan:ValidMO(self.SAM) then
-			if self.SAM_Target and MovableMan:ValidMO(self.SAM_Target) then
-				self.UpdateSAM(self)
+	-- A deleted object's memory goes to the next object of its class, so the missile and its target are found again by their UniqueIDs instead of kept
+	local sam = self.SAMID and MovableMan:FindObjectByUniqueID(self.SAMID)
+	sam = sam and ToAEmitter(sam)
+	local samTarget = self.SAM_TargetID and MovableMan:FindObjectByUniqueID(self.SAM_TargetID)
+	samTarget = samTarget and ToActor(samTarget)
+
+	if self.SAMID then -- Check if any old missile is alive
+		if sam then
+			if samTarget then
+				self.UpdateSAM(self, sam, samTarget)
 			else
 				-- The target is not valid any more: replace the missile with an intert one
-				if self.SAM.PresetName == "Armed SAM" then
+				if sam.PresetName == "Armed SAM" then
 					local InertSAM = CreateAEmitter("Inert SAM", "Base.rte")
 					if InertSAM then
-						self.SAM.ToDelete = true
-						self.SAM.HitsMOs = false
-						self.SAM.GetsHitByMOs = false
+						sam.ToDelete = true
+						sam.HitsMOs = false
+						sam.GetsHitByMOs = false
 
-						InertSAM.Pos = self.SAM.Pos
-						InertSAM.Vel = self.SAM.Vel
-						InertSAM.RotAngle = self.SAM.RotAngle
-						InertSAM.AngularVel = self.SAM.AngularVel
+						InertSAM.Pos = sam.Pos
+						InertSAM.Vel = sam.Vel
+						InertSAM.RotAngle = sam.RotAngle
+						InertSAM.AngularVel = sam.AngularVel
 						InertSAM.Team = self.Team
 						InertSAM.IgnoresTeamHits = true
 						MovableMan:AddMO(InertSAM)
 					end
 				end
 
-				self.SAM = nil
-				self.SAM_Target = nil
+				self.SAMID = nil
+				self.SAM_TargetID = nil
 			end
 		else
-			self.SAM = nil
+			self.SAMID = nil
 		end
 	elseif self.Frame > 0 and self.Vel.Largest < 12 then -- we have SAMs left
 		-- Look from above the drone. Not from AboveHUDPos, since that goes by how the HUD was last drawn, which can't be allowed to change the simulation
@@ -179,7 +185,7 @@ function Update(self)
 											table.insert(
 												self.ValidTargets,
 												{
-													Actor = Act,
+													actorID = Act.UniqueID,
 													priority = angle / 3
 														+ range / 300
 														+ (3 - Act.Health / 100)
@@ -215,8 +221,9 @@ function Update(self)
 				end
 			end
 		else -- Check if the missile have a clear line of sight to any of the selected targets
-			local NewTarget = table.remove(self.ValidTargets).Actor -- Only check one target to reduce calculations per update
-			if NewTarget and MovableMan:ValidMO(NewTarget) and not NewTarget:IsDead() then
+			local NewTarget = MovableMan:FindObjectByUniqueID(table.remove(self.ValidTargets).actorID) -- Only check one target to reduce calculations per update
+			NewTarget = NewTarget and ToActor(NewTarget)
+			if NewTarget and not NewTarget:IsDead() then
 				local Trace = SceneMan:ShortestDistance(ScanPos, NewTarget.Pos, false)
 				-- Don't shoot at targets that are out of reach
 				if Trace.Magnitude < self.radarRange then
@@ -244,8 +251,8 @@ function Update(self)
 								self.SearchTimer:Reset()
 
 								-- Spawn the SAM
-								self.SAM = CreateAEmitter("Inert SAM", "Base.rte")
-								if self.SAM then
+								local sam = CreateAEmitter("Inert SAM", "Base.rte")
+								if sam then
 									local SpawnOffset = Vector(0, -15)
 									if self.Frame < 2 then
 										self.Frame = 2 -- Remove the left SAM
@@ -255,17 +262,18 @@ function Update(self)
 										SpawnOffset.X = 10
 									end
 
-									self.SAM.Team = self.Team
-									self.SAM.RotAngle = self.RotAngle + 1.571
-									self.SAM.AngularVel = self.AngularVel
-									self.SAM.Pos = self.Pos + self:RotateOffset(SpawnOffset)
-									self.SAM.Vel = self.Vel + self:RotateOffset(Vector(0, -17))
-									self.SAM.IgnoresTeamHits = true
-									self.SAM:TriggerBurst()
-									MovableMan:AddMO(self.SAM)
+									sam.Team = self.Team
+									sam.RotAngle = self.RotAngle + 1.571
+									sam.AngularVel = self.AngularVel
+									sam.Pos = self.Pos + self:RotateOffset(SpawnOffset)
+									sam.Vel = self.Vel + self:RotateOffset(Vector(0, -17))
+									sam.IgnoresTeamHits = true
+									sam:TriggerBurst()
+									MovableMan:AddMO(sam)
+									self.SAMID = sam.UniqueID
 
 									self.armedSAM = false
-									self.SAM_Target = NewTarget
+									self.SAM_TargetID = NewTarget.UniqueID
 
 									-- Call this function to update the missile
 									self.UpdateSAM = self.UpdateInertSAM

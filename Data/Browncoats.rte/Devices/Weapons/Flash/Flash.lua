@@ -17,12 +17,15 @@ function OnFire(self)
 
 	local rocket = CreateAEmitter("Particle Browncoat Rocket", "Browncoats.rte");
 	if #self.targets > 0 then
-		if self.targets[rocketNumber] and self.targets[rocketNumber].actor.ID ~= rte.NoMOID then
-			rocket:SetNumberValue("TargetID", self.targets[rocketNumber].actor.ID);
-			self.targets[rocketNumber].topLeft = self.targets[rocketNumber].topLeft * 1.5;
-			self.targets[rocketNumber].bottomRight = self.targets[rocketNumber].bottomRight * 1.5;
-		elseif rocketNumber > #self.targets then
-			rocket:SetNumberValue("TargetID", self.targets[math.random(#self.targets)].actor.ID);
+		--A deleted MO's memory goes to the next MO of its class, so the targets are kept by UniqueID and found again here.
+		local target = self.targets[rocketNumber];
+		local targetActor = MovableMan:FindObjectByUniqueID((target or self.targets[math.random(#self.targets)]).actorID);
+		if targetActor and targetActor.ID ~= rte.NoMOID then
+			rocket:SetNumberValue("TargetID", targetActor.ID);
+			if target then
+				target.topLeft = target.topLeft * 1.5;
+				target.bottomRight = target.bottomRight * 1.5;
+			end
 		end
 	end
 	rocket.Pos = self.MuzzlePos + Vector(0, (rocketNumber - self.RoundInMagCapacity * 0.5)):RadRotate(self.RotAngle);
@@ -79,7 +82,7 @@ function ThreadedUpdate(self)
 											end
 										end
 									end
-									table.insert(self.targets, {actor = actor, topLeft = topLeft, bottomRight = bottomRight});
+									table.insert(self.targets, {actorID = actor.UniqueID, topLeft = topLeft, bottomRight = bottomRight});
 								end
 							end
 						end
@@ -91,14 +94,16 @@ function ThreadedUpdate(self)
 					self.searchTimer:Reset();
 				end
 			else
-				self:Reload();
+				self.flashReloadPending = true;
+				self:RequestSyncedUpdate();
 			end
 		end
 		if parent:IsPlayerControlled() then
 			for _, target in pairs(self.targets) do
-				if target.actor and target.actor.ID ~= rte.NoMOID then
+				local targetActor = MovableMan:FindObjectByUniqueID(target.actorID);
+				if targetActor and targetActor.ID ~= rte.NoMOID then
 					local screen = ActivityMan:GetActivity():ScreenOfPlayer(ToActor(parent):GetController().Player);
-					PrimitiveMan:DrawBoxPrimitive(screen, target.actor.Pos + target.topLeft, target.actor.Pos + target.bottomRight, 149);
+					PrimitiveMan:DrawBoxPrimitive(screen, targetActor.Pos + target.topLeft, targetActor.Pos + target.bottomRight, 149);
 
 					if self.RoundInMagCount == 0 then
 						target.topLeft = target.topLeft * 0.9;
@@ -113,5 +118,13 @@ function ThreadedUpdate(self)
 	else
 		parent = nil;
 		self.targets = {};
+	end
+end
+
+function SyncedUpdate(self)
+	--Reloading swaps the magazine, so it can't happen while other threads may be looking at them.
+	if self.flashReloadPending then
+		self.flashReloadPending = nil;
+		self:Reload();
 	end
 end

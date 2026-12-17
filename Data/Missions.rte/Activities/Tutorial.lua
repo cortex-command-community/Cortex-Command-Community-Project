@@ -43,7 +43,9 @@ function TutorialMission:StartActivity(isNewGame)
 		end
 	end
 
-	self.CPUBrain = MovableMan:GetUnassignedBrain(self.CPUTeam) or MovableMan:GetFirstBrainActor(self.CPUTeam);
+	--A deleted MO's memory goes to the next MO of its class, so the CPU brain is kept by UniqueID.
+	local cpuBrain = MovableMan:GetUnassignedBrain(self.CPUTeam) or MovableMan:GetFirstBrainActor(self.CPUTeam);
+	self.CPUBrainID = cpuBrain and cpuBrain.UniqueID;
 	self.CPUActorCount = self:CountCPUActors();
 
 	-- Keep everyone in place, the practice bodies included, and disable all enemy AIs so they don't attack prematurely
@@ -109,6 +111,7 @@ function TutorialMission:EndActivity()
 end
 
 function TutorialMission:UpdateActivity()
+	local cpuBrain = self.CPUBrainID and MovableMan:FindObjectByUniqueID(self.CPUBrainID);
 	-- Clear all objective markers, they get re-added each frame
 	self:ClearObjectivePoints();
 
@@ -128,8 +131,8 @@ function TutorialMission:UpdateActivity()
 				self:ResetMessageTimer(player);
 			elseif self.fightStarted then
 				self:AddObjectivePoint("Protect!", brain.Pos + Vector(0, 10), team, GameActivity.ARROWUP);
-				if MovableMan:IsActor(self.CPUBrain) then
-					self:AddObjectivePoint("Destroy!", self.CPUBrain.Pos + Vector(0, 12), team, GameActivity.ARROWUP);
+				if MovableMan:IsActor(cpuBrain) then
+					self:AddObjectivePoint("Destroy!", cpuBrain.Pos + Vector(0, 12), team, GameActivity.ARROWUP);
 				end
 			end
 		end
@@ -149,7 +152,7 @@ function TutorialMission:UpdateActivity()
 		self.fightStarted = true;
 	end
 
-	if self.ActivityState ~= Activity.OVER and not MovableMan:IsActor(self.CPUBrain) then
+	if self.ActivityState ~= Activity.OVER and not MovableMan:IsActor(cpuBrain) then
 		self.WinnerTeam = Activity.TEAM_1;
 		ActivityMan:EndActivity();
 	end

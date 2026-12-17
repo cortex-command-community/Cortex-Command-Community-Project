@@ -31,6 +31,10 @@
 -- a UniqueID is just a number, so SaveLoadHandler will save it as such instead of using its special MO method. UniqueIDs reset on game load too,
 -- so they are no longer the same anyway.
 
+-- An MO kept in a table across frames should be kept as a reference instead: a deleted MO's memory goes to the next MO of its class, so a kept MO
+-- can silently become a different one. A reference is { saveLoadHandlerMOUniqueID = mo.UniqueID }, and MovableMan:FindObjectByUniqueID finds the MO
+-- again, or nil once it's gone. References are saved as the MO they refer to and loaded as a reference to it under its new UniqueID.
+
 -- Also, SaveLoadHandler's MO parsing method relies on trawling through entities owned by MovableMan, which means entities that actually exist in the simulation,
 -- including those in the inventory of Actors that exist in the simulation.
 -- Yes, this means that valid entities that only exist in the lua state and not in the simulation can't really be saved and loaded. Those are wiped
@@ -70,7 +74,15 @@ function SaveLoadHandler:SerializeTable(val, name, skipnewlines, depth)
 		end
 	end
 
-	if type(val) == "table" then
+	if type(val) == "table" and val.saveLoadHandlerMOUniqueID then
+		local mo = MovableMan:FindObjectByUniqueID(val.saveLoadHandlerMOUniqueID);
+		if mo and not mo.ToDelete then
+			mo:SetNumberValue("saveLoadHandlerUniqueID", mo.UniqueID);
+			tmp = tmp .. string.format("%q", "SAVELOADHANDLERMOREFERENCE_" .. tostring(mo.UniqueID));
+		else
+			tmp = tmp .. "nil";
+		end
+	elseif type(val) == "table" then
 		tmp = tmp .. "{" .. (not skipnewlines and "\n" or "")
 
 		for k, v in pairs(val) do
@@ -211,7 +223,15 @@ end
 
 function SaveLoadHandler:ParseTableForMOs(tab)
 	for k, v in pairs(tab) do
-		if type(v) == "string" and string.find(v, "SAVELOADHANDLERUNIQUEID_") then
+		if type(v) == "string" and string.find(v, "SAVELOADHANDLERMOREFERENCE_", 1, true) then
+			local mo = self:FindMOWithId(math.abs(tonumber(string.sub(v, 28, -1))));
+			if mo then
+				tab[k] = { saveLoadHandlerMOUniqueID = mo.UniqueID };
+			else
+				tab[k] = nil;
+				print("ERROR: SaveLoadHandler could not resolve a saved MO reference! The saved ID was: " .. v);
+			end
+		elseif type(v) == "string" and string.find(v, "SAVELOADHANDLERUNIQUEID_") then
 			local id = math.abs(tonumber(string.sub(v, 25, -1)));
 			if SaveLoadHandler.verboseLogging then
 				print("INFO: SaveLoadHandler is parsing looking for this ID: " .. id)

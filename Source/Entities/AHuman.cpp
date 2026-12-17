@@ -2436,7 +2436,7 @@ void AHuman::PreControllerUpdate() {
 		heldDevice->SetSupported(false);
 	}
 	// Make sure the bg arm doesn't think it's supporting something when it isn't.
-	if (m_pBGArm && (!m_pFGArm || !m_pFGArm->GetHeldDevice() || m_pBGArm->GetHeldDevice())) {
+	if (m_pBGArm && (!m_pFGArm || !m_pFGArm->GetHeldDevice() || m_pBGArm->GetHeldDevice() || m_pBGArm->GetHeldDeviceThisArmIsTryingToSupport() != m_pFGArm->GetHeldDevice())) {
 		m_pBGArm->SetHeldDeviceThisArmIsTryingToSupport(nullptr);
 	}
 

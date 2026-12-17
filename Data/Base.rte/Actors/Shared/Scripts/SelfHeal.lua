@@ -8,17 +8,22 @@ end
 
 function Update(self)
 	local controller = self:GetController();
-	if self.healing and self.healing.part then
-		if self.healing.wound then
+	if self.healing then
+		--A deleted MO's memory goes to the next MO of its class, so the part and its wound are kept by UniqueID and found again here.
+		local part = MovableMan:FindObjectByUniqueID(self.healing.partID);
+		local wound = self.healing.woundID and MovableMan:FindObjectByUniqueID(self.healing.woundID);
+		if part and wound and part:GetRootParent().UniqueID == self.UniqueID then
+			part = ToMOSRotating(part);
+			wound = ToAEmitter(wound);
 			if self.healing.timer:IsPastSimMS(self.healing.delay) then
 				self.healing.timer:Reset();
-				self.Health = math.min(self.Health + self.healing.wound.BurstDamage * math.max(0, self.healing.part.DamageMultiplier) * self.woundDamageReturnRate, self.MaxHealth);
-				self.healing.wound.ToDelete = true;
-				self.healing.wound = nil;
-				for wound in self.healing.part.Wounds do
-					if not wound.ToDelete then
-						self.healing.wound = wound;
-						self.healing.delay = self.baseHealDelay * math.sqrt(self.healing.wound.Radius);
+				self.Health = math.min(self.Health + wound.BurstDamage * math.max(0, part.DamageMultiplier) * self.woundDamageReturnRate, self.MaxHealth);
+				wound.ToDelete = true;
+				self.healing.woundID = nil;
+				for nextWound in part.Wounds do
+					if not nextWound.ToDelete then
+						self.healing.woundID = nextWound.UniqueID;
+						self.healing.delay = self.baseHealDelay * math.sqrt(nextWound.Radius);
 					end
 				end
 				local cross = self.healCrossParticle:Clone();
@@ -28,20 +33,20 @@ function Update(self)
 			else
 				local timerRatio = self.healing.timer.ElapsedSimTimeMS/self.healing.delay;
 				local arms = {self.FGArm, self.BGArm};
-				if self.Head and self.healing.part.ID == self.Head.ID then
+				if self.Head and part.ID == self.Head.ID then
 					self.Head.RotAngle = self.RotAngle - 0.5 * self.FlipFactor * math.sin(timerRatio * math.pi);
 				end
 				for _, arm in pairs(arms) do
 					if arm then
-						if self.healing.part.ID ~= arm.ID then
-							local offset = SceneMan:ShortestDistance(arm.JointPos, self.healing.wound.Pos, SceneMan.SceneWrapsX) + Vector(-math.max(self.healing.wound.Radius - 2, 1), 0):RadRotate(math.pi * 2 * timerRatio);
+						if part.ID ~= arm.ID then
+							local offset = SceneMan:ShortestDistance(arm.JointPos, wound.Pos, SceneMan.SceneWrapsX) + Vector(-math.max(wound.Radius - 2, 1), 0):RadRotate(math.pi * 2 * timerRatio);
 							arm.HandPos = arm.JointPos + Vector(offset.X, offset.Y):SetMagnitude(math.min(offset.Magnitude, arm.MaxLength));
 						else
 							arm.HandPos = arm.JointPos + Vector(arm.MaxLength * (0.5 + math.sin(timerRatio * math.pi) * 0.5) * self.FlipFactor, 0):RadRotate(self.RotAngle);
 						end
 					end
 				end
-				self.healing.wound.Scale = math.min(self.healing.wound.Scale, self.healing.wound.Scale * (1 - timerRatio));
+				wound.Scale = math.min(wound.Scale, wound.Scale * (1 - timerRatio));
 			end
 		else	
 			self.healing = nil;
@@ -58,18 +63,19 @@ function Update(self)
 	elseif self:NumberValueExists("SelfHeal") then
 		self.healing = {};
 		local priority = self:GetWoundCount(false, false, false) * self.DamageMultiplier;
-		self.healing.part = self;
+		local healingWound;
+		self.healing.partID = self.UniqueID;
 		for wound in self.Wounds do
-			self.healing.wound = wound;
+			healingWound = wound;
 		end
 		for attachable in self.Attachables do
 			if attachable.DamageMultiplier > 0 then
 				local woundCount = attachable:GetWoundCount(false, false, false) * attachable.DamageMultiplier;
 				if woundCount > priority then
 					priority = woundCount;
-					self.healing.part = attachable;
+					self.healing.partID = attachable.UniqueID;
 					for wound in attachable.Wounds do
-						self.healing.wound = wound;
+						healingWound = wound;
 						break;
 					end
 				end
@@ -79,9 +85,9 @@ function Update(self)
 						local woundCount = attAttachable:GetWoundCount(false, false, false) * attAttachable.DamageMultiplier;
 						if woundCount > priority then
 							priority = woundCount * attachable.DamageMultiplier;
-							self.healing.part = attAttachable;
+							self.healing.partID = attAttachable.UniqueID;
 							for wound in attAttachable.Wounds do
-								self.healing.wound = wound;
+								healingWound = wound;
 								break;
 							end
 						end
@@ -89,9 +95,10 @@ function Update(self)
 				end
 			end
 		end
-		if self.healing.part and self.healing.wound then
+		if healingWound then
+			self.healing.woundID = healingWound.UniqueID;
 			self.healing.timer = Timer();
-			self.healing.delay = self.baseHealDelay * math.sqrt(self.healing.wound.Radius);
+			self.healing.delay = self.baseHealDelay * math.sqrt(healingWound.Radius);
 			self:UnequipArms();
 		else
 			self.healing = nil;

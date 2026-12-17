@@ -113,17 +113,21 @@ function Create(self)
 	self.saveLoadHandler = require("Activities/Utility/SaveLoadHandler");
 	self.saveLoadHandler:Initialize(self);
 	
+	local console;
 	if self:StringValueExists("savedConsoleMO") then
-		self.console = self.saveLoadHandler:LoadLocallySavedMO(self, "savedConsoleMO");
+		console = self.saveLoadHandler:LoadLocallySavedMO(self, "savedConsoleMO");
 	end
 	
 	if not console then -- just in case the above fails
-		self.console = CreateMOSRotating("Buy Door Console", "Base.rte");
-		self.console.Pos = self.Pos + Vector(0, -26);
-		self.console.Team = self.Team;
+		console = CreateMOSRotating("Buy Door Console", "Base.rte");
+		console.Pos = self.Pos + Vector(0, -26);
+		console.Team = self.Team;
 		
-		MovableMan:AddParticle(self.console);
+		MovableMan:AddParticle(console);
 	end
+	--A deleted MO's memory goes to the next MO of its class, so the console is kept by UniqueID, and its position by value for the text drawn over it.
+	self.consoleID = console.UniqueID;
+	self.consolePos = Vector(console.Pos.X, console.Pos.Y);
 
 	-- Frame 0 is used to display the control console that we will place
 	if self.Frame == 0 then
@@ -227,13 +231,13 @@ function ThreadedUpdate(self)
 				
 				self.cooldownTimer:Reset();
 			else
-				PrimitiveMan:DrawTextPrimitive(self.console.Pos, tostring(math.ceil(self.orderDelay/1000 - self.orderTimer.ElapsedSimTimeS)), true, 1);
+				PrimitiveMan:DrawTextPrimitive(self.consolePos, tostring(math.ceil(self.orderDelay/1000 - self.orderTimer.ElapsedSimTimeS)), true, 1);
 			end
 		end
 	elseif self:IsInventoryEmpty() then
 		self.Unusable = true;
-		PrimitiveMan:DrawTextPrimitive(self.console.Pos + Vector(0, -10), "Reorganizing...", true, 1);
-		PrimitiveMan:DrawTextPrimitive(self.console.Pos, tostring(math.ceil(self.cooldownTime/1000 - self.cooldownTimer.ElapsedSimTimeS)), true, 1);
+		PrimitiveMan:DrawTextPrimitive(self.consolePos + Vector(0, -10), "Reorganizing...", true, 1);
+		PrimitiveMan:DrawTextPrimitive(self.consolePos, tostring(math.ceil(self.cooldownTime/1000 - self.cooldownTimer.ElapsedSimTimeS)), true, 1);
 		self.orderDelivering = false;
 	end
 	
@@ -257,15 +261,15 @@ function ThreadedUpdate(self)
 	end
 	
 	if not self.messageTimer:IsPastSimMS(self.messageTime) then
-		PrimitiveMan:DrawTextPrimitive(self.console.Pos, self.Message, true, 1);
+		PrimitiveMan:DrawTextPrimitive(self.consolePos, self.Message, true, 1);
 	end
 	
-	--PrimitiveMan:DrawTextPrimitive(self.console.Pos + Vector(0, 20), "Team: " .. self.Team, true, 1);
+	--PrimitiveMan:DrawTextPrimitive(self.consolePos + Vector(0, 20), "Team: " .. self.Team, true, 1);
 	
 	self.Unusable = self.enemyPresent and true or self.Unusable;
 	
 	if self.Unusable then
-		PrimitiveMan:DrawTextPrimitive(self.console.Pos + Vector(0, -20), "UNUSABLE", true, 1);
+		PrimitiveMan:DrawTextPrimitive(self.consolePos + Vector(0, -20), "UNUSABLE", true, 1);
 		self:SetNumberValue("BuyDoor_Unusable", 1);
 	else
 		self:RemoveNumberValue("BuyDoor_Unusable");
@@ -341,7 +345,12 @@ function SyncedUpdate(self)
 end
 
 function OnSave(self)
-	self.saveLoadHandler:SaveMOLocally(self, "savedConsoleMO", self.console);
+	local console = MovableMan:FindObjectByUniqueID(self.consoleID);
+	if console then
+		self.saveLoadHandler:SaveMOLocally(self, "savedConsoleMO", console);
+	else
+		self:RemoveStringValue("savedConsoleMO");
+	end
 	self:SetNumberValue("isStayingOpen", self.isStayingOpen and 1 or 0);
 	self:SetNumberValue("cooldownTimer", self.cooldownTimer.ElapsedRealTimeMS);
 	self:SetNumberValue("orderTimer", self.orderTimer.ElapsedRealTimeMS);

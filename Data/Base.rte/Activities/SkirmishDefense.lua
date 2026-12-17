@@ -426,7 +426,7 @@ function SkirmishDefense:UpdateActivity()
 										end
 
 										-- Search for another target
-										self.AI[team].AttackTarget = nil;
+										self.AI[team].AttackTargetID = nil;
 										self.AI[team].AttackPos = nil;
 										self.AI[team].DigToBrain = nil;
 									end
@@ -469,7 +469,7 @@ function SkirmishDefense:UpdateActivity()
 											end
 
 											-- This target is very difficult to reach: cancel this attack and search for another target again soon
-											self.AI[team].AttackTarget = nil;
+											self.AI[team].AttackTargetID = nil;
 											self.AI[team].AttackPos = nil;
 										else
 											self.AI[team].timeToSpawn = (self.AI[team].baseSpawnTime + math.random(self.AI[team].randomSpawnTime)) * rte.SpawnIntervalScale;
@@ -484,16 +484,17 @@ function SkirmishDefense:UpdateActivity()
 												self:CreateScoutDrop(xPosLZ, self.AI[team].AttackPos, team);
 
 												-- This target is very difficult to reach: change target for the next attack
-												self.AI[team].AttackTarget = nil;
+												self.AI[team].AttackTargetID = nil;
 												self.AI[team].AttackPos = nil;
 											end
 
-											if not MovableMan:IsActor(self.AI[team].AttackTarget) or math.random() < 0.4 then
+											local attackTarget = self.AI[team].AttackTargetID and MovableMan:FindObjectByUniqueID(self.AI[team].AttackTargetID);
+											if not MovableMan:IsActor(attackTarget) or math.random() < 0.4 then
 												-- Change target for the next attack
-												self.AI[team].AttackTarget = nil;
+												self.AI[team].AttackTargetID = nil;
 												self.AI[team].AttackPos = nil;
 											else
-												self.AI[team].AttackPos = Vector(self.AI[team].AttackTarget.Pos.X, self.AI[team].AttackTarget.Pos.Y);
+												self.AI[team].AttackPos = Vector(attackTarget.Pos.X, attackTarget.Pos.Y);
 											end
 										end
 									end
@@ -510,10 +511,12 @@ function SkirmishDefense:UpdateActivity()
 											end
 										end
 
-										self.AI[team].AttackTarget = self:SelectTarget(TargetActors);
-										if self.AI[team].AttackTarget then
+										local attackTarget = self:SelectTarget(TargetActors);
+										--A deleted MO's memory goes to the next MO of its class, so the target is kept by UniqueID.
+										self.AI[team].AttackTargetID = attackTarget and attackTarget.UniqueID;
+										if attackTarget then
 											self.AI[team].DigToBrain = true;
-											self.AI[team].AttackPos = Vector(self.AI[team].AttackTarget.Pos.X, self.AI[team].AttackTarget.Pos.Y);
+											self.AI[team].AttackPos = Vector(attackTarget.Pos.X, attackTarget.Pos.Y);
 										else
 											-- No target found
 											self.AI[team].SpawnTimer:Reset();
@@ -529,9 +532,10 @@ function SkirmishDefense:UpdateActivity()
 											end
 										end
 
-										self.AI[team].AttackTarget = self:SelectTarget(TargetActors);
-										if self.AI[team].AttackTarget then
-											self.AI[team].AttackPos = Vector(self.AI[team].AttackTarget.Pos.X, self.AI[team].AttackTarget.Pos.Y);
+										local attackTarget = self:SelectTarget(TargetActors);
+										self.AI[team].AttackTargetID = attackTarget and attackTarget.UniqueID;
+										if attackTarget then
+											self.AI[team].AttackPos = Vector(attackTarget.Pos.X, attackTarget.Pos.Y);
 										else
 											-- No target found
 											self.AI[team].SpawnTimer:Reset();
@@ -559,7 +563,8 @@ function SkirmishDefense:UpdateActivity()
 						elseif self.AI[team].EngineerTimer:IsPastSimMS(self.AI[team].timeToEngineer) then
 							self.AI[team].EngineerTimer:Reset();
 
-							if not self.AI[team].Engineer or not MovableMan:IsActor(self.AI[team].Engineer) then
+							local engineer = self.AI[team].EngineerID and MovableMan:FindObjectByUniqueID(self.AI[team].EngineerID);
+							if not MovableMan:IsActor(engineer) then
 								local digPosX = self.LZmap:FindSafeLZ(team);
 								if digPosX then
 									local Craft = RandomACDropShip("Craft", self.AI[team].TechID); -- Pick a drop-ship to deliver with
@@ -567,9 +572,10 @@ function SkirmishDefense:UpdateActivity()
 										Craft.Team = team;
 										Craft.Pos = Vector(digPosX, -30); -- Set the spawn point of the craft
 
-										self.AI[team].Engineer = self:CreateEngineer(team);
-										if self.AI[team].Engineer then
-											Craft:AddInventoryItem(self.AI[team].Engineer);
+										engineer = self:CreateEngineer(team);
+										self.AI[team].EngineerID = engineer and engineer.UniqueID;
+										if engineer then
+											Craft:AddInventoryItem(engineer);
 
 											-- Subtract the total value of the craft+cargo from the CPU team's funds
 											self:ChangeTeamFunds(-Craft:GetTotalValue(self.AI[team].TechID, 2), team);

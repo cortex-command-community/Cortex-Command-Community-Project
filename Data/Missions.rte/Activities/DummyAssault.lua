@@ -39,7 +39,8 @@ function DummyAssault:StartNewGame()
 		if actor.Team == self.CPUTeam then
 			actor.AIMode = Actor.AIMODE_SENTRY;
 			if actor.PresetName == "Dummy Controller" then
-				self.CPUBrain = actor;
+				--A deleted MO's memory goes to the next MO of its class, so the CPU brain is kept by UniqueID.
+				self.CPUBrainID = actor.UniqueID;
 			end
 		end
 	end
@@ -110,7 +111,7 @@ function DummyAssault:ResumeLoadedGame()
 
 	for actor in MovableMan.AddedActors do
 		if actor.Team == self.CPUTeam and actor.PresetName == "Dummy Controller" then
-			self.CPUBrain = actor;
+			self.CPUBrainID = actor.UniqueID;
 			break;
 		end
 	end
@@ -176,8 +177,9 @@ function DummyAssault:UpdateActivity()
 			end
 		end
 
-		if MovableMan:IsActor(self.CPUBrain) then
-			self:AddObjectivePoint("Destroy!", self.CPUBrain.AboveHUDPos+Vector(0,-16), Activity.TEAM_1, GameActivity.ARROWDOWN);
+		local cpuBrain = self.CPUBrainID and MovableMan:FindObjectByUniqueID(self.CPUBrainID);
+		if MovableMan:IsActor(cpuBrain) then
+			self:AddObjectivePoint("Destroy!", cpuBrain.AboveHUDPos+Vector(0,-16), Activity.TEAM_1, GameActivity.ARROWDOWN);
 		else
 			self.WinnerTeam = Activity.TEAM_1;
 			ActivityMan:EndActivity();

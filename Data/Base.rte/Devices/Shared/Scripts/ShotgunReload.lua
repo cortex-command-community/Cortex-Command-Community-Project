@@ -24,7 +24,8 @@ function ThreadedUpdate(self)
 		if self.reloadCycle and self.reloadTimer:IsPastSimMS(self.reloadDelay) then
 			local actor = self:GetRootParent();
 			if MovableMan:IsActor(actor) then
-				self:Reload();
+				self.shotgunReloadPending = true;
+				self:RequestSyncedUpdate();
 			end
 		end
 	else
@@ -34,5 +35,13 @@ function ThreadedUpdate(self)
 	end
 	if self:IsActivated() then
 		self.reloadCycle = false;
+	end
+end
+
+function SyncedUpdate(self)
+	--Reloading swaps the magazine, so it can't happen while other threads may be looking at it.
+	if self.shotgunReloadPending then
+		self.shotgunReloadPending = nil;
+		self:Reload();
 	end
 end

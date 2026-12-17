@@ -8,7 +8,8 @@ function Create(self)
 	if self:NumberValueExists("TargetID") and self:GetNumberValue("TargetID") ~= rte.NoMOID then
 		local mo = MovableMan:GetMOFromID(self:GetNumberValue("TargetID"));
 		if mo and IsActor(mo) then
-			self.target = ToActor(mo);
+			--A deleted MO's memory goes to the next MO of its class, so the target is kept by UniqueID.
+			self.targetID = mo.UniqueID;
 			self.targetPos = mo.Pos;
 			
 			local dif = SceneMan:ShortestDistance(self.Pos,self.targetPos,SceneMan.SceneWrapsX);
@@ -45,7 +46,7 @@ function Update(self)
 		if self:IsEmitting() == false then
 			self:EnableEmission(true);
 		end
-		if self.target then
+		if self.targetID and MovableMan:FindObjectByUniqueID(self.targetID) then
 			local dif = SceneMan:ShortestDistance(self.Pos,self.targetPos,SceneMan.SceneWrapsX);
 			
 			local angToTarget = dif.AbsRadAngle

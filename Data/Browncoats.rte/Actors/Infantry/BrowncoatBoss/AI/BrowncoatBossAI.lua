@@ -1,6 +1,7 @@
 require("AI/NativeHumanAI");
 
 function Create(self)
+	self.browncoatBossAIJetpackEmitters = {};
 	self.activity = ToGameActivity(ActivityMan:GetActivity())
 
 	-- AI Overrides
@@ -107,8 +108,8 @@ function ThreadedUpdate(self)
 	
 		if not self.deathScripted == true then
 			if not self:HasObjectInGroup("Bombs") then 
-				local explosive = self.quickThrowExplosive:Clone();
-				self:AddInventoryItem(explosive);
+				self.browncoatBossAIReplenishExplosive = true;
+				self:RequestSyncedUpdate();
 			end
 		end
 
@@ -166,9 +167,8 @@ function ThreadedUpdate(self)
 				att.MissionCritical = false;
 			end
 			
-			self.activity:SendMessage("Refinery_RefineryS10FinalBossExploded");
-			
-			self:GibThis();
+			self.browncoatBossAIExplode = true;
+			self:RequestSyncedUpdate();
 			
 			CameraMan:AddScreenShake(25, self.Pos);
 		elseif self.deathScriptedMidBurnDone ~= true and self.deathScriptedTimer:IsPastSimMS(self.deathScriptedMidBurnDelay) then
@@ -180,9 +180,9 @@ function ThreadedUpdate(self)
 			
 			local emitterB = CreateAEmitter("Browncoat Boss Scripted Death Burn")
 			emitterB.InheritedRotAngleOffset = math.pi/2;
-			self.Jetpack:AddAttachable(emitterB);
-			
-			ToAttachable(emitterB).ParentOffset = offset
+			emitterB.ParentOffset = offset;
+			table.insert(self.browncoatBossAIJetpackEmitters, emitterB);
+			self:RequestSyncedUpdate();
 		end
 		
 		if self.deathScriptedMidBurnDone then
@@ -219,15 +219,14 @@ function ThreadedUpdate(self)
 			
 			local emitterA = CreateAEmitter("Browncoat Boss JumpPack Smoke Trail Medium")
 			emitterA.InheritedRotAngleOffset = math.pi/2;
-			self.Jetpack:AddAttachable(emitterA);
-			
-			ToAttachable(emitterA).ParentOffset = offset
+			emitterA.ParentOffset = offset;
+			table.insert(self.browncoatBossAIJetpackEmitters, emitterA);
 			
 			local emitterB = CreateAEmitter("Browncoat Boss JumpPack Smoke Trail Heavy")
 			emitterB.InheritedRotAngleOffset = math.pi/2;
-			self.Jetpack:AddAttachable(emitterB);
-			
-			ToAttachable(emitterB).ParentOffset = offset
+			emitterB.ParentOffset = offset;
+			table.insert(self.browncoatBossAIJetpackEmitters, emitterB);
+			self:RequestSyncedUpdate();
 			
 			if not self.abilityShockwaveWhooshSound:IsBeingPlayed() then
 				self.abilityShockwaveWhooshSound:Play(self.Pos);
@@ -240,6 +239,27 @@ function ThreadedUpdate(self)
 		BrowncoatBossFunctions.createVoiceSoundEffect(self, self.voiceSounds.Taunt, 10, false);
 		self.tauntVoiceLineTimer:Reset();
 		self.tauntVoiceLineDelay = math.random(40000, 70000);
+	end
+end
+
+function SyncedUpdate(self)
+	--Adding and removing objects, and messaging the activity, can't happen while other threads may be looking at them.
+	if self.browncoatBossAIReplenishExplosive then
+		self.browncoatBossAIReplenishExplosive = nil;
+		if not self:HasObjectInGroup("Bombs") then
+			self:AddInventoryItem(self.quickThrowExplosive:Clone());
+		end
+	end
+	for _, emitter in ipairs(self.browncoatBossAIJetpackEmitters) do
+		if self.Jetpack then
+			self.Jetpack:AddAttachable(emitter);
+		end
+	end
+	self.browncoatBossAIJetpackEmitters = {};
+	if self.browncoatBossAIExplode then
+		self.browncoatBossAIExplode = nil;
+		self.activity:SendMessage("Refinery_RefineryS10FinalBossExploded");
+		self:GibThis();
 	end
 end
 

@@ -1,4 +1,9 @@
 function Explode(self)
+	if self.exploded then
+		return;
+	end
+	self.exploded = true;
+
 	--TODO: Add wounds through Lua like the other disintegrator weapons
 	local particleCount = 13;
 	for i = 1, particleCount do
@@ -12,8 +17,10 @@ function Explode(self)
 		MovableMan:AddParticle(blastpar);
 	end
 
-	if self.target then
-		local parent = MovableMan:GetMOFromID(self.target.RootID);
+	--A deleted MO's memory goes to the next MO of its class, so the target is kept by UniqueID and found again here.
+	local target = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
+	if target then
+		local parent = MovableMan:GetMOFromID(target.RootID);
 		if IsActor(parent) then
 			local melter = CreateMOPixel("Disintegrator");
 			melter.Pos = self.Pos;
@@ -35,18 +42,17 @@ end
 function OnMessage(self, message, context)
 	if message == "Nucleo_ConnectableParticles" then
 		self.connectableParticles = {};
-		for k, particle in pairs(context) do
-			if MovableMan:FindObjectByUniqueID(particle) then
-				self.connectableParticles[k] = MovableMan:FindObjectByUniqueID(particle);
+		for _, particleID in pairs(context) do
+			local particle = MovableMan:FindObjectByUniqueID(particleID);
+			if particle then
+				table.insert(self.connectableParticles, particleID);
+				particle:SendMessage("Nucleo_NewConnectableParticle", self.UniqueID);
 			end
 		end
 		self.detDelay = 4000/math.sqrt(math.max(1, #self.connectableParticles));
 		self.Vel = Vector(self.Vel.X, self.Vel.Y):DegRotate(#self.connectableParticles * RangeRand(-1, 1));
-		for k, particle in pairs(self.connectableParticles) do
-			particle:SendMessage("Nucleo_NewConnectableParticle", self.UniqueID);
-		end
 	elseif message == "Nucleo_NewConnectableParticle" then
-		table.insert(self.connectableParticles, MovableMan:FindObjectByUniqueID(context));
+		table.insert(self.connectableParticles, context);
 	elseif message == "Nucleo_Explode" then
 		Explode(self);
 	end
@@ -69,7 +75,9 @@ end
 
 function ThreadedUpdate(self)
 	if self.detTimer:IsPastSimMS(self.detDelay) then
-		Explode(self);
+		--Exploding makes and removes objects, so it can't happen while other threads may be looking at them.
+		self.detonated = true;
+		self:RequestSyncedUpdate();
 	else
 		local moid = SceneMan:CastMORay(self.Pos, self.Vel * rte.PxTravelledPerFrame, rte.NoMOID, self.Team, rte.airID, true, 1);
 		if moid ~= rte.NoMOID then
@@ -78,14 +86,15 @@ function ThreadedUpdate(self)
 			self.Pos = hitPos;
 			self.boom = true;
 			self.hitTarget = true;
-			self.target = MovableMan:GetMOFromID(moid);
+			self.targetID = MovableMan:GetMOFromID(moid).UniqueID;
 		end
 	end
 
 	PrimitiveMan:DrawCirclePrimitive(self.Pos, self.Radius, self.colors[math.random(#self.colors)]);
 
 	if self.connectableParticles then
-		for k, particle in pairs(self.connectableParticles) do
+		for _, particleID in pairs(self.connectableParticles) do
+			local particle = MovableMan:FindObjectByUniqueID(particleID);
 			if MovableMan:ValidMO(particle) then
 				local dist = SceneMan:ShortestDistance(self.Pos, particle.Pos, SceneMan.SceneWrapsX);
 				if dist:MagnitudeIsLessThan(self.linkRange) then
@@ -101,7 +110,7 @@ function ThreadedUpdate(self)
 						self.Pos = hitPos;
 						self.boom = true;
 						self.hitTarget = true;
-						self.target = MovableMan:GetMOFromID(moid);
+						self.targetID = MovableMan:GetMOFromID(moid).UniqueID;
 					end
 				end
 			end
@@ -118,8 +127,10 @@ function ThreadedUpdate(self)
 end
 
 function SyncedUpdate(self)
-	if self.connectableParticles then
-		for k, particle in pairs(self.connectableParticles) do
+	--Only a hit sets off the connected projectiles, running out of time doesn't.
+	if self.hitTarget and self.connectableParticles then
+		for _, particleID in pairs(self.connectableParticles) do
+			local particle = MovableMan:FindObjectByUniqueID(particleID);
 			if MovableMan:ValidMO(particle) then
 				particle.Pos = self.Pos + Vector(math.random() * 5, 0):RadRotate(math.random() * math.pi * 2);
 				particle:SendMessage("Nucleo_Explode");
@@ -127,5 +138,7 @@ function SyncedUpdate(self)
 		end
 	end
 
-	Explode(self)
+	if self.hitTarget or self.detonated then
+		Explode(self);
+	end
 end

@@ -6,7 +6,8 @@ function Create(self)
 	if self:NumberValueExists("TargetID") then
 		local mo = MovableMan:GetMOFromID(self:GetNumberValue("TargetID"));
 		if mo and IsMOSRotating(mo) then
-			self.target = ToMOSRotating(mo);
+			--A deleted MO's memory goes to the next MO of its class, so the target is kept by UniqueID.
+			self.targetID = mo.UniqueID;
 			self.targetSound:Play(self.Pos);
 		end
 	end
@@ -15,9 +16,10 @@ function Create(self)
 end
 
 function Update(self)
+	local target = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
 	self.GlobalAccScalar = 1/math.sqrt(1 + math.abs(self.Vel.X) * 0.1);
-	if self.target and self.target.ID ~= rte.NoMOID then
-		local targetDist = SceneMan:ShortestDistance(self.Pos, self.target.Pos, SceneMan.SceneWrapsX);
+	if target and target.ID ~= rte.NoMOID then
+		local targetDist = SceneMan:ShortestDistance(self.Pos, target.Pos, SceneMan.SceneWrapsX);
 		if targetDist:MagnitudeIsLessThan(self.Diameter) then
 			self:GibThis();
 		else

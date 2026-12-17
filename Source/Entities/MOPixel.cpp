@@ -211,7 +211,10 @@ void MOPixel::Update() {
 				if (m_LethalRange > 0) {
 					float randomNum = RandomNum(0.0F, 0.5F);
 					m_Atom->SetTrailLength(static_cast<int>(static_cast<float>(m_Atom->GetTrailLength()) * (1.0F - randomNum)));
-					m_Lifetime -= static_cast<unsigned long>(static_cast<float>(m_Lifetime - static_cast<int>(m_AgeTimer.GetElapsedSimTimeMS())) * randomNum);
+					// This can already be past its lifetime here, and there's no negative time left to take from an unsigned lifetime.
+					if (unsigned long age = GetAge(); m_Lifetime > age) {
+						m_Lifetime -= static_cast<unsigned long>(static_cast<float>(m_Lifetime - age) * randomNum);
+					}
 					m_HitsMOs = RandomNum() < 0.5F;
 				}
 			} else {

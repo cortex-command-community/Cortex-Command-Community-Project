@@ -60,16 +60,17 @@ function Create(self)
 	
 	self.MuzzleOffset = self.bottomMuzzleOffset;
 	
+	--A deleted MO's memory goes to the next MO of its class, so the barrel and ejector parts are kept by UniqueID and found again where they're used.
 	for att in self.Attachables do
-		if string.find(att.PresetName, "Barrel Top") then	
-			self.topBarrel = ToAttachable(att);
+		if string.find(att.PresetName, "Barrel Top") then
+			self.topBarrelID = att.UniqueID;
 		elseif string.find(att.PresetName, "Barrel Bottom") then
-			self.bottomBarrel = ToAttachable(att);
+			self.bottomBarrelID = att.UniqueID;
 		end
-		if string.find(att.PresetName, "Ejector Top") then	
-			self.topEjector = ToAttachable(att);
+		if string.find(att.PresetName, "Ejector Top") then
+			self.topEjectorID = att.UniqueID;
 		elseif string.find(att.PresetName, "Ejector Bottom") then
-			self.bottomEjector = ToAttachable(att);
+			self.bottomEjectorID = att.UniqueID;
 		end
 	end
 	
@@ -201,11 +202,17 @@ function Update(self)
 		local frameNum = math.floor(4 * progress);
 		self.Frame = self.currentBaseFrame + frameNum;
 		
-		local barrel = self.currentBarrel == 0 and self.bottomBarrel or self.topBarrel;
-		local ejector = self.currentBarrel == 0 and self.bottomEjector or self.topEjector;
+		local barrel = MovableMan:FindObjectByUniqueID(self.currentBarrel == 0 and self.bottomBarrelID or self.topBarrelID);
+		barrel = barrel and ToAttachable(barrel);
+		local ejector = MovableMan:FindObjectByUniqueID(self.currentBarrel == 0 and self.bottomEjectorID or self.topEjectorID);
+		ejector = ejector and ToAttachable(ejector);
 		local jointOffsetX = 10 * math.sin(progress * math.pi);
-		barrel.JointOffset = Vector(jointOffsetX, 0);
-		ejector.JointOffset = Vector(jointOffsetX, 0);
+		if barrel then
+			barrel.JointOffset = Vector(jointOffsetX, 0);
+		end
+		if ejector then
+			ejector.JointOffset = Vector(jointOffsetX, 0);
+		end
 		if progress == 1 then
 			-- surely this can be done better...
 			if not self:IsReloading() then
@@ -227,7 +234,9 @@ function Update(self)
 				end			
 				self.Frame = self.currentBaseFrame;
 			end
-			barrel.JointOffset = Vector();
+			if barrel then
+				barrel.JointOffset = Vector();
+			end
 			self.currentBarrel = (self.currentBarrel + 1) % 2;
 			self.firingAnim = false;			
 		end

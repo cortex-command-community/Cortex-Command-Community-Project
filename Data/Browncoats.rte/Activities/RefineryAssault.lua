@@ -33,8 +33,9 @@ function RefineryAssault:SetupBuyDoorAreaTable(self, area)
 	
 	for mo in MovableMan.AddedActors do
 		if mo.PresetName == "Reinforcement Door" and area:IsInside(mo.Pos) then
-			table.insert(self.saveTable.buyDoorTables.All, mo)
-			self.saveTable.buyDoorTables[areaKey][tonumber(#self.saveTable.buyDoorTables.All)] = mo;
+			-- Buy doors are kept as SaveLoadHandler MO references, since a deleted MO's memory goes to the next MO of its class. The area tables only hold their indexes into All.
+			table.insert(self.saveTable.buyDoorTables.All, { saveLoadHandlerMOUniqueID = mo.UniqueID });
+			self.saveTable.buyDoorTables[areaKey][tonumber(#self.saveTable.buyDoorTables.All)] = true;
 		end
 	end
 end
@@ -149,7 +150,7 @@ function RefineryAssault:StartActivity(newGame)
 	self.GameIntensityCalculator = require("Activities/Utility/GameIntensityCalculator");
 	self.GameIntensityCalculator:Initialize(self, newGame, 0.11, 0.01, self.verboseLogging);
 	
-	self.actorSpawnerReturnedActors = {};
+	self.actorSpawnerReturnedActorIDs = {};
 	
 	-- Stage stuff
 	
@@ -173,7 +174,9 @@ function RefineryAssault:StartActivity(newGame)
 	-- Find stage 6 subcommander door
 	for mo in MovableMan.AddedActors do
 		if mo.PresetName == "Refinery Subcommander Door" then
-			self.stage6SubcommanderDoor = mo;
+			--A deleted MO's memory goes to the next MO of its class, so the door is kept by UniqueID, and its position by value since it may be gone by the time it's needed.
+			self.stage6SubcommanderDoorID = mo.UniqueID;
+			self.stage6SubcommanderDoorPos = Vector(mo.Pos.X, mo.Pos.Y);
 			mo.Team = 1;
 		end
 	end
@@ -206,10 +209,10 @@ function RefineryAssault:StartActivity(newGame)
 
 		for actor in MovableMan.AddedActors do
 			if actor:NumberValueExists("BossVaultDoor") then
-				table.insert(self.saveTable.doorsToConstantlyReset, actor);
+				table.insert(self.saveTable.doorsToConstantlyReset, { saveLoadHandlerMOUniqueID = actor.UniqueID });
 			elseif actor.PresetName == "Refinery Objective Prison Door" then
-				self.saveTable.roninPrisonerDoor = actor;
-				table.insert(self.saveTable.doorsToConstantlyReset, actor);
+				self.saveTable.roninPrisonerDoor = { saveLoadHandlerMOUniqueID = actor.UniqueID };
+				table.insert(self.saveTable.doorsToConstantlyReset, { saveLoadHandlerMOUniqueID = actor.UniqueID });
 			end
 		end
 		
@@ -271,8 +274,10 @@ function RefineryAssault:StartActivity(newGame)
 		self.saveTable.buyDoorTables.teamAreas[self.aiTeam] = {"LC1", "LC2", "S3_1", "S3_2", "S3_3", "S4_1", "S4_2", "S4_3", "S4_4", "S4_5", "S4_6"};
 		
 		for k, v in pairs(self.saveTable.buyDoorTables.All) do
-			--print(v)
-			v.Team = self.aiTeam;
+			local buyDoor = self.buyDoorHandler:GetBuyDoor(k);
+			if buyDoor then
+				buyDoor.Team = self.aiTeam;
+			end
 		end
 		
 		-- Stage function table
@@ -486,8 +491,9 @@ function RefineryAssault:UpdateActivity()
 	-- Update MOUtility not needed yet
 	--self.MOUtility:Update();
 
-	for k, door in pairs(self.saveTable.doorsToConstantlyReset) do
-		if not door or not MovableMan:ValidMO(door) then
+	for k, doorReference in pairs(self.saveTable.doorsToConstantlyReset) do
+		local door = MovableMan:FindObjectByUniqueID(doorReference.saveLoadHandlerMOUniqueID);
+		if not MovableMan:ValidMO(door) then
 		else
 			ToADoor(door):ResetSensorTimer();
 		end
@@ -496,30 +502,38 @@ function RefineryAssault:UpdateActivity()
 	if not self.saveTable.debugInvincibleBrain then
 		if self.HUDHandler:GetCameraPanEventCount(self.humanTeam) > 0 and not self.saveTable.brainsInvincible then
 			self.saveTable.brainsInvincible = true;
-			for k, brain in pairs(self.saveTable.playerBrains) do
-				self.MOUtility:SetMOUnhittable(brain, true);
+			for k, brainReference in pairs(self.saveTable.playerBrains) do
+				local brain = MovableMan:FindObjectByUniqueID(brainReference.saveLoadHandlerMOUniqueID);
+				if brain then
+					self.MOUtility:SetMOUnhittable(ToActor(brain), true);
+				end
 			end
 		elseif self.saveTable.brainsInvincible and self.HUDHandler:GetCameraPanEventCount(self.humanTeam) == 0 then
 			self.saveTable.brainsInvincible = false;
-			for k, brain in pairs(self.saveTable.playerBrains) do
-				self.MOUtility:SetMOUnhittable(brain, false);
+			for k, brainReference in pairs(self.saveTable.playerBrains) do
+				local brain = MovableMan:FindObjectByUniqueID(brainReference.saveLoadHandlerMOUniqueID);
+				if brain then
+					self.MOUtility:SetMOUnhittable(ToActor(brain), false);
+				end
 			end
 		end
 	end
 	
 	if self.roninPrisonerMessageTimer and not self.roninPrisonerMessageTimer:IsPastSimMS(6000) then
-		if self.saveTable.roninPrisonerLeader and MovableMan:ValidMO(self.saveTable.roninPrisonerLeader) then
-			PrimitiveMan:DrawTextPrimitive(self.saveTable.roninPrisonerLeader.AboveHUDPos, "We are in your debt.", true, 1);
+		local roninPrisonerLeader = self.saveTable.roninPrisonerLeader and MovableMan:FindObjectByUniqueID(self.saveTable.roninPrisonerLeader.saveLoadHandlerMOUniqueID);
+		if MovableMan:ValidMO(roninPrisonerLeader) then
+			PrimitiveMan:DrawTextPrimitive(roninPrisonerLeader.AboveHUDPos, "We are in your debt.", true, 1);
 		end
 	else
-		if self.saveTable.roninPrisonerDoor and not MovableMan:ValidMO(self.saveTable.roninPrisonerDoor) then
+		local roninPrisonerDoor = self.saveTable.roninPrisonerDoor and MovableMan:FindObjectByUniqueID(self.saveTable.roninPrisonerDoor.saveLoadHandlerMOUniqueID);
+		if self.saveTable.roninPrisonerDoor and not MovableMan:ValidMO(roninPrisonerDoor) then
 			self:SendMessage("RefineryAssault_RoninPrisonerDoorBroken");
 			self.saveTable.roninPrisonerDoor = nil;
 		end
 	end
 	
-	if #self.actorSpawnerReturnedActors > 0 then
-		self.actorSpawnerReturnedActors = {};
+	if #self.actorSpawnerReturnedActorIDs > 0 then
+		self.actorSpawnerReturnedActorIDs = {};
 	end
 	
 	-- Debug
@@ -561,32 +575,36 @@ function RefineryAssault:UpdateActivity()
 		-- Invincible brain and infinite gun
 		if not self.saveTable.debugInvincibleBrain and UInputMan:KeyPressed(Key.KP_6) then
 			self.saveTable.debugInvincibleBrain = true;
-			for k, brain in pairs(self.saveTable.playerBrains) do
-				if not self.saveTable.brainsInvincible then
-					self.MOUtility:SetMOUnhittable(brain, true);
+			for k, brainReference in pairs(self.saveTable.playerBrains) do
+				local brain = MovableMan:FindObjectByUniqueID(brainReference.saveLoadHandlerMOUniqueID);
+				if brain then
+					brain = ToAHuman(brain);
+					if not self.saveTable.brainsInvincible then
+						self.MOUtility:SetMOUnhittable(brain, true);
+					end
+					local gun = CreateHDFirearm("M16A2", "Ronin.rte");
+					gun.Magazine.RoundCount = -1;
+					gun.RateOfFire = 1500;
+					gun.PresetName = "Debug M16A2";
+					gun.Reloadable = false;
+					brain:AddInventoryItem(gun);
+				
+					brain.GetsHitByMOs = true; -- need this for capturables to work
+				
+					ToAHuman(brain).Jetpack.JetTimeTotal = 9999;
+					ToAHuman(brain).Jetpack.JetReplenishRate = 99;
+				
+					brain.MissionCritical = true;
+					ToAHuman(brain).Head.MissionCritical = true;
+					ToAHuman(brain).MaxHealth = 999999;
+					ToAHuman(brain).Health = 999999;
+					brain.GibImpulseLimit = 999999;
+					brain.GibWoundLimit = 999999;
+					for att in brain.Attachables do
+						att.GibImpulseLimit = 999999;
+						att.GibWoundLimit = 999999;
+					end			
 				end
-				local gun = CreateHDFirearm("M16A2", "Ronin.rte");
-				gun.Magazine.RoundCount = -1;
-				gun.RateOfFire = 1500;
-				gun.PresetName = "Debug M16A2";
-				gun.Reloadable = false;
-				brain:AddInventoryItem(gun);
-				
-				brain.GetsHitByMOs = true; -- need this for capturables to work
-				
-				ToAHuman(brain).Jetpack.JetTimeTotal = 9999;
-				ToAHuman(brain).Jetpack.JetReplenishRate = 99;
-				
-				brain.MissionCritical = true;
-				ToAHuman(brain).Head.MissionCritical = true;
-				ToAHuman(brain).MaxHealth = 999999;
-				ToAHuman(brain).Health = 999999;
-				brain.GibImpulseLimit = 999999;
-				brain.GibWoundLimit = 999999;
-				for att in brain.Attachables do
-					att.GibImpulseLimit = 999999;
-					att.GibWoundLimit = 999999;
-				end			
 			end
 		end
 	end

@@ -31,7 +31,7 @@ function RefineryAssault:HandleMessage(message, object)
 		if self.verboseLogging then
 			print("INFO: Refinery Assault received ReturnedActor with UniqueID " .. object);
 		end
-		table.insert(self.actorSpawnerReturnedActors, MovableMan:FindObjectByUniqueID(object));
+		table.insert(self.actorSpawnerReturnedActorIDs, object);
 	
 	elseif message == "RefineryAssault_IntroCinematicDone" then
 	
@@ -67,7 +67,10 @@ function RefineryAssault:HandleMessage(message, object)
 			self:RemoveStringFromTable("LC1", self.saveTable.buyDoorTables.teamAreas[self.aiTeam]);
 			
 			for k, v in pairs(self.saveTable.buyDoorTables.LC1) do
-				v.Team = self.humanTeam;
+				local buyDoor = self.buyDoorHandler:GetBuyDoor(k);
+				if buyDoor then
+					buyDoor.Team = self.humanTeam;
+				end
 			end
 		else
 			print("NOTHUMAN CAPPED 1");
@@ -79,7 +82,10 @@ function RefineryAssault:HandleMessage(message, object)
 			self:RemoveStringFromTable("LC1", self.saveTable.buyDoorTables.teamAreas[self.humanTeam]);
 			
 			for k, v in pairs(self.saveTable.buyDoorTables.LC1) do
-				v.Team = self.aiTeam;
+				local buyDoor = self.buyDoorHandler:GetBuyDoor(k);
+				if buyDoor then
+					buyDoor.Team = self.aiTeam;
+				end
 			end		
 		end
 		
@@ -106,7 +112,10 @@ function RefineryAssault:HandleMessage(message, object)
 			self:RemoveStringFromTable("LC2", self.saveTable.buyDoorTables.teamAreas[self.aiTeam]);
 			
 			for k, v in pairs(self.saveTable.buyDoorTables.LC2) do
-				v.Team = self.humanTeam;
+				local buyDoor = self.buyDoorHandler:GetBuyDoor(k);
+				if buyDoor then
+					buyDoor.Team = self.humanTeam;
+				end
 			end
 		else
 			self.stage2HoldingLC2 = false;
@@ -116,7 +125,10 @@ function RefineryAssault:HandleMessage(message, object)
 			self:RemoveStringFromTable("LC2", self.saveTable.buyDoorTables.teamAreas[self.humanTeam]);
 			
 			for k, v in pairs(self.saveTable.buyDoorTables.LC2) do
-				v.Team = self.aiTeam;
+				local buyDoor = self.buyDoorHandler:GetBuyDoor(k);
+				if buyDoor then
+					buyDoor.Team = self.aiTeam;
+				end
 			end		
 		end
 		
@@ -148,7 +160,10 @@ function RefineryAssault:HandleMessage(message, object)
 		self:RemoveStringFromTable("S3_1", self.saveTable.buyDoorTables.teamAreas[(object + 1) % 2]);
 		
 		for k, v in pairs(self.saveTable.buyDoorTables.S3_1) do
-			v.Team = object;
+			local buyDoor = self.buyDoorHandler:GetBuyDoor(k);
+			if buyDoor then
+				buyDoor.Team = object;
+			end
 		end	
 		
 		-- dupe code woo
@@ -172,7 +187,10 @@ function RefineryAssault:HandleMessage(message, object)
 		self:RemoveStringFromTable("S3_2", self.saveTable.buyDoorTables.teamAreas[(object + 1) % 2]);
 		
 		for k, v in pairs(self.saveTable.buyDoorTables.S3_2) do
-			v.Team = object;
+			local buyDoor = self.buyDoorHandler:GetBuyDoor(k);
+			if buyDoor then
+				buyDoor.Team = object;
+			end
 		end
 		
 		-- dupe code woo
@@ -196,7 +214,10 @@ function RefineryAssault:HandleMessage(message, object)
 		self:RemoveStringFromTable("S3_3", self.saveTable.buyDoorTables.teamAreas[(object + 1) % 2]);
 		
 		for k, v in pairs(self.saveTable.buyDoorTables.S3_3) do
-			v.Team = object;
+			local buyDoor = self.buyDoorHandler:GetBuyDoor(k);
+			if buyDoor then
+				buyDoor.Team = object;
+			end
 		end
 		
 		-- dupe code woo
@@ -294,7 +315,7 @@ function RefineryAssault:HandleMessage(message, object)
 			for particle in MovableMan.Particles do
 				if particle.PresetName == "Browncoat Refinery Generator Breakable Objective" then
 					particle.MissionCritical = false;
-					table.insert(self.saveTable.stage5Generators, particle)
+					table.insert(self.saveTable.stage5Generators, { saveLoadHandlerMOUniqueID = particle.UniqueID });
 					
 					self.HUDHandler:AddObjective(self.humanTeam,
 					"S5DestroyGenerators" .. i,
@@ -351,23 +372,38 @@ function RefineryAssault:HandleMessage(message, object)
 			-- Start using buy doors
 			
 			for k, v in pairs(self.saveTable.buyDoorTables.S4_2) do
-				v.Team = self.aiTeam;
+				local buyDoor = self.buyDoorHandler:GetBuyDoor(k);
+				if buyDoor then
+					buyDoor.Team = self.aiTeam;
+				end
 			end
 			
 			for k, v in pairs(self.saveTable.buyDoorTables.S4_3) do
-				v.Team = self.aiTeam;
+				local buyDoor = self.buyDoorHandler:GetBuyDoor(k);
+				if buyDoor then
+					buyDoor.Team = self.aiTeam;
+				end
 			end
 
 			for k, v in pairs(self.saveTable.buyDoorTables.S4_4) do
-				v.Team = self.aiTeam;
+				local buyDoor = self.buyDoorHandler:GetBuyDoor(k);
+				if buyDoor then
+					buyDoor.Team = self.aiTeam;
+				end
 			end
 			
 			for k, v in pairs(self.saveTable.buyDoorTables.S4_5) do
-				v.Team = self.aiTeam;
+				local buyDoor = self.buyDoorHandler:GetBuyDoor(k);
+				if buyDoor then
+					buyDoor.Team = self.aiTeam;
+				end
 			end
 			
 			for k, v in pairs(self.saveTable.buyDoorTables.S4_6) do
-				v.Team = self.aiTeam;
+				local buyDoor = self.buyDoorHandler:GetBuyDoor(k);
+				if buyDoor then
+					buyDoor.Team = self.aiTeam;
+				end
 			end
 			
 			
@@ -375,10 +411,13 @@ function RefineryAssault:HandleMessage(message, object)
 			
 			self.deliveryCreationHandler:AddVirtualTeam(5, "Ronin.rte");
 			
-			self.saveTable.roninPrisoners = self.deliveryCreationHandler:CreateEliteSquad(5, 5);
-			self.saveTable.roninPrisonerLeader = self.saveTable.roninPrisoners[1];
+			local roninPrisoners = self.deliveryCreationHandler:CreateEliteSquad(5, 5);
+			-- MOs are kept as SaveLoadHandler MO references, since a deleted MO's memory goes to the next MO of its class.
+			self.saveTable.roninPrisoners = {};
+			self.saveTable.roninPrisonerLeader = { saveLoadHandlerMOUniqueID = roninPrisoners[1].UniqueID };
 			local area = SceneMan.Scene:GetArea("RefineryAssault_RoninPrisonersSpawn");
-			for k, actor in pairs(self.saveTable.roninPrisoners) do
+			for k, actor in pairs(roninPrisoners) do
+				table.insert(self.saveTable.roninPrisoners, { saveLoadHandlerMOUniqueID = actor.UniqueID });
 				actor.HFlipped = true;
 				if self.saveTable.roninPrisonerDoorBroken then
 					-- failsafe
@@ -402,10 +441,14 @@ function RefineryAssault:HandleMessage(message, object)
 		self.roninPrisonerMessageTimer = Timer();
 		
 		if self.saveTable.roninPrisoners then
-			for k, actor in pairs(self.saveTable.roninPrisoners) do
-				MovableMan:ChangeActorTeam(actor, self.humanTeam);
-				actor:AddScript("Base.rte/AI/HumanAI.lua");
-				actor.PlayerControllable = true;
+			for k, actorReference in pairs(self.saveTable.roninPrisoners) do
+				local actor = MovableMan:FindObjectByUniqueID(actorReference.saveLoadHandlerMOUniqueID);
+				actor = actor and ToActor(actor);
+				if actor then
+					MovableMan:ChangeActorTeam(actor, self.humanTeam);
+					actor:AddScript("Base.rte/AI/HumanAI.lua");
+					actor.PlayerControllable = true;
+				end
 			end
 		end
 		
@@ -420,7 +463,10 @@ function RefineryAssault:HandleMessage(message, object)
 		self:RemoveStringFromTable("S4_1", self.saveTable.buyDoorTables.teamAreas[(object + 1) % 2]);
 		
 		for k, v in pairs(self.saveTable.buyDoorTables.S4_1) do
-			v.Team = object;
+			local buyDoor = self.buyDoorHandler:GetBuyDoor(k);
+			if buyDoor then
+				buyDoor.Team = object;
+			end
 		end
 		
 		-- dupe code woo
@@ -444,7 +490,10 @@ function RefineryAssault:HandleMessage(message, object)
 		self:RemoveStringFromTable("S4_2", self.saveTable.buyDoorTables.teamAreas[(object + 1) % 2]);
 		
 		for k, v in pairs(self.saveTable.buyDoorTables.S4_2) do
-			v.Team = object;
+			local buyDoor = self.buyDoorHandler:GetBuyDoor(k);
+			if buyDoor then
+				buyDoor.Team = object;
+			end
 		end
 		
 		-- dupe code woo
@@ -468,7 +517,10 @@ function RefineryAssault:HandleMessage(message, object)
 		self:RemoveStringFromTable("S4_3", self.saveTable.buyDoorTables.teamAreas[(object + 1) % 2]);
 		
 		for k, v in pairs(self.saveTable.buyDoorTables.S4_3) do
-			v.Team = object;
+			local buyDoor = self.buyDoorHandler:GetBuyDoor(k);
+			if buyDoor then
+				buyDoor.Team = object;
+			end
 		end
 		
 		-- dupe code woo
@@ -492,7 +544,10 @@ function RefineryAssault:HandleMessage(message, object)
 		self:RemoveStringFromTable("S4_4", self.saveTable.buyDoorTables.teamAreas[(object + 1) % 2]);
 		
 		for k, v in pairs(self.saveTable.buyDoorTables.S4_4) do
-			v.Team = object;
+			local buyDoor = self.buyDoorHandler:GetBuyDoor(k);
+			if buyDoor then
+				buyDoor.Team = object;
+			end
 		end
 		
 		-- dupe code woo
@@ -516,7 +571,10 @@ function RefineryAssault:HandleMessage(message, object)
 		self:RemoveStringFromTable("S4_5", self.saveTable.buyDoorTables.teamAreas[(object + 1) % 2]);
 		
 		for k, v in pairs(self.saveTable.buyDoorTables.S4_5) do
-			v.Team = object;
+			local buyDoor = self.buyDoorHandler:GetBuyDoor(k);
+			if buyDoor then
+				buyDoor.Team = object;
+			end
 		end
 		
 		-- dupe code woo
@@ -583,26 +641,26 @@ function RefineryAssault:HandleMessage(message, object)
 	elseif message == "RefineryAssault_KeycardPickedUp" then
 		
 		if self.Stage < 7 then
-			for k, brain in pairs(self.saveTable.playerBrains) do
-				if object == brain.UniqueID then
+			for k, brainReference in pairs(self.saveTable.playerBrains) do
+				if object == brainReference.saveLoadHandlerMOUniqueID then
 					self.HUDHandler:RemoveAllObjectives(self.humanTeam);
 					MovableMan:SendGlobalMessage("ActivateCapturable_RefineryS7AuxAuthConsole");
 					self.Stage = 7;
-					
+				
 					self.HUDHandler:QueueScreenText(self.humanTeam,
 					"You'll have to take yourself and the keycard to a physical authorization console, then get someone to hack into another computer and approve the authorization. We're almost there.",
 					10000,
 					0,
 					true);
-					
+				
 					if not (self.bossPALastPlayed and self.bossPALastPlayed:IsBeingPlayed()) then
 						self.bossPALastPlayed = CreateSoundContainer("Yskely Refinery Boss PA S4 Comm Dead", "Browncoats.rte");
 						self.bossPALastPlayed:Play();
 					end
-					
+				
 					for particle in MovableMan.Particles do
 						if particle.PresetName == "Refinery Authorization Console" then
-						
+					
 							particle:SendMessage("ActivateRefineryAuthorizationConsole");
 				
 							self.HUDHandler:AddObjective(self.humanTeam,
@@ -615,9 +673,9 @@ function RefineryAssault:HandleMessage(message, object)
 							false,
 							true,
 							true);					
-					
+				
 						elseif particle.PresetName == "Refinery S7 Auxiliary Authorization Console" then
-						
+					
 							self.HUDHandler:AddObjective(self.humanTeam,
 							"S7AuxAuth",
 							"Hack",
@@ -628,7 +686,7 @@ function RefineryAssault:HandleMessage(message, object)
 							false,
 							true,
 							true);
-							
+						
 						end
 					end
 					break;
@@ -693,20 +751,21 @@ function RefineryAssault:HandleMessage(message, object)
 		
 	elseif message == "Refinery_S10BossUniqueIDReturn" then
 		
-		self.saveTable.bossActor = ToActor(MovableMan:FindObjectByUniqueID(object));
+		self.saveTable.bossActor = { saveLoadHandlerMOUniqueID = object };
 
 	elseif message == "Refinery_RefineryS10FinalBossDead" then	
 	
 		self.saveTable.gameFinished = true;
 		
-		self.saveTable.finalBossPosition = Vector(self.saveTable.bossActor.Pos.X, self.saveTable.bossActor.Pos.Y);
+		local bossActor = MovableMan:FindObjectByUniqueID(self.saveTable.bossActor.saveLoadHandlerMOUniqueID);
+		self.saveTable.finalBossPosition = Vector(bossActor.Pos.X, bossActor.Pos.Y);
 	
 		MusicMan:SetNextDynamicSongSection("Victory Stinger", true, true, true);
 		MusicMan:EndDynamicMusic(false);
 		
 		self.HUDHandler:SetCinematicBars(self.humanTeam, true)
 		
-		self.HUDHandler:QueueCameraPanEvent(self.humanTeam, "S10BossDeath", self.saveTable.bossActor, 0.1, 4000, true, true, true);
+		self.HUDHandler:QueueCameraPanEvent(self.humanTeam, "S10BossDeath", bossActor, 0.1, 4000, true, true, true);
 		
 	elseif message == "Refinery_RefineryS10FinalBossExploded" then	
 	
@@ -775,14 +834,20 @@ function RefineryAssault:HandleMessage(message, object)
 		self:RemoveStringFromTable("LC2", self.saveTable.buyDoorTables.teamAreas[self.aiTeam]);
 		
 		for k, v in pairs(self.saveTable.buyDoorTables.LC2) do
-			v.Team = self.humanTeam;
+			local buyDoor = self.buyDoorHandler:GetBuyDoor(k);
+			if buyDoor then
+				buyDoor.Team = self.humanTeam;
+			end
 		end
 		
 		table.insert(self.saveTable.buyDoorTables.teamAreas[self.humanTeam], "LC1");
 		self:RemoveStringFromTable("LC1", self.saveTable.buyDoorTables.teamAreas[self.aiTeam]);
 		
 		for k, v in pairs(self.saveTable.buyDoorTables.LC1) do
-			v.Team = self.humanTeam;
+			local buyDoor = self.buyDoorHandler:GetBuyDoor(k);
+			if buyDoor then
+				buyDoor.Team = self.humanTeam;
+			end
 		end
 		
 		self.tacticsHandler:RemoveTask("Counterattack", self.aiTeam);
@@ -790,7 +855,8 @@ function RefineryAssault:HandleMessage(message, object)
 	elseif message == "SkipStage3" then
 	
 		for k, v in pairs(self.saveTable.buyDoorTables.S3_1) do
-			if v.Team == 1 then
+			local buyDoor = self.buyDoorHandler:GetBuyDoor(k);
+			if buyDoor and buyDoor.Team == 1 then
 				self:SendMessage("Captured_RefineryS3BuyDoorConsole1", self.humanTeam);
 			end
 			break;
@@ -807,15 +873,22 @@ function RefineryAssault:HandleMessage(message, object)
 			self.HUDHandler:RemoveAllCameraPanEvents(self.humanTeam);
 		end
 	elseif message == "SkipStage4" then
-		for k, door in pairs(self.saveTable.stage4Door) do
-			door:GibThis();
+		for k, doorReference in pairs(self.saveTable.stage4Door) do
+			local door = MovableMan:FindObjectByUniqueID(doorReference.saveLoadHandlerMOUniqueID);
+			if door then
+				ToADoor(door):GibThis();
+			end
 		end
-		for k, door in pairs(self.saveTable.stage3Doors) do
-			door:GibThis();
+		for k, doorReference in pairs(self.saveTable.stage3Doors) do
+			local door = MovableMan:FindObjectByUniqueID(doorReference.saveLoadHandlerMOUniqueID);
+			if door then
+				ToADoor(door):GibThis();
+			end
 		end
 		self:SendMessage("RefineryAssault_S4DoorsBlownUp");
 	elseif message == "SkipStage5" then
-		for i, generator in ipairs(self.saveTable.stage5Generators) do
+		for i, generatorReference in ipairs(self.saveTable.stage5Generators) do
+			local generator = generatorReference and MovableMan:FindObjectByUniqueID(generatorReference.saveLoadHandlerMOUniqueID);
 			if not generator or not MovableMan:ValidMO(generator) then
 			else
 				ToMOSRotating(generator):GibThis();
@@ -1036,14 +1109,14 @@ function RefineryAssault:SendBuyDoorDelivery(team, task, squadType, specificInde
 			if #self.saveTable.buyDoorTables.teamAreas[team] > 0 then
 				for k, area in pairs(self.saveTable.buyDoorTables.teamAreas[team]) do
 					--print(area)
-					for k, buyDoor in pairs(self.saveTable.buyDoorTables[area]) do
-						local dist = SceneMan:ShortestDistance(taskPos, buyDoor.Pos, SceneMan.SceneWrapsX).Magnitude;
-						if not closestDist then
-							closestDist = dist;
-							areaThisIsIn = area;
-						elseif dist < closestDist then
-							closestDist = dist;
-							areaThisIsIn = area;
+					for index in pairs(self.saveTable.buyDoorTables[area]) do
+						local buyDoor = self.buyDoorHandler:GetBuyDoor(index);
+						if buyDoor then
+							local dist = SceneMan:ShortestDistance(taskPos, buyDoor.Pos, SceneMan.SceneWrapsX).Magnitude;
+							if not closestDist or dist < closestDist then
+								closestDist = dist;
+								areaThisIsIn = area;
+							end
 						end
 					end
 				end
@@ -1118,7 +1191,7 @@ function RefineryAssault:SetupStartingActors()
 		end
 		
 		if par.PresetName == "Refinery S2 Counterattacker Spawner" then
-			table.insert(self.saveTable.stage2CounterAttSpawners, par);
+			table.insert(self.saveTable.stage2CounterAttSpawners, { saveLoadHandlerMOUniqueID = par.UniqueID });
 		end
 	end
 	
@@ -1134,7 +1207,7 @@ function RefineryAssault:SetupStartingActors()
 	
 		
 		if SceneMan.Scene:WithinArea("Mission Stage Area 1", actor.Pos) and actor.Team == self.aiTeam then
-			table.insert(self.saveTable.enemyActorTables.stage1, actor);
+			table.insert(self.saveTable.enemyActorTables.stage1, { saveLoadHandlerMOUniqueID = actor.UniqueID });
 			-- divvy up into squads of 3
 			-- bonus: it ends up 0-indexed!!!
 			table.insert(stage1SquadsTable[i % 3], actor);
@@ -1171,9 +1244,9 @@ function RefineryAssault:SetupStartingActors()
 	
 	for actor in MovableMan.AddedActors do
 		if actor:NumberValueExists("BlastDoorOpening") then
-			table.insert(self.saveTable.stage3Doors, actor);
+			table.insert(self.saveTable.stage3Doors, { saveLoadHandlerMOUniqueID = actor.UniqueID });
 		elseif actor:NumberValueExists("BlastDoorStuck") then
-			table.insert(self.saveTable.stage4Door, actor);
+			table.insert(self.saveTable.stage4Door, { saveLoadHandlerMOUniqueID = actor.UniqueID });
 		end
 	end
 	
@@ -1215,7 +1288,10 @@ function RefineryAssault:SetupFirstStage()
 	-- Disable all buy doors, not using them quite yet
 	
 	for k, v in pairs(self.saveTable.buyDoorTables.All) do
-		v.Team = -1
+		local buyDoor = self.buyDoorHandler:GetBuyDoor(k);
+		if buyDoor then
+			buyDoor.Team = -1;
+		end
 	end
 	
 	-- Set up stage 1 enemy actors
@@ -1268,12 +1344,12 @@ function RefineryAssault:SetupFirstStage()
 		self:SetObservationTarget(brain.Pos, player);
 		self:SwitchToActor(brain, player, self.humanTeam);
 		brain.Pos = dropShip.Pos + Vector(0 + (10 * i), 180);
-		table.insert(self.saveTable.playerBrains, brain);
+		table.insert(self.saveTable.playerBrains, { saveLoadHandlerMOUniqueID = brain.UniqueID });
 		MovableMan:AddActor(brain);
 		--dropShip:AddInventoryItem(brain);
 	end
 	
-	self.saveTable.stage1InitialDropship = dropShip;
+	self.saveTable.stage1InitialDropship = { saveLoadHandlerMOUniqueID = dropShip.UniqueID };
 	
 	MovableMan:AddActor(dropShip)
 	
@@ -1334,11 +1410,11 @@ function RefineryAssault:MonitorStage1()
 
 	-- Send away the initial dropship once it's empty
 	if self.saveTable.stage1InitialDropship then
-		local craft = ToACDropShip(self.saveTable.stage1InitialDropship);
+		local craft = MovableMan:FindObjectByUniqueID(self.saveTable.stage1InitialDropship.saveLoadHandlerMOUniqueID);
+		craft = craft and ToACDropShip(craft);
 		if not craft or not MovableMan:ValidMO(craft) or craft:IsDead() then
 			self.saveTable.stage1InitialDropship = nil;
 		else
-			craft = ToACDropShip(self.saveTable.stage1InitialDropship);
 			if self.saveTable.stage1InitialDropshipToReturn then
 				if craft.AIMode == Actor.AIMODE_SENTRY then
 					craft.AIMode = Actor.AIMODE_RETURN;
@@ -1361,7 +1437,9 @@ function RefineryAssault:MonitorStage1()
 
 	local noActors = true;
 
-	for i, actor in ipairs(self.saveTable.enemyActorTables.stage1) do
+	for i, actorReference in ipairs(self.saveTable.enemyActorTables.stage1) do
+		local actor = actorReference and MovableMan:FindObjectByUniqueID(actorReference.saveLoadHandlerMOUniqueID);
+		actor = actor and ToActor(actor);
 		if not actor or not MovableMan:ValidMO(actor) or actor:IsDead() then
 			self.saveTable.enemyActorTables.stage1[i] = false;
 			self.HUDHandler:RemoveObjective(self.humanTeam, "S1KillEnemies" .. i);
@@ -1388,11 +1466,17 @@ function RefineryAssault:MonitorStage1()
 		-- Start using buydoors
 		
 		for k, v in pairs(self.saveTable.buyDoorTables.LC1) do
-			v.Team = self.aiTeam;
+			local buyDoor = self.buyDoorHandler:GetBuyDoor(k);
+			if buyDoor then
+				buyDoor.Team = self.aiTeam;
+			end
 		end
 		
 		for k, v in pairs(self.saveTable.buyDoorTables.LC2) do
-			v.Team = self.aiTeam;
+			local buyDoor = self.buyDoorHandler:GetBuyDoor(k);
+			if buyDoor then
+				buyDoor.Team = self.aiTeam;
+			end
 		end
 		
 		-- Capturable setup
@@ -1423,18 +1507,29 @@ function RefineryAssault:MonitorStage1()
 		-- Send the counterattack by setting up squad
 		
 		-- Get actors back from spawners
-		for k, spawner in pairs(self.saveTable.stage2CounterAttSpawners) do	
-			spawner:SendMessage("ActorSpawner_ManualTriggerAndReturnActor", "Activity");
-			print("sent spawn message return");
+		for k, spawnerReference in pairs(self.saveTable.stage2CounterAttSpawners) do
+			local spawner = MovableMan:FindObjectByUniqueID(spawnerReference.saveLoadHandlerMOUniqueID);
+			if spawner then
+				spawner:SendMessage("ActorSpawner_ManualTriggerAndReturnActor", "Activity");
+				print("sent spawn message return");
+			end
 		end
 		-- by now, we have gotten back messages and filled out our returned actor table.
 		
-		if #self.actorSpawnerReturnedActors > 0 then
+		local returnedActors = {};
+		for _, actorID in ipairs(self.actorSpawnerReturnedActorIDs) do
+			local actor = MovableMan:FindObjectByUniqueID(actorID);
+			if actor then
+				table.insert(returnedActors, actor);
+			end
+		end
+		
+		if #returnedActors > 0 then
 		
 			local taskArea = SceneMan.Scene:GetArea("TacticsPatrolArea_MissionStage1");
 			local task = self.tacticsHandler:AddTask("Counterattack", self.aiTeam, taskArea, "PatrolArea", 10);
 			
-			self.tacticsHandler:AddSquad(self.aiTeam, self.actorSpawnerReturnedActors, task.Name, true);
+			self.tacticsHandler:AddSquad(self.aiTeam, returnedActors, task.Name, true);
 			
 		end
 		
@@ -1530,7 +1625,7 @@ function RefineryAssault:MonitorStage2()
 		for particle in MovableMan.Particles do
 			if particle.PresetName == "Browncoat Refinery Console Breakable Objective" then
 				particle.MissionCritical = false;
-				table.insert(self.saveTable.stage3Consoles, particle)
+				table.insert(self.saveTable.stage3Consoles, { saveLoadHandlerMOUniqueID = particle.UniqueID });
 				self.tacticsHandler:AddTask("Defend Refinery Console " .. i, self.aiTeam, particle, "Defend", 10);
 				self.tacticsHandler:AddTask("Attack Refinery Console " .. i, self.humanTeam, particle, "Attack", 10);
 				i = i + 1;
@@ -1540,14 +1635,15 @@ function RefineryAssault:MonitorStage2()
 		-- Setup the one actor objective
 		
 		-- note index access, we get a table back
-		self.saveTable.stage3FacilityOperator = self.deliveryCreationHandler:CreateEliteSquad(self.aiTeam, 1, "Heavy")[1];
-		self.saveTable.stage3FacilityOperator.Head = CreateAttachable("Browncoat Heavy Alt Head B", "Browncoats.rte");
+		local stage3FacilityOperator = self.deliveryCreationHandler:CreateEliteSquad(self.aiTeam, 1, "Heavy")[1];
+		stage3FacilityOperator.Head = CreateAttachable("Browncoat Heavy Alt Head B", "Browncoats.rte");
 		local area = SceneMan.Scene:GetArea("RefineryAssault_S3FacilityOperator");
 		local pos = SceneMan:MovePointToGround(area.Center, 50, 3);
 		
-		self.saveTable.stage3FacilityOperator.Pos = pos;
-		MovableMan:AddActor(self.saveTable.stage3FacilityOperator);
-		self.saveTable.stage3FacilityOperator.AIMode = Actor.AIMODE_SENTRY;
+		stage3FacilityOperator.Pos = pos;
+		MovableMan:AddActor(stage3FacilityOperator);
+		stage3FacilityOperator.AIMode = Actor.AIMODE_SENTRY;
+		self.saveTable.stage3FacilityOperator = { saveLoadHandlerMOUniqueID = stage3FacilityOperator.UniqueID };
 		
 		--Monies
 		
@@ -1574,19 +1670,31 @@ function RefineryAssault:MonitorStage2()
 		-- Start using buy doors
 		
 		for k, v in pairs(self.saveTable.buyDoorTables.S3_1) do
-			v.Team = self.aiTeam;
+			local buyDoor = self.buyDoorHandler:GetBuyDoor(k);
+			if buyDoor then
+				buyDoor.Team = self.aiTeam;
+			end
 		end
 		
 		for k, v in pairs(self.saveTable.buyDoorTables.S3_2) do
-			v.Team = self.aiTeam;
+			local buyDoor = self.buyDoorHandler:GetBuyDoor(k);
+			if buyDoor then
+				buyDoor.Team = self.aiTeam;
+			end
 		end
 
 		for k, v in pairs(self.saveTable.buyDoorTables.S3_3) do
-			v.Team = self.aiTeam;
+			local buyDoor = self.buyDoorHandler:GetBuyDoor(k);
+			if buyDoor then
+				buyDoor.Team = self.aiTeam;
+			end
 		end
 		
 		for k, v in pairs(self.saveTable.buyDoorTables.S4_1) do
-			v.Team = self.aiTeam;
+			local buyDoor = self.buyDoorHandler:GetBuyDoor(k);
+			if buyDoor then
+				buyDoor.Team = self.aiTeam;
+			end
 		end
 		
 		-- HUD handler
@@ -1648,8 +1756,9 @@ end
 function RefineryAssault:MonitorStage3()
 
 	if not self.saveTable.stage3FacilityOperatorKilled then
-		local actor = self.saveTable.stage3FacilityOperator;
-		if not actor or not MovableMan:ValidMO(actor) or actor:IsDead() then
+		local actor = self.saveTable.stage3FacilityOperator and MovableMan:FindObjectByUniqueID(self.saveTable.stage3FacilityOperator.saveLoadHandlerMOUniqueID);
+		actor = actor and ToActor(actor);
+		if not MovableMan:ValidMO(actor) or actor:IsDead() then
 			self.HUDHandler:RemoveObjective(self.humanTeam, "S3DefeatOperator");
 			self.saveTable.stage3FacilityOperatorKilled = true;
 		end
@@ -1658,8 +1767,9 @@ function RefineryAssault:MonitorStage3()
 	
 	if not self.stage3AllConsolesBroken then
 
-		for k, console in pairs(self.saveTable.stage3Consoles) do
-			if not console or not MovableMan:ValidMO(console) then
+		for k, consoleReference in pairs(self.saveTable.stage3Consoles) do
+			local console = MovableMan:FindObjectByUniqueID(consoleReference.saveLoadHandlerMOUniqueID);
+			if not MovableMan:ValidMO(console) then
 				table.remove(self.saveTable.stage3Consoles, k);
 				
 				self.tacticsHandler:RemoveTask("Defend Refinery Console " .. k, self.aiTeam);
@@ -1713,13 +1823,15 @@ function RefineryAssault:MonitorStage3()
 		end
 		
 		-- thou shalt deal with this bad code
-		if MovableMan:ValidMO(self.saveTable.stage3Doors[1]) then
-			ToADoor(self.saveTable.stage3Doors[1]):OpenDoor();
+		local firstDoor = self.saveTable.stage3Doors[1] and MovableMan:FindObjectByUniqueID(self.saveTable.stage3Doors[1].saveLoadHandlerMOUniqueID);
+		if MovableMan:ValidMO(firstDoor) then
+			ToADoor(firstDoor):OpenDoor();
 		end
 		
 		if self.stage3DoorSequenceTimer:IsPastSimMS(7500) then
-			if MovableMan:ValidMO(self.saveTable.stage3Doors[2]) then
-				ToADoor(self.saveTable.stage3Doors[2]):OpenDoor();
+			local door = self.saveTable.stage3Doors[2] and MovableMan:FindObjectByUniqueID(self.saveTable.stage3Doors[2].saveLoadHandlerMOUniqueID);
+			if MovableMan:ValidMO(door) then
+				ToADoor(door):OpenDoor();
 				if not self.stage3ScreenShake2 then
 					self.stage3ScreenShake2 = true;
 					local pos = SceneMan.Scene:GetArea("RefineryAssault_S3DoorSequenceArea").Center;
@@ -1729,8 +1841,9 @@ function RefineryAssault:MonitorStage3()
 		end
 		
 		if not self.stage3PlayedDoorStopSound == true and self.stage3DoorSequenceTimer:IsPastSimMS(8750) then
-			if MovableMan:ValidMO(self.saveTable.stage4Door[1]) then
-				ToADoor(self.saveTable.stage4Door[1]):OpenDoor();
+			local door = self.saveTable.stage4Door[1] and MovableMan:FindObjectByUniqueID(self.saveTable.stage4Door[1].saveLoadHandlerMOUniqueID);
+			if MovableMan:ValidMO(door) then
+				ToADoor(door):OpenDoor();
 				if not self.stage3ScreenShake3 then
 					self.stage3ScreenShake3 = true;
 					local pos = SceneMan.Scene:GetArea("RefineryAssault_S3DoorSequenceArea").Center;
@@ -1740,8 +1853,8 @@ function RefineryAssault:MonitorStage3()
 		end
 		
 		if self.stage3DoorSequenceTimer:IsPastSimMS(10000) then
-			if MovableMan:ValidMO(self.saveTable.stage4Door[1]) then
-				local door = self.saveTable.stage4Door[1];
+			local door = self.saveTable.stage4Door[1] and MovableMan:FindObjectByUniqueID(self.saveTable.stage4Door[1].saveLoadHandlerMOUniqueID);
+			if MovableMan:ValidMO(door) then
 				ToADoor(door):ResetSensorTimer();
 				if not self.stage3PlayedDoorStopSound then
 					ToADoor(door):StopDoor();
@@ -1790,15 +1903,17 @@ end
 
 function RefineryAssault:MonitorStage4()
 
-	for k, door in pairs(self.saveTable.stage4Door) do
-		if not door or not MovableMan:ValidMO(door) then
+	for k, doorReference in pairs(self.saveTable.stage4Door) do
+		local door = MovableMan:FindObjectByUniqueID(doorReference.saveLoadHandlerMOUniqueID);
+		if not MovableMan:ValidMO(door) then
 		else
 			ToADoor(door):ResetSensorTimer();
 		end
 	end
 	
-	for k, door in pairs(self.saveTable.stage3Doors) do
-		if not door or not MovableMan:ValidMO(door) then
+	for k, doorReference in pairs(self.saveTable.stage3Doors) do
+		local door = MovableMan:FindObjectByUniqueID(doorReference.saveLoadHandlerMOUniqueID);
+		if not MovableMan:ValidMO(door) then
 		else
 			ToADoor(door):ResetSensorTimer();
 		end
@@ -1810,7 +1925,8 @@ function RefineryAssault:MonitorStage5()
 
 	local noGenerators = true;
 
-	for i, generator in ipairs(self.saveTable.stage5Generators) do
+	for i, generatorReference in ipairs(self.saveTable.stage5Generators) do
+		local generator = generatorReference and MovableMan:FindObjectByUniqueID(generatorReference.saveLoadHandlerMOUniqueID);
 		if not generator or not MovableMan:ValidMO(generator) then
 			self.saveTable.stage5Generators[i] = false;
 			self.HUDHandler:RemoveObjective(self.humanTeam, "S5DestroyGenerators" .. i);
@@ -1839,30 +1955,33 @@ function RefineryAssault:MonitorStage5()
 		
 		local squadTypeTable = {"Heavy", "CQB", "Heavy", "Sniper"};
 		
-		self.saveTable.enemyActorTables.stage6SubCommanderSquad = self.deliveryCreationHandler:CreateSquad(self.aiTeam, squadTypeTable);
+		local stage6SubCommanderSquad = self.deliveryCreationHandler:CreateSquad(self.aiTeam, squadTypeTable);
 
 		-- note index access, we get a table back
-		self.saveTable.stage6subCommander = self.deliveryCreationHandler:CreateEliteSquad(self.aiTeam, 1, "Heavy")[1];
-		self.saveTable.stage6Keycard = CreateHeldDevice("Browncoat Military Keycard", "Browncoats.rte");
+		local stage6subCommander = self.deliveryCreationHandler:CreateEliteSquad(self.aiTeam, 1, "Heavy")[1];
+		local stage6Keycard = CreateHeldDevice("Browncoat Military Keycard", "Browncoats.rte");
 		-- give subcommander cool head and keycard
-		self.saveTable.stage6subCommander.Head = CreateAttachable("Browncoat Heavy Alt Head A", "Browncoats.rte");
-		self.saveTable.stage6subCommander:AddInventoryItem(self.saveTable.stage6Keycard);
+		stage6subCommander.Head = CreateAttachable("Browncoat Heavy Alt Head A", "Browncoats.rte");
+		stage6subCommander:AddInventoryItem(stage6Keycard);
+		self.saveTable.stage6subCommander = { saveLoadHandlerMOUniqueID = stage6subCommander.UniqueID };
+		self.saveTable.stage6Keycard = { saveLoadHandlerMOUniqueID = stage6Keycard.UniqueID };
 		
-		table.insert(self.saveTable.enemyActorTables.stage6SubCommanderSquad, self.saveTable.stage6subCommander);
+		table.insert(stage6SubCommanderSquad, stage6subCommander);
 		
-		self.tacticsHandler:AddSquad(self.aiTeam, self.saveTable.enemyActorTables.stage6SubCommanderSquad, "Brainhunt");
+		self.tacticsHandler:AddSquad(self.aiTeam, stage6SubCommanderSquad, "Brainhunt");
 		
-		for k, item in pairs(self.saveTable.enemyActorTables.stage6SubCommanderSquad) do
-			self.stage6SubcommanderDoor:AddInventoryItem(item);
+		local stage6SubcommanderDoor = ToActor(MovableMan:FindObjectByUniqueID(self.stage6SubcommanderDoorID));
+		for k, item in pairs(stage6SubCommanderSquad) do
+			stage6SubcommanderDoor:AddInventoryItem(item);
 		end
 		
-		self.stage6SubcommanderDoor:SendMessage("BuyDoor_CustomTableOrder");
+		stage6SubcommanderDoor:SendMessage("BuyDoor_CustomTableOrder");
 		
 		-- Reveal fog
 		local box = SceneMan.Scene:GetArea("RefineryAssault_S6SubcommanderViewFogRevealArea").FirstBox;
 		SceneMan:RevealUnseenBox(box.Corner.X, box.Corner.Y, box.Width, box.Height, self.humanTeam);
 		
-		self.HUDHandler:QueueCameraPanEvent(self.humanTeam, "S6SubcommanderView", self.stage6SubcommanderDoor.Pos, 0.05, 5000, true);
+		self.HUDHandler:QueueCameraPanEvent(self.humanTeam, "S6SubcommanderView", self.stage6SubcommanderDoorPos, 0.05, 5000, true);
 		
 		self.HUDHandler:AddObjective(self.humanTeam,
 		"S6GetKeycard",
@@ -1870,7 +1989,7 @@ function RefineryAssault:MonitorStage5()
 		"Attack",
 		"Get the subcommander's keycard",
 		"That's the commander with the keycard we need. Get it to your own commander.",
-		self.saveTable.stage6Keycard,
+		stage6Keycard,
 		false,
 		true);
 		
@@ -1880,7 +1999,7 @@ function RefineryAssault:MonitorStage5()
 		"Attack",
 		"Kill the subcommander.",
 		"Kill the subcommander for his keycard.",
-		self.saveTable.stage6subCommander,
+		stage6subCommander,
 		true,
 		true);
 		
@@ -1891,17 +2010,21 @@ end
 function RefineryAssault:MonitorStage6()
 
 	if not self.saveTable.stage6subCommanderKilled then
-		if not self.saveTable.stage6subCommander or (self.saveTable.stage6subCommander.HasEverBeenAddedToMovableMan and not MovableMan:ValidMO(self.saveTable.stage6subCommander)) or self.saveTable.stage6subCommander:IsDead() then
+		local stage6subCommander = self.saveTable.stage6subCommander and MovableMan:FindObjectByUniqueID(self.saveTable.stage6subCommander.saveLoadHandlerMOUniqueID);
+		stage6subCommander = stage6subCommander and ToActor(stage6subCommander);
+		if not stage6subCommander or (stage6subCommander.HasEverBeenAddedToMovableMan and not MovableMan:ValidMO(stage6subCommander)) or stage6subCommander:IsDead() then
 			self.HUDHandler:RemoveObjective(self.humanTeam, "S6KillSubcommander");
 			self.saveTable.stage6subCommanderKilled = true;
 		end
 	end	
 	
-	if not self.saveTable.stage6Keycard or (self.saveTable.stage6Keycard.HasEverBeenAddedToMovableMan and not MovableMan:ValidMO(self.saveTable.stage6Keycard)) then
+	local stage6Keycard = self.saveTable.stage6Keycard and MovableMan:FindObjectByUniqueID(self.saveTable.stage6Keycard.saveLoadHandlerMOUniqueID);
+	if not stage6Keycard or (stage6Keycard.HasEverBeenAddedToMovableMan and not MovableMan:ValidMO(stage6Keycard)) then
 		-- spawn a new one
-		self.saveTable.stage6Keycard = CreateHeldDevice("Browncoat Military Keycard", "Browncoats.rte");
-		self.saveTable.stage6Keycard.Pos = self.stage6SubcommanderDoor.Pos
-		MovableMan:AddItem(self.saveTable.stage6Keycard);
+		stage6Keycard = CreateHeldDevice("Browncoat Military Keycard", "Browncoats.rte");
+		stage6Keycard.Pos = self.stage6SubcommanderDoorPos
+		MovableMan:AddItem(stage6Keycard);
+		self.saveTable.stage6Keycard = { saveLoadHandlerMOUniqueID = stage6Keycard.UniqueID };
 	end
 
 end

@@ -37,9 +37,11 @@ function Update(self)
 				local checkPix = SceneMan:GetMOIDPixel(checkPos.X,checkPos.Y);
 				if checkPix ~= rte.NoMOID and checkPix ~= self.ID and MovableMan:GetMOFromID(checkPix).Team ~= self.Team then
 					checkPos = checkPos + SceneMan:ShortestDistance(checkPos, self.Pos, SceneMan.SceneWrapsX):SetMagnitude(3);
-					self.target = MovableMan:GetMOFromID(checkPix);
-					self.stickPosition = SceneMan:ShortestDistance(self.target.Pos, checkPos, SceneMan.SceneWrapsX);
-					self.stickRotation = self.target.RotAngle;
+					local target = MovableMan:GetMOFromID(checkPix);
+					--A deleted MO's memory goes to the next MO of its class, so the target is kept by UniqueID.
+					self.targetID = target.UniqueID;
+					self.stickPosition = SceneMan:ShortestDistance(target.Pos, checkPos, SceneMan.SceneWrapsX);
+					self.stickRotation = target.RotAngle;
 					self.stickDirection = self.RotAngle;
 					self.stuck = true;
 					rayHit = true;
@@ -61,9 +63,10 @@ function Update(self)
 				end
 			end
 		elseif self.actionPhase == 1 then
-			if self.target ~= nil and self.target.ID ~= rte.NoMOID then
-				self.Pos = self.target.Pos + Vector(self.stickPosition.X, self.stickPosition.Y):RadRotate(self.target.RotAngle - self.stickRotation);
-				self.RotAngle = self.stickDirection + (self.target.RotAngle - self.stickRotation);
+			local target = self.targetID and MovableMan:FindObjectByUniqueID(self.targetID);
+			if target ~= nil and target.ID ~= rte.NoMOID then
+				self.Pos = target.Pos + Vector(self.stickPosition.X, self.stickPosition.Y):RadRotate(target.RotAngle - self.stickRotation);
+				self.RotAngle = self.stickDirection + (target.RotAngle - self.stickRotation);
 				self.PinStrength = 1000;
 				self.Vel = Vector();
 				self.AngularVel = 0;
