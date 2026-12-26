@@ -111,7 +111,8 @@ function DeliveryCreationHandler:Initialize(activity, verboseLogging)
 	
 	self.saveTable.teamExtraItemChances = {};
 	
-	for i = -1, self.Activity.TeamCount do
+	-- Team IDs can have gaps. A two-team battle can still use Team 4.
+	for i = -1, Activity.MAXTEAMCOUNT - 1 do
 		if i == -1 then
 			local moduleID = PresetMan:GetModuleID("Base.rte");
 			self.teamTechTable[i] = PresetMan:GetDataModule(moduleID);
