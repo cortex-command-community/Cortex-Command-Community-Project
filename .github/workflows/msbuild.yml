@@ -54,7 +54,13 @@ jobs:
     runs-on: windows-2022
 
     steps:
+      - name: Keep original line endings
+        run: git config --global core.autocrlf false
+
       - uses: actions/checkout@v4
+
+      - name: Russian translation
+        run: git apply russian.patch
 
       - name: Add MSBuild to PATH
         uses: microsoft/setup-msbuild@v2
