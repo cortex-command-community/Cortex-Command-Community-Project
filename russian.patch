@@ -1,5 +1,180 @@
+diff --git a/Source/Activities/ActorEditor.cpp b/Source/Activities/ActorEditor.cpp
+index 1ba8f73b..9fa0bb2c 100644
+--- a/Source/Activities/ActorEditor.cpp
++++ b/Source/Activities/ActorEditor.cpp
+@@ -50,7 +50,7 @@ int ActorEditor::Create(const ActorEditor& reference) {
+ 		return -1;
+ 
+ 	if (m_Description.empty())
+-		m_Description = "Load and edit Actors.";
++		m_Description = "\205a\232p\266\236\237\247\262 \237 \237\236\243e\244\237\247\262 \227o\240\252o\230.";
+ 
+ 	return 0;
+ }
+@@ -156,7 +156,7 @@ void ActorEditor::Update() {
+ 	// Picking something to load into the editor
+ 	if (m_EditorMode == EditorActivity::LOADDIALOG) {
+ 		g_FrameMan.ClearScreenText();
+-		g_FrameMan.SetScreenText("Select an Actor to LOAD into the editor ->", 0, 333);
++		g_FrameMan.SetScreenText("B\261\227ep\237 \227o\240\252a \233\242\265 pe\233a\241\247opa ->", 0, 333);
+ 
+ 		// Picked something!
+ 		if (m_pPicker->ObjectPicked() && !m_pPicker->IsEnabled()) {
+@@ -165,7 +165,7 @@ void ActorEditor::Update() {
+ 		}
+ 	} else {
+ 		g_FrameMan.ClearScreenText();
+-		g_FrameMan.SetScreenText("Control the actor to see how he moves. Reload data with the pie menu.", 0, 0, 5000);
++		g_FrameMan.SetScreenText("\226\245pa\230\242\265\240 \227o\240\252o\243 \237 c\243o\247p\237, \241a\241 o\244 \233\230\237\235e\247c\265. \211epe\236a\232p\266\236\241a \233a\244\244\261x \230 \241p\266\232o\230o\243 \243e\244\264.", 0, 0, 5000);
+ 	}
+ 
+ 	//////////////////////////////////////////////
+@@ -228,7 +228,7 @@ bool ActorEditor::LoadActor(const Entity* pActorToLoad) {
+ 		m_ModeChange = true;
+ 	} else {
+ 		g_FrameMan.ClearScreenText();
+-		g_FrameMan.SetScreenText("There's something wrong with that picked Actor!?", 0, 333, 2000);
++		g_FrameMan.SetScreenText("C \230\261\227pa\244\244\261\243 \227o\240\252o\243 \254\247o-\247o \244e \247a\241!?", 0, 333, 2000);
+ 		return false;
+ 	}
+ 
+diff --git a/Source/Activities/AreaEditor.cpp b/Source/Activities/AreaEditor.cpp
+index aecc071d..806502cb 100644
+--- a/Source/Activities/AreaEditor.cpp
++++ b/Source/Activities/AreaEditor.cpp
+@@ -56,7 +56,7 @@ int AreaEditor::Create(const AreaEditor& reference) {
+ 		return -1;
+ 
+ 	if (m_Description.empty())
+-		m_Description = "Define and edit Areas on this Scene.";
++		m_Description = "\205a\233a\247\262 \237 \237\236\243e\244\237\247\262 \236o\244\261 \244a \241ap\247e.";
+ 
+ 	return 0;
+ }
+@@ -519,7 +519,7 @@ bool AreaEditor::SaveScene(const std::string& saveAsName, bool forceOverwrite) {
+ void AreaEditor::UpdateNewDialog() {
+ 	// Reset the new Area name text field
+ 	if (m_pNewAreaName->GetText().empty())
+-		m_pNewAreaName->SetText("Test Area 1");
++		m_pNewAreaName->SetText("Tec\247o\230a\265 \236o\244a 1");
+ }
+ 
+ void AreaEditor::UpdateLoadDialog() {
+@@ -534,7 +534,7 @@ void AreaEditor::UpdateLoadDialog() {
+ 	for (std::list<Entity*>::iterator itr = sceneList.begin(); itr != sceneList.end(); ++itr) {
+ 		Scene* pScene = dynamic_cast<Scene*>(*itr);
+ 		if (pScene)
+-			// Don't add the special "Editor Scene" or metascenes, users shouldn't be messing with them
++			// Don't add the special "Pe\233a\241\247op \241ap\247\261" or metascenes, users shouldn't be messing with them
+ 			if (pScene->GetPresetName() != "Editor Scene" && !pScene->IsMetagameInternal() && !pScene->IsSavedGameInternal() && (pScene->GetMetasceneParent() == "" || g_SettingsMan.ShowMetascenes()))
+ 				m_pLoadNameCombo->AddItem(pScene->GetPresetName());
+ 	}
+@@ -544,22 +544,22 @@ void AreaEditor::UpdateLoadDialog() {
+ }
+ 
+ void AreaEditor::UpdateSaveDialog() {
+-	m_pSaveNameBox->SetText((g_SceneMan.GetScene()->GetPresetName() == "None" || !m_HasEverBeenSaved) ? "New Scene" : g_SceneMan.GetScene()->GetPresetName());
++	m_pSaveNameBox->SetText((g_SceneMan.GetScene()->GetPresetName() == "None" || !m_HasEverBeenSaved) ? "Ho\230a\265 \241ap\247a" : g_SceneMan.GetScene()->GetPresetName());
+ 	if (g_PresetMan.GetDataModule(m_ModuleSpaceID)->GetFileName() == c_UserScenesModuleName)
+-		m_pSaveModuleLabel->SetText("Will save in " + g_PresetMan.GetDataModule(m_ModuleSpaceID)->GetFileName() + "/");
++		m_pSaveModuleLabel->SetText("Coxpa\244e\244\237e \254epe\236 " + g_PresetMan.GetDataModule(m_ModuleSpaceID)->GetFileName() + "/");
+ 	else
+-		m_pSaveModuleLabel->SetText("Will save in " + g_PresetMan.GetDataModule(m_ModuleSpaceID)->GetFileName() + "/Scenes");
++		m_pSaveModuleLabel->SetText("Coxpa\244e\244\237e \254epe\236 " + g_PresetMan.GetDataModule(m_ModuleSpaceID)->GetFileName() + "/Scenes");
+ }
+ 
+ void AreaEditor::UpdateChangesDialog() {
+ 	if (m_HasEverBeenSaved) {
+-		dynamic_cast<GUILabel*>(m_pGUIController->GetControl("ChangesExpLabel"))->SetText("Do you want to save your changes to:");
++		dynamic_cast<GUILabel*>(m_pGUIController->GetControl("ChangesExpLabel"))->SetText("Coxpa\244\237\247\262 \237\236\243e\244e\244\237\265 \230:");
+ 		if (g_PresetMan.GetDataModule(m_ModuleSpaceID)->GetFileName() == c_UserScenesModuleName)
+ 			m_pChangesNameLabel->SetText(g_PresetMan.GetDataModule(m_ModuleSpaceID)->GetFileName() + "/" + g_SceneMan.GetScene()->GetPresetName());
+ 		else
+ 			m_pChangesNameLabel->SetText(g_PresetMan.GetDataModule(m_ModuleSpaceID)->GetFileName() + "/Scenes/" + g_SceneMan.GetScene()->GetPresetName());
+ 	} else {
+-		dynamic_cast<GUILabel*>(m_pGUIController->GetControl("ChangesExpLabel"))->SetText("Save your new Scene first?");
++		dynamic_cast<GUILabel*>(m_pGUIController->GetControl("ChangesExpLabel"))->SetText("C\244a\254a\242a coxpa\244\237\247\262 \244o\230\266\264 \241ap\247\266?");
+ 		m_pChangesNameLabel->SetText("");
+ 	}
+ }
+diff --git a/Source/Activities/AssemblyEditor.cpp b/Source/Activities/AssemblyEditor.cpp
+index 3d103e40..032ab76d 100644
+--- a/Source/Activities/AssemblyEditor.cpp
++++ b/Source/Activities/AssemblyEditor.cpp
+@@ -56,7 +56,7 @@ int AssemblyEditor::Create(const AssemblyEditor& reference) {
+ 		return -1;
+ 
+ 	if (m_Description.empty())
+-		m_Description = "Edit this Scene, including placement of all terrain objects and movable objects, AI blueprints, etc.";
++		m_Description = "\206\236\243e\244\237\247\262 \241ap\247\266: o\227\257e\241\247\261 \243ec\247\244oc\247\237, \245pe\233\243e\247\261, \254ep\247e\235\237 \206\206 \237 \247a\241 \233a\242ee.";
+ 
+ 	return 0;
+ }
+@@ -340,7 +340,7 @@ void AssemblyEditor::Update() {
+ 			// CANCEL button pressed; exit any active dialog box
+ 
+ 			if (anEvent.GetControl() == m_pNewCancel || anEvent.GetControl() == m_pLoadCancel || anEvent.GetControl() == m_pSaveCancel) {
+-				// Don't allow canceling out of diags if we're still in the special "Editor Scene", don't allow users to edit it!
++				// Don't allow canceling out of diags if we're still in the special "Pe\233a\241\247op \241ap\247\261", don't allow users to edit it!
+ 				// Just exit the whole editor into the main menu
+ 				if (g_SceneMan.GetScene()->GetPresetName() == "Editor Scene") {
+ 					g_ActivityMan.PauseActivity();
+@@ -576,7 +576,7 @@ void AssemblyEditor::UpdateLoadDialog() {
+ 	for (std::list<Entity*>::iterator itr = sceneList.begin(); itr != sceneList.end(); ++itr) {
+ 		Scene* pScene = dynamic_cast<Scene*>(*itr);
+ 		if (pScene)
+-			// Don't add the special "Editor Scene" or metascenes, users shouldn't be messing with them
++			// Don't add the special "Pe\233a\241\247op \241ap\247\261" or metascenes, users shouldn't be messing with them
+ 			if (pScene->GetPresetName() != "Editor Scene" && !pScene->IsMetagameInternal() && !pScene->IsSavedGameInternal() && (pScene->GetMetasceneParent() == "" || g_SettingsMan.ShowMetascenes()))
+ 				m_pLoadNameCombo->AddItem(pScene->GetPresetName());
+ 	}
+@@ -593,15 +593,15 @@ void AssemblyEditor::UpdateSaveDialog() {
+ 		defaultName = pScheme->GetPresetName() + " - ";
+ 
+ 	m_pSaveNameBox->SetText(m_pEditorGUI->GetCurrentAssemblyName() == "" ? defaultName : m_pEditorGUI->GetCurrentAssemblyName());
+-	m_pSaveModuleLabel->SetText("Will save in " + g_PresetMan.GetDataModule(m_ModuleSpaceID)->GetFileName());
++	m_pSaveModuleLabel->SetText("Coxpa\244e\244\237e \254epe\236 " + g_PresetMan.GetDataModule(m_ModuleSpaceID)->GetFileName());
+ }
+ 
+ void AssemblyEditor::UpdateChangesDialog() {
+ 	if (m_HasEverBeenSaved) {
+-		dynamic_cast<GUILabel*>(m_pGUIController->GetControl("ChangesExpLabel"))->SetText("Do you want to save your changes to:");
++		dynamic_cast<GUILabel*>(m_pGUIController->GetControl("ChangesExpLabel"))->SetText("Coxpa\244\237\247\262 \237\236\243e\244e\244\237\265 \230:");
+ 		m_pChangesNameLabel->SetText(m_pEditorGUI->GetCurrentAssemblyName());
+ 	} else {
+-		dynamic_cast<GUILabel*>(m_pGUIController->GetControl("ChangesExpLabel"))->SetText("Save your new Assembly first?");
++		dynamic_cast<GUILabel*>(m_pGUIController->GetControl("ChangesExpLabel"))->SetText("C\244a\254a\242a coxpa\244\237\247\262 \244o\230\266\264 c\227op\241\266?");
+ 		m_pChangesNameLabel->SetText(m_pEditorGUI->GetCurrentAssemblyName());
+ 	}
+ }
+diff --git a/Source/Activities/BaseEditor.cpp b/Source/Activities/BaseEditor.cpp
+index aabb7cca..660d8ddc 100644
+--- a/Source/Activities/BaseEditor.cpp
++++ b/Source/Activities/BaseEditor.cpp
+@@ -50,7 +50,7 @@ int BaseEditor::Create(const BaseEditor& reference) {
+ 		return -1;
+ 
+ 	if (m_Description.empty())
+-		m_Description = "Build or Edit a base on this Scene.";
++		m_Description = "\211oc\247po\237\247\262 \237\242\237 \237\236\243e\244\237\247\262 \227a\236\266 \244a \263\247o\240 \241ap\247e.";
+ 
+ 	return 0;
+ }
+diff --git a/Source/Activities/GAScripted.cpp b/Source/Activities/GAScripted.cpp
+index 886fb5f0..db816bc8 100644
+--- a/Source/Activities/GAScripted.cpp
++++ b/Source/Activities/GAScripted.cpp
+@@ -53,7 +53,7 @@ int GAScripted::Create() {
+ 	}
+ 
+ 	if (m_Description.empty()) {
+-		m_Description = "A scripted activity without a description yet. Tell the creator to write one.";
++		m_Description = "\226 \263\247o\232o pe\235\237\243a \245o\241a \244e\247 o\245\237ca\244\237\265. \211o\245poc\237 a\230\247opa e\232o \244a\245\237ca\247\262.";
+ 	}
+ 
+ 	// Gotto have a script file path and lua class names defined to Create
 diff --git a/Source/Activities/GATutorial.cpp b/Source/Activities/GATutorial.cpp
-index c534db83..43b0e114 100644
+index c534db83..a7738171 100644
 --- a/Source/Activities/GATutorial.cpp
 +++ b/Source/Activities/GATutorial.cpp
 @@ -80,7 +80,7 @@ int GATutorial::Create() {
@@ -104,7 +279,7 @@ index c534db83..43b0e114 100644
 -	m_TutAreaSteps[SHAFT].push_back(TutStep("Adjust the jet direction by aiming or looking", 4000, "Missions.rte/Objects/Tutorial/BodyJetpack.png", 2));
 -	m_TutAreaSteps[SHAFT].push_back(TutStep("Jump height is affected by the body's total weight", 4000, "Missions.rte/Objects/Tutorial/BodyJetpack.png", 2));
 -	m_TutAreaSteps[SHAFT].push_back(TutStep("So the more you carry, the less you can jump", 8000, "Missions.rte/Objects/Tutorial/BodyJetpack.png", 2));
-+	m_TutAreaSteps[SHAFT].push_back(TutStep("Use [" + JumpName + "] \230\241\242\264\254\237\247 pa\244e\252", 4000, "Missions.rte/Objects/Tutorial/ArrowUp.png", 2));
++	m_TutAreaSteps[SHAFT].push_back(TutStep("\204\243\237 [" + JumpName + "] \230\241\242\264\254\237\247 pa\244e\252", 4000, "Missions.rte/Objects/Tutorial/ArrowUp.png", 2));
 +	m_TutAreaSteps[SHAFT].push_back(TutStep("\204\243\237 pa\244e\252 p\261\230\241a\243\237, \247a\241 \245po\256e", 4000, "Missions.rte/Objects/Tutorial/BodyJetpack.png", 2));
 +	m_TutAreaSteps[SHAFT].push_back(TutStep("Ha\245pa\230\242e\244\237e c\247p\266\237 \243e\244\265e\247c\265 \245p\237\252e\242o\243", 4000, "Missions.rte/Objects/Tutorial/BodyJetpack.png", 2));
 +	m_TutAreaSteps[SHAFT].push_back(TutStep("B\261co\247a \245p\261\235\241a \236a\230\237c\237\247 o\247 \230eca \247e\242a", 4000, "Missions.rte/Objects/Tutorial/BodyJetpack.png", 2));
@@ -149,7 +324,7 @@ index c534db83..43b0e114 100644
 +	m_TutAreaSteps[FIRINGRANGE].push_back(TutStep("O\247\245\266c\247\237 [" + PieName + "], \237 \241o\243a\244\233a \232o\247o\230a", 4000, "Missions.rte/Objects/Tutorial/MenuPickUp.png", 1));
 +	m_TutAreaSteps[FIRINGRANGE].push_back(TutStep("Ec\242\237 \233o\242\232o \252e\242\237\247\262c\265 \230 \243\237\255e\244\262", 4000, "Missions.rte/Objects/Tutorial/BodyAim.png", 3));
 +	m_TutAreaSteps[FIRINGRANGE].push_back(TutStep("pac\247\266\247 \247o\254\244oc\247\262 \237 \233a\242\262\244oc\247\262 o\227\236opa", 4000, "Missions.rte/Objects/Tutorial/BodyAim.png", 3));
-+	m_TutAreaSteps[FIRINGRANGE].push_back(TutStep("Use [" + FireName + "] - O\232o\244\262!", 4000, "Missions.rte/Objects/Tutorial/BodyFire.png", 2));
++	m_TutAreaSteps[FIRINGRANGE].push_back(TutStep("\204\243\237 [" + FireName + "] - O\232o\244\262!", 4000, "Missions.rte/Objects/Tutorial/BodyFire.png", 2));
 +	m_TutAreaSteps[FIRINGRANGE].push_back(TutStep("\211epe\236ap\265\233\241a: [" + PieName + "] + \230\230epx", 8000, "Missions.rte/Objects/Tutorial/BodyFire.png", 2));
  
  	// ROOFTOP
@@ -205,9 +380,18 @@ index c534db83..43b0e114 100644
  	m_AreaTimer.Reset();
  	m_StepTimer.Reset();
 diff --git a/Source/Activities/GameActivity.cpp b/Source/Activities/GameActivity.cpp
-index cded08a7..b7dbfe95 100644
+index cded08a7..c5f0160a 100644
 --- a/Source/Activities/GameActivity.cpp
 +++ b/Source/Activities/GameActivity.cpp
+@@ -114,7 +114,7 @@ int GameActivity::Create() {
+ 	if (Activity::Create() < 0)
+ 		return -1;
+ 
+-	//    m_Description = "Define and edit Areas on this Scene.";
++	//    m_Description = "\205a\233a\247\262 \237 \237\236\243e\244\237\247\262 \236o\244\261 \244a \241ap\247e.";
+ 
+ 	// Load banners
+ 	for (int player = Players::PlayerOne; player < Players::MaxPlayerCount; ++player) {
 @@ -1228,7 +1228,7 @@ void GameActivity::Update() {
  
  		else if (m_ViewState[player] == ViewState::ActorSelect) {
@@ -235,6 +419,15 @@ index cded08a7..b7dbfe95 100644
  
  			// Actually end on space
  			if (m_GameOverTimer.IsPastSimMS(55000) || g_UInputMan.AnyStartPress()) {
+@@ -1807,7 +1807,7 @@ void GameActivity::Update() {
+ 			int player = m_Deliveries[team].front().orderedByPlayer;
+ 			if (m_MessageTimer[player].IsPastSimMS(1000)) {
+ 				char message[512];
+-				std::snprintf(message, sizeof(message), "Next delivery in %i secs", ((int)m_Deliveries[team].front().delay - (int)m_Deliveries[team].front().timer.GetElapsedSimTimeMS()) / 1000);
++				std::snprintf(message, sizeof(message), "\202oc\247a\230\241a \254epe\236 %i c", ((int)m_Deliveries[team].front().delay - (int)m_Deliveries[team].front().timer.GetElapsedSimTimeMS()) / 1000);
+ 				g_FrameMan.SetScreenText(message, ScreenOfPlayer(player));
+ 				m_MessageTimer[player].Reset();
+ 			}
 @@ -1903,9 +1903,9 @@ void GameActivity::DrawGUI(BITMAP* pTargetBitmap, const Vector& targetPos, int w
  			draw_sprite(pTargetBitmap, m_aLZCursor[cursor][frame], landZone.m_X - halfWidth, landZone.m_Y - 48);
  			draw_sprite_h_flip(pTargetBitmap, m_aLZCursor[cursor][frame], landZone.m_X + halfWidth - m_aLZCursor[cursor][frame]->w, landZone.m_Y - 48);
@@ -279,7 +472,7 @@ index cded08a7..b7dbfe95 100644
  				pLargeFont->DrawAligned(&pBitmapInt, wrappedX, landZone.m_Y - 32, str, GUIFont::Centre);
  			}
  		}
-@@ -2057,7 +2057,7 @@ void GameActivity::DrawGUI(BITMAP* pTargetBitmap, const Vector& targetPos, int w
+@@ -2057,11 +2057,11 @@ void GameActivity::DrawGUI(BITMAP* pTargetBitmap, const Vector& targetPos, int w
  	if (pIcon)
  		draw_sprite(pTargetBitmap, pIcon->GetBitmaps8()[0], MAX(2, g_CameraMan.GetScreenOcclusion(which).m_X + 2), 2);
  	// Gold
@@ -288,6 +481,11 @@ index cded08a7..b7dbfe95 100644
  	g_FrameMan.GetLargeFont()->DrawAligned(&pBitmapInt, MAX(16, g_CameraMan.GetScreenOcclusion(which).m_X + 16), yTextPos, str, GUIFont::Left);
  	/* Not applicable anymore to the 4-team games
  	    // Body losses
+-	    std::snprintf(str, sizeof(str), "%c Losses: %c%i %c%i", -39, -62, GetTeamDeathCount(Teams::TeamOne), -59, GetTeamDeathCount(Teams::TeamTwo));
++	    std::snprintf(str, sizeof(str), "%c \211o\247ep\237: %c%i %c%i", -39, -62, GetTeamDeathCount(Teams::TeamOne), -59, GetTeamDeathCount(Teams::TeamTwo));
+ 	    g_FrameMan.GetLargeFont()->DrawAligned(&pBitmapInt, MIN(pTargetBitmap->w - 4, pTargetBitmap->w - 4 + g_CameraMan.GetScreenOcclusion(which).m_X), yTextPos, str, GUIFont::Right);
+ 	*/
+ 	// Show the player's controller scheme icon in the upper right corner of his screen, but only for a minute
 @@ -2254,9 +2254,9 @@ void GameActivity::Draw(BITMAP* pTargetBitmap, const Vector& targetPos) {
  			draw_sprite(pTargetBitmap, m_aLZCursor[cursor][frame], landZone.m_X - halfWidth, landZone.m_Y - 48);
  			draw_sprite_h_flip(pTargetBitmap, m_aLZCursor[cursor][frame], landZone.m_X + halfWidth - m_aLZCursor[cursor][frame]->w, landZone.m_Y - 48);
@@ -332,10 +530,141 @@ index cded08a7..b7dbfe95 100644
  				pLargeFont->DrawAligned(&pBitmapInt, wrappedX, landZone.m_Y - 32, str, GUIFont::Centre);
  			}
  		}
+diff --git a/Source/Activities/GibEditor.cpp b/Source/Activities/GibEditor.cpp
+index 16fc69c4..3033f79c 100644
+--- a/Source/Activities/GibEditor.cpp
++++ b/Source/Activities/GibEditor.cpp
+@@ -60,7 +60,7 @@ int GibEditor::Create(const GibEditor& reference) {
+ 		return -1;
+ 
+ 	if (m_Description.empty())
+-		m_Description = "Edit how Movable Objects break apart into smaller pieces.";
++		m_Description = "\206\236\243e\244\237\247\262, \241a\241 o\227\257e\241\247\261 pa\236\230a\242\237\230a\264\247c\265 \244a \241\266c\241\237.";
+ 
+ 	return 0;
+ }
+@@ -216,7 +216,7 @@ void GibEditor::Update() {
+ 
+ 		// We haven't detonated yet
+ 		if (m_pTestingObject) {
+-			g_FrameMan.SetScreenText("Click to test gib the object!", 0, 333);
++			g_FrameMan.SetScreenText("\216e\242\241\244\237, \254\247o\227\261 \245po\230ep\237\247\262 pa\236p\266\255e\244\237e!", 0, 333);
+ 
+ 			// Detonate on command!
+ 			if (m_PlayerController[0].IsState(PRESS_PRIMARY) || m_PlayerController[0].IsState(PRESS_SECONDARY) || m_PlayerController[0].IsState(PRESS_FACEBUTTON)) {
+@@ -230,7 +230,7 @@ void GibEditor::Update() {
+ 		}
+ 		// Test has blown up, now waiting for user to finish watching the pieces fly
+ 		else {
+-			g_FrameMan.SetScreenText("Click again to go back to editing...");
++			g_FrameMan.SetScreenText("\216e\242\241\244\237 e\256e pa\236, \254\247o\227\261 \230ep\244\266\247\262c\265...");
+ 
+ 			if (m_PlayerController[0].IsState(PRESS_PRIMARY) || m_PlayerController[0].IsState(PRESS_SECONDARY) || m_PlayerController[0].IsState(PRESS_FACEBUTTON)) {
+ 				// Clear out the terrain after a few tests
+@@ -573,7 +573,7 @@ bool GibEditor::SaveObject(const std::string& saveAsName, bool forceOverwrite) {
+ 	std::string objectSavePath = newDataDir + "/" + saveAsName + ".ini";
+ 
+ 	if (!System::PathExistsCaseSensitive(newDataDir) && !System::MakeDirectory(newDataDir)) {
+-		RTEError::ShowMessageBox("Failed to create NewData directory in:\n\n" + dataModuleFullPath + "\n\nTHE EDITED OBJECT PRESET WAS NOT SAVED!!!");
++		RTEError::ShowMessageBox("Failed to create NewData directory in:\n\n" + dataModuleFullPath + "\n\n\206\205MEHEHH\220\207 O\200\217EKT HE COXPAHEH!!!");
+ 		return false;
+ 	}
+ 
+@@ -583,7 +583,7 @@ bool GibEditor::SaveObject(const std::string& saveAsName, bool forceOverwrite) {
+ 		// Show the overwrite dialog only when actually overwriting a saved ini in NewData or forcing an overwrite.
+ 		if (!System::PathExistsCaseSensitive(objectSavePath) || forceOverwrite) {
+ 			if (Writer objectWriter(objectSavePath, false); !objectWriter.WriterOK()) {
+-				RTEError::ShowMessageBox("Failed to create Writer to path:\n\n" + objectSavePath + "\n\nTHE EDITED OBJECT PRESET WAS NOT SAVED!!!");
++				RTEError::ShowMessageBox("Failed to create Writer to path:\n\n" + objectSavePath + "\n\n\206\205MEHEHH\220\207 O\200\217EKT HE COXPAHEH!!!");
+ 			} else {
+ 				std::string addObjectType;
+ 				switch (m_pEditedObject->GetMOType()) {
+@@ -702,16 +702,16 @@ void GibEditor::UpdateNewDialog() {
+ 
+ void GibEditor::UpdateLoadDialog() {
+ 	if (m_pObjectToLoad)
+-		dynamic_cast<GUILabel*>(m_pGUIController->GetControl("LoadNameLabel"))->SetText("Load object named " + m_pObjectToLoad->GetPresetName() + "?");
++		dynamic_cast<GUILabel*>(m_pGUIController->GetControl("LoadNameLabel"))->SetText("\205a\232p\266\236\237\247\262 o\227\257e\241\247 " + m_pObjectToLoad->GetPresetName() + "?");
+ }
+ 
+ void GibEditor::UpdateSaveDialog() {
+ 	if (!m_pEditedObject)
+ 		return;
+ 
+-	m_pSaveNameBox->SetText((m_pEditedObject->GetPresetName() == "None" || !m_HasEverBeenSaved) ? "New Object" : m_pEditedObject->GetPresetName());
++	m_pSaveNameBox->SetText((m_pEditedObject->GetPresetName() == "None" || !m_HasEverBeenSaved) ? "Ho\230\261\240 o\227\257e\241\247" : m_pEditedObject->GetPresetName());
+ 	// TODO: Really?
+-	m_pSaveModuleLabel->SetText("Will save in " + g_PresetMan.GetDataModule(m_ModuleSpaceID)->GetFileName() + "/NewData/");
++	m_pSaveModuleLabel->SetText("Coxpa\244e\244\237e \254epe\236 " + g_PresetMan.GetDataModule(m_ModuleSpaceID)->GetFileName() + "/NewData/");
+ }
+ 
+ void GibEditor::UpdateChangesDialog() {
+@@ -719,10 +719,10 @@ void GibEditor::UpdateChangesDialog() {
+ 		return;
+ 
+ 	if (m_HasEverBeenSaved) {
+-		dynamic_cast<GUILabel*>(m_pGUIController->GetControl("ChangesExpLabel"))->SetText("Do you want to save your changes to:");
++		dynamic_cast<GUILabel*>(m_pGUIController->GetControl("ChangesExpLabel"))->SetText("Coxpa\244\237\247\262 \237\236\243e\244e\244\237\265 \230:");
+ 		m_pChangesNameLabel->SetText(g_PresetMan.GetDataModule(m_ModuleSpaceID)->GetFileName() + "/NewData/" + m_pEditedObject->GetPresetName() + ".ini");
+ 	} else {
+-		dynamic_cast<GUILabel*>(m_pGUIController->GetControl("ChangesExpLabel"))->SetText("Save your new Object first?");
++		dynamic_cast<GUILabel*>(m_pGUIController->GetControl("ChangesExpLabel"))->SetText("C\244a\254a\242a coxpa\244\237\247\262 \244o\230\261\240 o\227\257e\241\247?");
+ 		m_pChangesNameLabel->SetText("");
+ 	}
+ }
+diff --git a/Source/Activities/MultiplayerGame.cpp b/Source/Activities/MultiplayerGame.cpp
+index 88c39d95..6934b183 100644
+--- a/Source/Activities/MultiplayerGame.cpp
++++ b/Source/Activities/MultiplayerGame.cpp
+@@ -77,7 +77,7 @@ int MultiplayerGame::Create(const MultiplayerGame& reference) {
+ 		return -1;
+ 
+ 	if (m_Description.empty())
+-		m_Description = "Edit this Scene, including placement of all terrain objects and movable objects, AI blueprints, etc.";
++		m_Description = "\206\236\243e\244\237\247\262 \241ap\247\266: o\227\257e\241\247\261 \243ec\247\244oc\247\237, \245pe\233\243e\247\261, \254ep\247e\235\237 \206\206 \237 \247a\241 \233a\242ee.";
+ 
+ 	return 0;
+ }
 diff --git a/Source/Activities/MultiplayerServerLobby.cpp b/Source/Activities/MultiplayerServerLobby.cpp
-index cab27590..ee9058b7 100644
+index cab27590..c3569775 100644
 --- a/Source/Activities/MultiplayerServerLobby.cpp
 +++ b/Source/Activities/MultiplayerServerLobby.cpp
+@@ -108,7 +108,7 @@ int MultiplayerServerLobby::Create(const MultiplayerServerLobby& reference) {
+ 		return -1;
+ 
+ 	if (m_Description.empty())
+-		m_Description = "Edit this Scene, including placement of all terrain objects and movable objects, AI blueprints, etc.";
++		m_Description = "\206\236\243e\244\237\247\262 \241ap\247\266: o\227\257e\241\247\261 \243ec\247\244oc\247\237, \245pe\233\243e\247\261, \254ep\247e\235\237 \206\206 \237 \247a\241 \233a\242ee.";
+ 
+ 	return 0;
+ }
+@@ -145,7 +145,7 @@ int MultiplayerServerLobby::Start() {
+ 	g_AudioMan.ClearMusicQueue();
+ 	g_AudioMan.StopMusic();
+ 
+-	SetPresetName("Multiplayer Lobby");
++	SetPresetName("\210o\227\227\237 \245o ce\247\237");
+ 
+ 	//////////////////////////////////////////////
+ 	// Allocate and (re)create the Editor GUI
+@@ -597,7 +597,7 @@ void MultiplayerServerLobby::UpdatePlayersBox(bool newActivity) {
+ 				                else */
+ 				if (team == TEAM_DISABLED) {
+ 					pIcon = dynamic_cast<const Icon*>(g_PresetMan.GetEntityPreset("Icon", "Disabled Team"));
+-					m_apTeamNameLabels[team]->SetText("Not Playing:");
++					m_apTeamNameLabels[team]->SetText("He \237\232pa\264\247:");
+ 				}
+ 				// Active player team
+ 				else if (pActivity->TeamActive(team)) {
+@@ -606,7 +606,7 @@ void MultiplayerServerLobby::UpdatePlayersBox(bool newActivity) {
+ 					// Revert to default if needed
+ 					if (!pIcon) {
+ 						char str[128];
+-						std::snprintf(str, sizeof(str), "Team %d Default", team + 1);
++						std::snprintf(str, sizeof(str), "Ko\243a\244\233a %d", team + 1);
+ 						pIcon = dynamic_cast<const Icon*>(g_PresetMan.GetEntityPreset("Icon", str));
+ 					}
+ 					m_apTeamNameLabels[team]->SetText(pActivity->GetTeamName(team) + ":");
 @@ -614,7 +614,7 @@ void MultiplayerServerLobby::UpdatePlayersBox(bool newActivity) {
  				// Disabled/unplayable teams
  				else {
@@ -345,6 +674,95 @@ index cab27590..ee9058b7 100644
  				}
  
  				// Finally set whatever Icon we came up with
+@@ -690,9 +690,9 @@ void MultiplayerServerLobby::UpdatePlayersBox(bool newActivity) {
+ 		int startGold = m_pGoldSlider->GetValue();
+ 		startGold = startGold - startGold % 500;
+ 		if (m_pGoldSlider->GetValue() == m_pGoldSlider->GetMaximum())
+-			std::snprintf(str, sizeof(str), "Starting Gold: %c Infinite", -58);
++			std::snprintf(str, sizeof(str), "\205o\242o\247o \244a c\247ap\247e: %c \200ec\241o\244e\254\244o", -58);
+ 		else
+-			std::snprintf(str, sizeof(str), "Starting Gold: %c %d oz", -58, startGold);
++			std::snprintf(str, sizeof(str), "\205o\242o\247o \244a c\247ap\247e: %c %d oz", -58, startGold);
+ 		m_pGoldLabel->SetText(str);
+ 
+ 		// Set skill labels
+diff --git a/Source/Activities/SceneEditor.cpp b/Source/Activities/SceneEditor.cpp
+index 6680766a..3f4b7243 100644
+--- a/Source/Activities/SceneEditor.cpp
++++ b/Source/Activities/SceneEditor.cpp
+@@ -60,7 +60,7 @@ int SceneEditor::Create(const SceneEditor& reference) {
+ 		return -1;
+ 
+ 	if (m_Description.empty())
+-		m_Description = "Edit this Scene, including placement of all terrain objects and movable objects, AI blueprints, etc.";
++		m_Description = "\206\236\243e\244\237\247\262 \241ap\247\266: o\227\257e\241\247\261 \243ec\247\244oc\247\237, \245pe\233\243e\247\261, \254ep\247e\235\237 \206\206 \237 \247a\241 \233a\242ee.";
+ 
+ 	return 0;
+ }
+@@ -463,7 +463,7 @@ void SceneEditor::Update() {
+ 			// CANCEL button pressed; exit any active dialog box
+ 
+ 			if (anEvent.GetControl() == m_pNewCancel || anEvent.GetControl() == m_pLoadCancel || anEvent.GetControl() == m_pSaveCancel) {
+-				// Don't allow canceling out of diags if we're still in the special "Editor Scene", don't allow users to edit it!
++				// Don't allow canceling out of diags if we're still in the special "Pe\233a\241\247op \241ap\247\261", don't allow users to edit it!
+ 				// Just exit the whole editor into the main menu
+ 				if (g_SceneMan.GetScene()->GetPresetName() == "Editor Scene") {
+ 					g_ActivityMan.PauseActivity();
+@@ -621,14 +621,14 @@ void SceneEditor::UpdateNewDialog() {
+ 
+ 	// Get the list of all read in MID background layers
+ 	bgList.clear();
+-	g_PresetMan.GetAllOfGroupInModuleSpace(bgList, "Mid Backdrops", "SLBackground", selectedModuleID);
++	g_PresetMan.GetAllOfGroupInModuleSpace(bgList, "Cpe\233\244\237\240 \250o\244", "SLBackground", selectedModuleID);
+ 	// Go through the list and add their names to the combo box
+ 	for (std::list<Entity*>::iterator itr = bgList.begin(); itr != bgList.end(); ++itr)
+ 		m_pNewBG2Combo->AddItem((*itr)->GetPresetName());
+ 
+ 	// Get the list of all read in FAR background layers
+ 	bgList.clear();
+-	g_PresetMan.GetAllOfGroupInModuleSpace(bgList, "Far Backdrops", "SLBackground", selectedModuleID);
++	g_PresetMan.GetAllOfGroupInModuleSpace(bgList, "\202a\242\262\244\237\240 \250o\244", "SLBackground", selectedModuleID);
+ 	// Go through the list and add their names to the combo box
+ 	for (std::list<Entity*>::iterator itr = bgList.begin(); itr != bgList.end(); ++itr)
+ 		m_pNewBG3Combo->AddItem((*itr)->GetPresetName());
+@@ -651,7 +651,7 @@ void SceneEditor::UpdateLoadDialog() {
+ 	for (std::list<Entity*>::iterator itr = sceneList.begin(); itr != sceneList.end(); ++itr) {
+ 		Scene* pScene = dynamic_cast<Scene*>(*itr);
+ 		if (pScene)
+-			// Don't add the special "Editor Scene" or metascenes, users shouldn't be messing with them
++			// Don't add the special "Pe\233a\241\247op \241ap\247\261" or metascenes, users shouldn't be messing with them
+ 			if (pScene->GetPresetName() != "Editor Scene" && !pScene->IsMetagameInternal() && !pScene->IsSavedGameInternal() && (pScene->GetMetasceneParent() == "" || g_SettingsMan.ShowMetascenes()))
+ 				m_pLoadNameCombo->AddItem(pScene->GetPresetName());
+ 	}
+@@ -661,23 +661,23 @@ void SceneEditor::UpdateLoadDialog() {
+ }
+ 
+ void SceneEditor::UpdateSaveDialog() {
+-	m_pSaveNameBox->SetText((g_SceneMan.GetScene()->GetPresetName() == "None" || !m_HasEverBeenSaved) ? "New Scene" : g_SceneMan.GetScene()->GetPresetName());
++	m_pSaveNameBox->SetText((g_SceneMan.GetScene()->GetPresetName() == "None" || !m_HasEverBeenSaved) ? "Ho\230a\265 \241ap\247a" : g_SceneMan.GetScene()->GetPresetName());
+ 
+ 	if (g_PresetMan.GetDataModule(m_ModuleSpaceID)->GetFileName() == c_UserScenesModuleName)
+-		m_pSaveModuleLabel->SetText("Will save in " + g_PresetMan.GetDataModule(m_ModuleSpaceID)->GetFileName() + "/");
++		m_pSaveModuleLabel->SetText("Coxpa\244e\244\237e \254epe\236 " + g_PresetMan.GetDataModule(m_ModuleSpaceID)->GetFileName() + "/");
+ 	else
+-		m_pSaveModuleLabel->SetText("Will save in " + g_PresetMan.GetDataModule(m_ModuleSpaceID)->GetFileName() + "/Scenes");
++		m_pSaveModuleLabel->SetText("Coxpa\244e\244\237e \254epe\236 " + g_PresetMan.GetDataModule(m_ModuleSpaceID)->GetFileName() + "/Scenes");
+ }
+ 
+ void SceneEditor::UpdateChangesDialog() {
+ 	if (m_HasEverBeenSaved) {
+-		dynamic_cast<GUILabel*>(m_pGUIController->GetControl("ChangesExpLabel"))->SetText("Do you want to save your changes to:");
++		dynamic_cast<GUILabel*>(m_pGUIController->GetControl("ChangesExpLabel"))->SetText("Coxpa\244\237\247\262 \237\236\243e\244e\244\237\265 \230:");
+ 		if (g_PresetMan.GetDataModule(m_ModuleSpaceID)->GetFileName() == c_UserScenesModuleName)
+ 			m_pChangesNameLabel->SetText(g_PresetMan.GetDataModule(m_ModuleSpaceID)->GetFileName() + "/" + g_SceneMan.GetScene()->GetPresetName());
+ 		else
+ 			m_pChangesNameLabel->SetText(g_PresetMan.GetDataModule(m_ModuleSpaceID)->GetFileName() + "/Scenes/" + g_SceneMan.GetScene()->GetPresetName());
+ 	} else {
+-		dynamic_cast<GUILabel*>(m_pGUIController->GetControl("ChangesExpLabel"))->SetText("Save your new Scene first?");
++		dynamic_cast<GUILabel*>(m_pGUIController->GetControl("ChangesExpLabel"))->SetText("C\244a\254a\242a coxpa\244\237\247\262 \244o\230\266\264 \241ap\247\266?");
+ 		m_pChangesNameLabel->SetText("");
+ 	}
+ }
 diff --git a/Source/Entities/ACrab.cpp b/Source/Entities/ACrab.cpp
 index ced2e9d2..4ecfae92 100644
 --- a/Source/Entities/ACrab.cpp
@@ -368,10 +786,15 @@ index ced2e9d2..4ecfae92 100644
  			} else {
  				pieSlice->SetDescription(m_pTurret ? "No Weapons" : "No Turret");
 diff --git a/Source/Entities/AHuman.cpp b/Source/Entities/AHuman.cpp
-index d0d4cfef..4d133e3d 100644
+index d0d4cfef..9c68f59b 100644
 --- a/Source/Entities/AHuman.cpp
 +++ b/Source/Entities/AHuman.cpp
-@@ -2635,10 +2635,10 @@ void AHuman::DrawHUD(BITMAP* pTargetBitmap, const Vector& targetPos, int whichSc
+@@ -1,3 +1,4 @@
++#include "RussianText.h"
+ #include "AHuman.h"
+ 
+ #include "AtomGroup.h"
+@@ -2635,10 +2636,10 @@ void AHuman::DrawHUD(BITMAP* pTargetBitmap, const Vector& targetPos, int whichSc
  				str[0] = -56;
  				str[1] = 0;
  
@@ -384,7 +807,7 @@ index d0d4cfef..4d133e3d 100644
  						int barColorIndex = 77;
  						if (!fgHeldFirearm->GetSupportAvailable()) {
  							float reloadMultiplier = fgHeldFirearm->GetOneHandedReloadTimeMultiplier();
-@@ -2667,7 +2667,7 @@ void AHuman::DrawHUD(BITMAP* pTargetBitmap, const Vector& targetPos, int whichSc
+@@ -2667,7 +2668,7 @@ void AHuman::DrawHUD(BITMAP* pTargetBitmap, const Vector& targetPos, int whichSc
  				std::string bgWeaponString;
  				if (bgHeldFirearm) {
  					if (bgHeldFirearm->IsReloading()) {
@@ -393,16 +816,25 @@ index d0d4cfef..4d133e3d 100644
  						int barColorIndex = 77;
  						if (!bgHeldFirearm->GetSupportAvailable()) {
  							float reloadMultiplier = bgHeldFirearm->GetOneHandedReloadTimeMultiplier();
-@@ -2702,7 +2702,7 @@ void AHuman::DrawHUD(BITMAP* pTargetBitmap, const Vector& targetPos, int whichSc
+@@ -2702,7 +2703,7 @@ void AHuman::DrawHUD(BITMAP* pTargetBitmap, const Vector& targetPos, int whichSc
  			if (m_Controller.IsState(PIE_MENU_ACTIVE) || !m_EquipHUDTimer.IsPastRealMS(700)) {
  				HeldDevice* fgEquippedItem = GetEquippedItem();
  				HeldDevice* bgEquippedItem = GetEquippedBGItem();
 -				std::string equippedItemsString = (fgEquippedItem ? fgEquippedItem->GetPresetName() : "EMPTY") + (bgEquippedItem ? " | " + bgEquippedItem->GetPresetName() : "");
-+				std::string equippedItemsString = (fgEquippedItem ? fgEquippedItem->GetPresetName() : "\211\226CTO") + (bgEquippedItem ? " | " + bgEquippedItem->GetPresetName() : "");
++				std::string equippedItemsString = (fgEquippedItem ? RussianText(fgEquippedItem->GetPresetName()) : "\211\226CTO") + (bgEquippedItem ? " | " + RussianText(bgEquippedItem->GetPresetName()) : "");
  				pSmallFont->DrawAligned(&allegroBitmap, drawPos.GetFloorIntX() + 1, drawPos.GetFloorIntY() + m_HUDStack + 3, equippedItemsString, GUIFont::Centre);
  				m_HUDStack -= 9;
  			}
-@@ -2791,7 +2791,7 @@ int AHuman::WhilePieMenuOpenListener(const PieMenu* pieMenu) {
+@@ -2753,7 +2754,7 @@ void AHuman::DrawHUD(BITMAP* pTargetBitmap, const Vector& targetPos, int whichSc
+ 
+ 		// Pickup GUI
+ 		if (!m_Controller.IsState(PIE_MENU_ACTIVE) && m_pItemInReach) {
+-			std::snprintf(str, sizeof(str), " %c %s", -49, m_pItemInReach->GetPresetName().c_str());
++			std::snprintf(str, sizeof(str), " %c %s", -49, RussianText(m_pItemInReach->GetPresetName()).c_str());
+ 			pSmallFont->DrawAligned(&allegroBitmap, drawPos.GetFloorIntX(), drawPos.GetFloorIntY() + m_HUDStack + 3, str, GUIFont::Centre);
+ 			m_HUDStack -= 9;
+ 		}
+@@ -2791,7 +2792,7 @@ int AHuman::WhilePieMenuOpenListener(const PieMenu* pieMenu) {
  				if (pieSlice->GetType() == PieSliceType::Pickup) {
  					if (m_pFGArm || (m_pBGArm && m_pItemInReach->IsOneHanded())) {
  						pieSlice->SetEnabled(m_Status != INACTIVE);
@@ -411,7 +843,7 @@ index d0d4cfef..4d133e3d 100644
  					} else {
  						pieSlice->SetEnabled(false);
  						pieSlice->SetDescription("No Arm");
-@@ -2801,44 +2801,44 @@ int AHuman::WhilePieMenuOpenListener(const PieMenu* pieMenu) {
+@@ -2801,44 +2802,44 @@ int AHuman::WhilePieMenuOpenListener(const PieMenu* pieMenu) {
  					const HeldDevice* bgHeldDevice = dynamic_cast<const HeldDevice*>(GetEquippedBGItem());
  					if (fgHeldDevice || bgHeldDevice) {
  						pieSlice->SetEnabled(m_Status != INACTIVE && ((fgHeldDevice && !fgHeldDevice->IsFull()) || (bgHeldDevice && !bgHeldDevice->IsFull())));
@@ -466,7 +898,7 @@ index d0d4cfef..4d133e3d 100644
  				break;
  		}
 diff --git a/Source/Entities/Activity.cpp b/Source/Entities/Activity.cpp
-index 6cd72ea0..afedb4c7 100644
+index 6cd72ea0..893560f0 100644
 --- a/Source/Entities/Activity.cpp
 +++ b/Source/Entities/Activity.cpp
 @@ -627,29 +627,29 @@ bool Activity::IsOtherPlayerBrain(Actor* actor, int player) const {
@@ -516,7 +948,8 @@ index 6cd72ea0..afedb4c7 100644
 -	std::string craftText = "Returned craft";
 +	std::string craftText = "Kopa\227\242\262 \230ep\244\266\242c\265";
  	if (!orbitedCraft->IsInventoryEmpty()) {
- 		craftText += " + cargo";
+-		craftText += " + cargo";
++		craftText += " + \232p\266\236";
  	}
  	if (totalValue > 0.0F) {
  		m_TeamFunds[orbitedCraftTeam] += totalValue;
@@ -525,6 +958,19 @@ index 6cd72ea0..afedb4c7 100644
  	}
  	for (int player = Players::PlayerOne; player < Players::MaxPlayerCount; ++player) {
  		if (m_IsActive[player]) {
+diff --git a/Source/Entities/SceneObject.cpp b/Source/Entities/SceneObject.cpp
+index ff7a6047..ee067a9f 100644
+--- a/Source/Entities/SceneObject.cpp
++++ b/Source/Entities/SceneObject.cpp
+@@ -228,7 +228,7 @@ std::string SceneObject::GetGoldValueString(int nativeModule, float foreignMult,
+ 		// Just show number since adding oz at the end takes up too much space
+ 		std::snprintf(returnString, sizeof(returnString), "%.0f", subjValue);
+ 	} else
+-		return "FREE";
++		return "\202APOM";
+ 
+ 	return returnString;
+ }
 diff --git a/Source/GUI/GUIFont.cpp b/Source/GUI/GUIFont.cpp
 index 717afd4e..1d069cf3 100644
 --- a/Source/GUI/GUIFont.cpp
@@ -576,10 +1022,10 @@ index 717afd4e..1d069cf3 100644
  	}
 diff --git a/Source/GUI/RussianText.h b/Source/GUI/RussianText.h
 new file mode 100644
-index 00000000..ad810ac6
+index 00000000..b532f966
 --- /dev/null
 +++ b/Source/GUI/RussianText.h
-@@ -0,0 +1,759 @@
+@@ -0,0 +1,1749 @@
 +#pragma once
 +
 +// Russian translation of the text the game draws. Only the drawing code uses this,
@@ -591,7 +1037,7 @@ index 00000000..ad810ac6
 +
 +namespace RTE {
 +	inline std::string RussianText(const std::string& text) {
-+		static const std::unordered_map<std::string, std::string> words = {
++		static const char* const table[][2] = {
 +		{"Tutorial Mission", "O\227\266\254e\244\237e"},
 +		{"Skirmish Defense", "O\227opo\244a \230 c\247\261\254\241e"},
 +		{"Brain vs Brain", "Mo\236\232 \245po\247\237\230 \243o\236\232a"},
@@ -1088,7 +1534,7 @@ index 00000000..ad810ac6
 +		{"Mega Crab", "Me\232a\241pa\227"},
 +		{"Use", "\211p\237\243e\244\237\247\262"},
 +		{"Presets", "Ha\227op\261"},
-+		{"Save", "Coxpa\244\237\247\262"},
++		{"Save", "Coxp."},
 +		{"Load", "\205a\232p\266\236\237\247\262"},
 +		{"Reset", "C\227poc"},
 +		{"None", "He\247"},
@@ -1217,6 +1663,989 @@ index 00000000..ad810ac6
 +		{"Show tooltips", "\211o\241a\236\261\230a\247\262 \245o\233c\241a\236\241\237"},
 +		{"Ko\243a\244\233a", "Ko\243."},
 +		{"\214e\242o\230e\241", "\206\232po\241"},
++		{"Rocklet", "Pa\241e\247\241a"},
++		{"Protect!", "\205a\256\237\256a\240!"},
++		{"Destroy!", "\226\244\237\254\247o\235\262!"},
++		{"\226\247\237\242\237\247\261", "C\244ac\247\237"},
++		{"Find Path", "\211o\237c\241 \245\266\247\262"},
++		{"Drone MG", "\202po\244 \245\266\242e\243e\247"},
++		{"Drone Turret", "\202po\244 \247\266pe\242\262"},
++		{"AI Box Top", "\206\206 \265\256\237\241 \230epx"},
++		{"AI Box", "\206\206 \265\256\237\241"},
++		{"Medic Drone Top", "Me\233\237\241 \233po\244 \230epx"},
++		{"Small Turret TradeStar", "Ma\242\261\240 \247\266pe\242\262 TradeStar"},
++		{"TradeStar Small Turret Turret", "TradeStar \243a\242\261\240 \247\266pe\242\262 \247\266pe\242\262"},
++		{"TradeStar Small Turret Ceiling Turret", "TradeStar \243a\242\261\240 \247\266pe\242\262 \245o\247o\242o\241 \247\266pe\242\262"},
++		{"Dropship Hatch A Left", "Kopa\227\242\262 \242\264\241 A \242e\230\261\240"},
++		{"Dropship Hatch A Right", "Kopa\227\242\262 \242\264\241 A \245pa\230\261\240"},
++		{"Constructor Tile 1", "C\247po\237\247e\242\262 \245\242\237\247\241a 1"},
++		{"Constructor Tile 2", "C\247po\237\247e\242\262 \245\242\237\247\241a 2"},
++		{"Constructor Tile 3", "C\247po\237\247e\242\262 \245\242\237\247\241a 3"},
++		{"Constructor Tile 4", "C\247po\237\247e\242\262 \245\242\237\247\241a 4"},
++		{"Constructor Tile 5", "C\247po\237\247e\242\262 \245\242\237\247\241a 5"},
++		{"Constructor Tile 6", "C\247po\237\247e\242\262 \245\242\237\247\241a 6"},
++		{"Constructor Tile 7", "C\247po\237\247e\242\262 \245\242\237\247\241a 7"},
++		{"Constructor Tile 8", "C\247po\237\247e\242\262 \245\242\237\247\241a 8"},
++		{"Constructor Tile 9", "C\247po\237\247e\242\262 \245\242\237\247\241a 9"},
++		{"Constructor Tile 10", "C\247po\237\247e\242\262 \245\242\237\247\241a 10"},
++		{"Constructor Tile 11", "C\247po\237\247e\242\262 \245\242\237\247\241a 11"},
++		{"Constructor Tile 12", "C\247po\237\247e\242\262 \245\242\237\247\241a 12"},
++		{"Constructor Tile 13", "C\247po\237\247e\242\262 \245\242\237\247\241a 13"},
++		{"Constructor Tile 14", "C\247po\237\247e\242\262 \245\242\237\247\241a 14"},
++		{"Constructor Tile 15", "C\247po\237\247e\242\262 \245\242\237\247\241a 15"},
++		{"Constructor Tile 16", "C\247po\237\247e\242\262 \245\242\237\247\241a 16"},
++		{"Constructor Border Tile 1", "C\247po\237\247e\242\262 \241po\243\241a \245\242\237\247\241a 1"},
++		{"Constructor Border Tile 2", "C\247po\237\247e\242\262 \241po\243\241a \245\242\237\247\241a 2"},
++		{"Constructor Border Tile 3", "C\247po\237\247e\242\262 \241po\243\241a \245\242\237\247\241a 3"},
++		{"Constructor Border Tile 4", "C\247po\237\247e\242\262 \241po\243\241a \245\242\237\247\241a 4"},
++		{"Generic 3x3", "O\227\261\254\244\261\240 3x3"},
++		{"Generic 6x4", "O\227\261\254\244\261\240 6x4"},
++		{"Corridor 3x1", "Kop\237\233op 3x1"},
++		{"Corridor Wide 3x2", "Kop\237\233op \255\237po\241\237\240 3x2"},
++		{"T-Intersection Up Wide 3x2", "T-pa\236\230\237\242\241a \230\230epx \255\237po\241\237\240 3x2"},
++		{"T-Intersection Down Wide 3x2", "T-pa\236\230\237\242\241a \230\244\237\236 \255\237po\241\237\240 3x2"},
++		{"Small T-Intersection Up Wide 3x1", "Ma\242\261\240 T-pa\236\230\237\242\241a \230\230epx \255\237po\241\237\240 3x1"},
++		{"Small T-Intersection Up Wide 3x2", "Ma\242\261\240 T-pa\236\230\237\242\241a \230\230epx \255\237po\241\237\240 3x2"},
++		{"U-Turn Left 2x3", "U-\245o\230opo\247 \242e\230\261\240 2x3"},
++		{"U-Turn Right 2x3", "U-\245o\230opo\247 \245pa\230\261\240 2x3"},
++		{"Shaft 1x3", "\215ax\247a 1x3"},
++		{"Shaft 2x3", "\215ax\247a 2x3"},
++		{"Shaft 2x1", "\215ax\247a 2x1"},
++		{"Room 3x2", "Ko\243\244a\247a 3x2"},
++		{"Room 5x2", "Ko\243\244a\247a 5x2"},
++		{"Room Up 3x2", "Ko\243\244a\247a \230\230epx 3x2"},
++		{"Room Up 5x2", "Ko\243\244a\247a \230\230epx 5x2"},
++		{"Room Upper-Left Bottom-Right 5x2", "Ko\243\244a\247a \230epx\244\237\240-\242e\230\261\240 \244\237\235\244\237\240-\245pa\230\261\240 5x2"},
++		{"Room Upper-Right Bottom-Left 5x2", "Ko\243\244a\247a \230epx\244\237\240-\245pa\230\261\240 \244\237\235\244\237\240-\242e\230\261\240 5x2"},
++		{"Room Upper-Left Bottom-Right 2x2", "Ko\243\244a\247a \230epx\244\237\240-\242e\230\261\240 \244\237\235\244\237\240-\245pa\230\261\240 2x2"},
++		{"Room Upper-Right Bottom-Left 2x2", "Ko\243\244a\247a \230epx\244\237\240-\245pa\230\261\240 \244\237\235\244\237\240-\242e\230\261\240 2x2"},
++		{"Tower 2x3", "\200a\255\244\265 2x3"},
++		{"Pillbox 3x2", "\202o\247 3x2"},
++		{"Dead End Left 2x2", "T\266\245\237\241 \241o\244e\252 \242e\230\261\240 2x2"},
++		{"Dead End Right 2x2", "T\266\245\237\241 \241o\244e\252 \245pa\230\261\240 2x2"},
++		{"Dead End Left 2x1", "T\266\245\237\241 \241o\244e\252 \242e\230\261\240 2x1"},
++		{"Dead End Right 2x1", "T\266\245\237\241 \241o\244e\252 \245pa\230\261\240 2x1"},
++		{"Dead End Left Wide 2x2", "T\266\245\237\241 \241o\244e\252 \242e\230\261\240 \255\237po\241\237\240 2x2"},
++		{"Dead End Right Wide 2x2", "T\266\245\237\241 \241o\244e\252 \245pa\230\261\240 \255\237po\241\237\240 2x2"},
++		{"Dead End Left Wide 3x2", "T\266\245\237\241 \241o\244e\252 \242e\230\261\240 \255\237po\241\237\240 3x2"},
++		{"Dead End Right Wide 3x2", "T\266\245\237\241 \241o\244e\252 \245pa\230\261\240 \255\237po\241\237\240 3x2"},
++		{"Dead End Left Wide 4x2", "T\266\245\237\241 \241o\244e\252 \242e\230\261\240 \255\237po\241\237\240 4x2"},
++		{"Dead End Right Wide 4x2", "T\266\245\237\241 \241o\244e\252 \245pa\230\261\240 \255\237po\241\237\240 4x2"},
++		{"Cross 1xUp-Wide 2xDn 5x2", "\211epe\241pec\247o\241 1\230\230epx-\255\237po\241\237\240 2\230\244\237\236 5x2"},
++		{"Cross 2xUp 5x2", "\211epe\241pec\247o\241 2\230\230epx 5x2"},
++		{"Cross 2xDn 5x2", "\211epe\241pec\247o\241 2\230\244\237\236 5x2"},
++		{"Cross 1xUp-Wide 5x2", "\211epe\241pec\247o\241 1\230\230epx-\255\237po\241\237\240 5x2"},
++		{"Cross 2xUp 1xDn-Wide 5x2", "\211epe\241pec\247o\241 2\230\230epx 1\230\244\237\236-\255\237po\241\237\240 5x2"},
++		{"Cross 1xDn-Wide 5x2", "\211epe\241pec\247o\241 1\230\244\237\236-\255\237po\241\237\240 5x2"},
++		{"Cross 1xUp-Wide 5x3", "\211epe\241pec\247o\241 1\230\230epx-\255\237po\241\237\240 5x3"},
++		{"Cross 1xDn-Wide 5x3", "\211epe\241pec\247o\241 1\230\244\237\236-\255\237po\241\237\240 5x3"},
++		{"Cross 2xUp 1xDn-Wide 5x3", "\211epe\241pec\247o\241 2\230\230epx 1\230\244\237\236-\255\237po\241\237\240 5x3"},
++		{"Cross 1xUp-Wide 2xDn 5x3", "\211epe\241pec\247o\241 1\230\230epx-\255\237po\241\237\240 2\230\244\237\236 5x3"},
++		{"Roof 2x2", "Kp\261\255a 2x2"},
++		{"Roof 1xDn 3x2", "Kp\261\255a 1\230\244\237\236 3x2"},
++		{"Roof 1xDn-Wide 3x2", "Kp\261\255a 1\230\244\237\236-\255\237po\241\237\240 3x2"},
++		{"Roof 2xDn 5x2", "Kp\261\255a 2\230\244\237\236 5x2"},
++		{"Roof 1xDn-Wide 5x2", "Kp\261\255a 1\230\244\237\236-\255\237po\241\237\240 5x2"},
++		{"Entrance Up-Wide 3x2", "Bxo\233 \230\230epx-\255\237po\241\237\240 3x2"},
++		{"Entrance Up 3x2", "Bxo\233 \230\230epx 3x2"},
++		{"Entrance 3x3", "Bxo\233 3x3"},
++		{"Dropship Bay Up 3x2", "Kopa\227\242\262 o\247ce\241 \230\230epx 3x2"},
++		{"Dropship Bay Up 5x2", "Kopa\227\242\262 o\247ce\241 \230\230epx 5x2"},
++		{"Entrance Right 2x2", "Bxo\233 \245pa\230\261\240 2x2"},
++		{"Entrance Left 2x2", "Bxo\233 \242e\230\261\240 2x2"},
++		{"Window Right 2x2", "O\241\244o \245pa\230\261\240 2x2"},
++		{"Window Left 2x2", "O\241\244o \242e\230\261\240 2x2"},
++		{"Brain Chamber Left 2x2", "Mo\236\232a \241a\243epa \242e\230\261\240 2x2"},
++		{"Brain Chamber Right 2x2", "Mo\236\232a \241a\243epa \245pa\230\261\240 2x2"},
++		{"Brain Hideout 2x2", "Mo\236\232a \266\241p\261\247\237e 2x2"},
++		{"Brain Hideout Middle 3x2", "Mo\236\232a \266\241p\261\247\237e cpe\233\244\237\240 3x2"},
++		{"Brain Chamber Left 2x2 - 1", "Mo\236\232a \241a\243epa \242e\230\261\240 2x2 - 1"},
++		{"Brain Chamber Left 2x2 - 2", "Mo\236\232a \241a\243epa \242e\230\261\240 2x2 - 2"},
++		{"Brain Chamber Right 2x2 - 1", "Mo\236\232a \241a\243epa \245pa\230\261\240 2x2 - 1"},
++		{"Brain Chamber Right 2x2 - 2", "Mo\236\232a \241a\243epa \245pa\230\261\240 2x2 - 2"},
++		{"Brain Hideout 2x2 - 1", "Mo\236\232a \266\241p\261\247\237e 2x2 - 1"},
++		{"Brain Hideout 2x2 - 2", "Mo\236\232a \266\241p\261\247\237e 2x2 - 2"},
++		{"Brain Hideout 2x2 - 3", "Mo\236\232a \266\241p\261\247\237e 2x2 - 3"},
++		{"Brain Hideout 2x2 - 4", "Mo\236\232a \266\241p\261\247\237e 2x2 - 4"},
++		{"Brain Hideout Middle 3x2 - 1", "Mo\236\232a \266\241p\261\247\237e cpe\233\244\237\240 3x2 - 1"},
++		{"Brain Hideout Middle 3x2 - 2", "Mo\236\232a \266\241p\261\247\237e cpe\233\244\237\240 3x2 - 2"},
++		{"Corridor 3x1 - 1", "Kop\237\233op 3x1 - 1"},
++		{"Corridor 3x1 - 2", "Kop\237\233op 3x1 - 2"},
++		{"Corridor 3x1 - 3", "Kop\237\233op 3x1 - 3"},
++		{"Corridor 3x1 - 4", "Kop\237\233op 3x1 - 4"},
++		{"Corridor 3x1 - 5", "Kop\237\233op 3x1 - 5"},
++		{"Corridor 3x1 - 6", "Kop\237\233op 3x1 - 6"},
++		{"Corridor 3x1 - 7", "Kop\237\233op 3x1 - 7"},
++		{"Corridor Wide 3x2 - 1", "Kop\237\233op \255\237po\241\237\240 3x2 - 1"},
++		{"Corridor Wide 3x2 - 2", "Kop\237\233op \255\237po\241\237\240 3x2 - 2"},
++		{"Corridor Wide 3x2 - 3", "Kop\237\233op \255\237po\241\237\240 3x2 - 3"},
++		{"Corridor Wide 3x2 - 4", "Kop\237\233op \255\237po\241\237\240 3x2 - 4"},
++		{"Corridor Wide 3x2 - 5", "Kop\237\233op \255\237po\241\237\240 3x2 - 5"},
++		{"Corridor Wide 3x2 - 6", "Kop\237\233op \255\237po\241\237\240 3x2 - 6"},
++		{"Corridor Wide 3x2 - 7", "Kop\237\233op \255\237po\241\237\240 3x2 - 7"},
++		{"Corridor Wide 3x2 - 8", "Kop\237\233op \255\237po\241\237\240 3x2 - 8"},
++		{"Corridor Wide 3x2 - 9", "Kop\237\233op \255\237po\241\237\240 3x2 - 9"},
++		{"Corridor Wide 3x2 - 10", "Kop\237\233op \255\237po\241\237\240 3x2 - 10"},
++		{"Corridor Wide 3x2 - 11", "Kop\237\233op \255\237po\241\237\240 3x2 - 11"},
++		{"Corridor Wide 3x2 - 12", "Kop\237\233op \255\237po\241\237\240 3x2 - 12"},
++		{"Corridor Wide 3x2 - 13", "Kop\237\233op \255\237po\241\237\240 3x2 - 13"},
++		{"Corridor Wide 3x2 - 14", "Kop\237\233op \255\237po\241\237\240 3x2 - 14"},
++		{"Cross 1xDn-Wide 5x2 - 1", "\211epe\241pec\247o\241 1\230\244\237\236-\255\237po\241\237\240 5x2 - 1"},
++		{"Cross 1xDn-Wide 5x2 - 2", "\211epe\241pec\247o\241 1\230\244\237\236-\255\237po\241\237\240 5x2 - 2"},
++		{"Cross 1xDn-Wide 5x3 - 1", "\211epe\241pec\247o\241 1\230\244\237\236-\255\237po\241\237\240 5x3 - 1"},
++		{"Cross 1xDn-Wide 5x3 - 2", "\211epe\241pec\247o\241 1\230\244\237\236-\255\237po\241\237\240 5x3 - 2"},
++		{"Cross 1xUp-Wide 2xDn 5x2 - 1", "\211epe\241pec\247o\241 1\230\230epx-\255\237po\241\237\240 2\230\244\237\236 5x2 - 1"},
++		{"Cross 1xUp-Wide 2xDn 5x2 - 2", "\211epe\241pec\247o\241 1\230\230epx-\255\237po\241\237\240 2\230\244\237\236 5x2 - 2"},
++		{"Cross 1xUp-Wide 2xDn 5x3 - 1", "\211epe\241pec\247o\241 1\230\230epx-\255\237po\241\237\240 2\230\244\237\236 5x3 - 1"},
++		{"Cross 1xUp-Wide 2xDn 5x3 - 2", "\211epe\241pec\247o\241 1\230\230epx-\255\237po\241\237\240 2\230\244\237\236 5x3 - 2"},
++		{"Cross 1xUp-Wide 5x2 - 1", "\211epe\241pec\247o\241 1\230\230epx-\255\237po\241\237\240 5x2 - 1"},
++		{"Cross 1xUp-Wide 5x2 - 2", "\211epe\241pec\247o\241 1\230\230epx-\255\237po\241\237\240 5x2 - 2"},
++		{"Cross 1xUp-Wide 5x3 - 1", "\211epe\241pec\247o\241 1\230\230epx-\255\237po\241\237\240 5x3 - 1"},
++		{"Cross 1xUp-Wide 5x3 - 2", "\211epe\241pec\247o\241 1\230\230epx-\255\237po\241\237\240 5x3 - 2"},
++		{"Cross 1xUp-Wide 5x3 - 3", "\211epe\241pec\247o\241 1\230\230epx-\255\237po\241\237\240 5x3 - 3"},
++		{"Cross 2xDn 5x2 - 1", "\211epe\241pec\247o\241 2\230\244\237\236 5x2 - 1"},
++		{"Cross 2xDn 5x2 - 2", "\211epe\241pec\247o\241 2\230\244\237\236 5x2 - 2"},
++		{"Cross 2xDn 5x2 - 3", "\211epe\241pec\247o\241 2\230\244\237\236 5x2 - 3"},
++		{"Cross 2xUp 1xDn-Wide 5x2 - 1", "\211epe\241pec\247o\241 2\230\230epx 1\230\244\237\236-\255\237po\241\237\240 5x2 - 1"},
++		{"Cross 2xUp 1xDn-Wide 5x2 - 2", "\211epe\241pec\247o\241 2\230\230epx 1\230\244\237\236-\255\237po\241\237\240 5x2 - 2"},
++		{"Cross 2xUp 1xDn-Wide 5x3 - 1", "\211epe\241pec\247o\241 2\230\230epx 1\230\244\237\236-\255\237po\241\237\240 5x3 - 1"},
++		{"Cross 2xUp 1xDn-Wide 5x3 - 2", "\211epe\241pec\247o\241 2\230\230epx 1\230\244\237\236-\255\237po\241\237\240 5x3 - 2"},
++		{"Cross 2xUp 1xDn-Wide 5x3 - 3", "\211epe\241pec\247o\241 2\230\230epx 1\230\244\237\236-\255\237po\241\237\240 5x3 - 3"},
++		{"Cross 2xUp 1xDn-Wide 5x3 - 4", "\211epe\241pec\247o\241 2\230\230epx 1\230\244\237\236-\255\237po\241\237\240 5x3 - 4"},
++		{"Cross 2xUp 1xDn-Wide 5x3 - 5", "\211epe\241pec\247o\241 2\230\230epx 1\230\244\237\236-\255\237po\241\237\240 5x3 - 5"},
++		{"Cross 2xUp 1xDn-Wide 5x3 - 6", "\211epe\241pec\247o\241 2\230\230epx 1\230\244\237\236-\255\237po\241\237\240 5x3 - 6"},
++		{"Cross 2xUp 1xDn-Wide 5x3 - 7", "\211epe\241pec\247o\241 2\230\230epx 1\230\244\237\236-\255\237po\241\237\240 5x3 - 7"},
++		{"Cross 2xUp 1xDn-Wide 5x3 - 8", "\211epe\241pec\247o\241 2\230\230epx 1\230\244\237\236-\255\237po\241\237\240 5x3 - 8"},
++		{"Cross 2xUp 5x2 - 1", "\211epe\241pec\247o\241 2\230\230epx 5x2 - 1"},
++		{"Cross 2xUp 5x2 - 2", "\211epe\241pec\247o\241 2\230\230epx 5x2 - 2"},
++		{"Cross 2xUp 5x2 - 3", "\211epe\241pec\247o\241 2\230\230epx 5x2 - 3"},
++		{"Cross 2xUp 5x2 - 4", "\211epe\241pec\247o\241 2\230\230epx 5x2 - 4"},
++		{"Cross 2xUp 5x2 - 5", "\211epe\241pec\247o\241 2\230\230epx 5x2 - 5"},
++		{"Cross 2xUp 5x2 - 6", "\211epe\241pec\247o\241 2\230\230epx 5x2 - 6"},
++		{"Dead End Left 2x1 - 1", "T\266\245\237\241 \241o\244e\252 \242e\230\261\240 2x1 - 1"},
++		{"Dead End Left 2x1 - 2", "T\266\245\237\241 \241o\244e\252 \242e\230\261\240 2x1 - 2"},
++		{"Dead End Left 2x1 - 3", "T\266\245\237\241 \241o\244e\252 \242e\230\261\240 2x1 - 3"},
++		{"Dead End Left 2x2 - 1", "T\266\245\237\241 \241o\244e\252 \242e\230\261\240 2x2 - 1"},
++		{"Dead End Left 2x2 - 2", "T\266\245\237\241 \241o\244e\252 \242e\230\261\240 2x2 - 2"},
++		{"Dead End Left 2x2 - 3", "T\266\245\237\241 \241o\244e\252 \242e\230\261\240 2x2 - 3"},
++		{"Dead End Left 2x2 - 4", "T\266\245\237\241 \241o\244e\252 \242e\230\261\240 2x2 - 4"},
++		{"Dead End Left Wide 2x2 - 1", "T\266\245\237\241 \241o\244e\252 \242e\230\261\240 \255\237po\241\237\240 2x2 - 1"},
++		{"Dead End Left Wide 2x2 - 2", "T\266\245\237\241 \241o\244e\252 \242e\230\261\240 \255\237po\241\237\240 2x2 - 2"},
++		{"Dead End Left Wide 3x2 - 1", "T\266\245\237\241 \241o\244e\252 \242e\230\261\240 \255\237po\241\237\240 3x2 - 1"},
++		{"Dead End Left Wide 4x2 - 1", "T\266\245\237\241 \241o\244e\252 \242e\230\261\240 \255\237po\241\237\240 4x2 - 1"},
++		{"Dead End Right 2x1 - 1", "T\266\245\237\241 \241o\244e\252 \245pa\230\261\240 2x1 - 1"},
++		{"Dead End Right 2x1 - 2", "T\266\245\237\241 \241o\244e\252 \245pa\230\261\240 2x1 - 2"},
++		{"Dead End Right 2x1 - 3", "T\266\245\237\241 \241o\244e\252 \245pa\230\261\240 2x1 - 3"},
++		{"Dead End Right 2x2 - 1", "T\266\245\237\241 \241o\244e\252 \245pa\230\261\240 2x2 - 1"},
++		{"Dead End Right 2x2 - 2", "T\266\245\237\241 \241o\244e\252 \245pa\230\261\240 2x2 - 2"},
++		{"Dead End Right 2x2 - 3", "T\266\245\237\241 \241o\244e\252 \245pa\230\261\240 2x2 - 3"},
++		{"Dead End Right 2x2 - 4", "T\266\245\237\241 \241o\244e\252 \245pa\230\261\240 2x2 - 4"},
++		{"Dead End Right Wide 2x2 - 1", "T\266\245\237\241 \241o\244e\252 \245pa\230\261\240 \255\237po\241\237\240 2x2 - 1"},
++		{"Dead End Right Wide 2x2 - 2", "T\266\245\237\241 \241o\244e\252 \245pa\230\261\240 \255\237po\241\237\240 2x2 - 2"},
++		{"Dead End Right Wide 3x2 - 1", "T\266\245\237\241 \241o\244e\252 \245pa\230\261\240 \255\237po\241\237\240 3x2 - 1"},
++		{"Dead End Right Wide 4x2 - 1", "T\266\245\237\241 \241o\244e\252 \245pa\230\261\240 \255\237po\241\237\240 4x2 - 1"},
++		{"Dead End Right Wide 4x2 - 2", "T\266\245\237\241 \241o\244e\252 \245pa\230\261\240 \255\237po\241\237\240 4x2 - 2"},
++		{"Dead End Right Wide 4x2 - 3", "T\266\245\237\241 \241o\244e\252 \245pa\230\261\240 \255\237po\241\237\240 4x2 - 3"},
++		{"Dropship Bay Up 3x2 - 1", "Kopa\227\242\262 o\247ce\241 \230\230epx 3x2 - 1"},
++		{"Dropship Bay Up 3x2 - 2", "Kopa\227\242\262 o\247ce\241 \230\230epx 3x2 - 2"},
++		{"Dropship Bay Up 5x2 - 1", "Kopa\227\242\262 o\247ce\241 \230\230epx 5x2 - 1"},
++		{"Dropship Bay Up 5x2 - 2", "Kopa\227\242\262 o\247ce\241 \230\230epx 5x2 - 2"},
++		{"Entrance 3x3 - 1", "Bxo\233 3x3 - 1"},
++		{"Entrance 3x3 - 2", "Bxo\233 3x3 - 2"},
++		{"Entrance 3x3 - 3", "Bxo\233 3x3 - 3"},
++		{"Entrance 3x3 - 4", "Bxo\233 3x3 - 4"},
++		{"Entrance 3x3 - 5", "Bxo\233 3x3 - 5"},
++		{"Entrance 3x3 - 6", "Bxo\233 3x3 - 6"},
++		{"Entrance 3x3 - 7", "Bxo\233 3x3 - 7"},
++		{"Entrance 3x3 - 8", "Bxo\233 3x3 - 8"},
++		{"Entrance 3x3 - 9", "Bxo\233 3x3 - 9"},
++		{"Entrance Left 2x2 - 1", "Bxo\233 \242e\230\261\240 2x2 - 1"},
++		{"Entrance Left 2x2 - 2", "Bxo\233 \242e\230\261\240 2x2 - 2"},
++		{"Entrance Left 2x2 - 3", "Bxo\233 \242e\230\261\240 2x2 - 3"},
++		{"Entrance Right 2x2 - 1", "Bxo\233 \245pa\230\261\240 2x2 - 1"},
++		{"Entrance Right 2x2 - 2", "Bxo\233 \245pa\230\261\240 2x2 - 2"},
++		{"Entrance Right 2x2 - 3", "Bxo\233 \245pa\230\261\240 2x2 - 3"},
++		{"Entrance Up 3x2 - 1", "Bxo\233 \230\230epx 3x2 - 1"},
++		{"Entrance Up 3x2 - 2", "Bxo\233 \230\230epx 3x2 - 2"},
++		{"Entrance Up-Wide 3x2 - 1", "Bxo\233 \230\230epx-\255\237po\241\237\240 3x2 - 1"},
++		{"Entrance Up-Wide 3x2 - 2", "Bxo\233 \230\230epx-\255\237po\241\237\240 3x2 - 2"},
++		{"Pillbox 3x2 - 1", "\202o\247 3x2 - 1"},
++		{"Pillbox 3x2 - 2", "\202o\247 3x2 - 2"},
++		{"Room 3x2 - 1", "Ko\243\244a\247a 3x2 - 1"},
++		{"Room 3x2 - 2", "Ko\243\244a\247a 3x2 - 2"},
++		{"Room 3x2 - 3", "Ko\243\244a\247a 3x2 - 3"},
++		{"Room 3x2 - 4", "Ko\243\244a\247a 3x2 - 4"},
++		{"Room 3x2 - 5", "Ko\243\244a\247a 3x2 - 5"},
++		{"Room 5x2 - 1", "Ko\243\244a\247a 5x2 - 1"},
++		{"Room 5x2 - 2", "Ko\243\244a\247a 5x2 - 2"},
++		{"Room 5x2 - 3", "Ko\243\244a\247a 5x2 - 3"},
++		{"Room 5x2 - 4", "Ko\243\244a\247a 5x2 - 4"},
++		{"Room 5x2 - 5", "Ko\243\244a\247a 5x2 - 5"},
++		{"Room 5x2 - 6", "Ko\243\244a\247a 5x2 - 6"},
++		{"Room 5x2 - 7", "Ko\243\244a\247a 5x2 - 7"},
++		{"Room Up 3x2 - 1", "Ko\243\244a\247a \230\230epx 3x2 - 1"},
++		{"Room Up 3x2 - 2", "Ko\243\244a\247a \230\230epx 3x2 - 2"},
++		{"Room Up 3x2 - 3", "Ko\243\244a\247a \230\230epx 3x2 - 3"},
++		{"Room Up 5x2 - 1", "Ko\243\244a\247a \230\230epx 5x2 - 1"},
++		{"Room Up 5x2 - 2", "Ko\243\244a\247a \230\230epx 5x2 - 2"},
++		{"Room Up 5x2 - 3", "Ko\243\244a\247a \230\230epx 5x2 - 3"},
++		{"Room Upper-Left Bottom-Right 2x2 - 1", "Ko\243\244a\247a \230epx\244\237\240-\242e\230\261\240 \244\237\235\244\237\240-\245pa\230\261\240 2x2 - 1"},
++		{"Room Upper-Left Bottom-Right 2x2 - 2", "Ko\243\244a\247a \230epx\244\237\240-\242e\230\261\240 \244\237\235\244\237\240-\245pa\230\261\240 2x2 - 2"},
++		{"Room Upper-Left Bottom-Right 5x2 - 1", "Ko\243\244a\247a \230epx\244\237\240-\242e\230\261\240 \244\237\235\244\237\240-\245pa\230\261\240 5x2 - 1"},
++		{"Room Upper-Left Bottom-Right 5x2 - 2", "Ko\243\244a\247a \230epx\244\237\240-\242e\230\261\240 \244\237\235\244\237\240-\245pa\230\261\240 5x2 - 2"},
++		{"Room Upper-Left Bottom-Right 5x2 - 3", "Ko\243\244a\247a \230epx\244\237\240-\242e\230\261\240 \244\237\235\244\237\240-\245pa\230\261\240 5x2 - 3"},
++		{"Room Upper-Left Bottom-Right 5x2 - 4", "Ko\243\244a\247a \230epx\244\237\240-\242e\230\261\240 \244\237\235\244\237\240-\245pa\230\261\240 5x2 - 4"},
++		{"Room Upper-Right Bottom-Left 2x2 - 1", "Ko\243\244a\247a \230epx\244\237\240-\245pa\230\261\240 \244\237\235\244\237\240-\242e\230\261\240 2x2 - 1"},
++		{"Room Upper-Right Bottom-Left 2x2 - 2", "Ko\243\244a\247a \230epx\244\237\240-\245pa\230\261\240 \244\237\235\244\237\240-\242e\230\261\240 2x2 - 2"},
++		{"Room Upper-Right Bottom-Left 5x2 - 1", "Ko\243\244a\247a \230epx\244\237\240-\245pa\230\261\240 \244\237\235\244\237\240-\242e\230\261\240 5x2 - 1"},
++		{"Room Upper-Right Bottom-Left 5x2 - 2", "Ko\243\244a\247a \230epx\244\237\240-\245pa\230\261\240 \244\237\235\244\237\240-\242e\230\261\240 5x2 - 2"},
++		{"Shaft 1x3 - 1", "\215ax\247a 1x3 - 1"},
++		{"Shaft 1x3 - 2", "\215ax\247a 1x3 - 2"},
++		{"Shaft 1x3 - 3", "\215ax\247a 1x3 - 3"},
++		{"Shaft 1x3 - 4", "\215ax\247a 1x3 - 4"},
++		{"Shaft 2x1 - 1", "\215ax\247a 2x1 - 1"},
++		{"Shaft 2x1 - 2", "\215ax\247a 2x1 - 2"},
++		{"Shaft 2x3 - 1", "\215ax\247a 2x3 - 1"},
++		{"Shaft 2x3 - 2", "\215ax\247a 2x3 - 2"},
++		{"Shaft 2x3 - 3", "\215ax\247a 2x3 - 3"},
++		{"Shaft 2x3 - 4", "\215ax\247a 2x3 - 4"},
++		{"Small T-Intersection Up Wide 3x1 - 1", "Ma\242\261\240 T-pa\236\230\237\242\241a \230\230epx \255\237po\241\237\240 3x1 - 1"},
++		{"Small T-Intersection Up Wide 3x1 - 2", "Ma\242\261\240 T-pa\236\230\237\242\241a \230\230epx \255\237po\241\237\240 3x1 - 2"},
++		{"Small T-Intersection Up Wide 3x1 - 3", "Ma\242\261\240 T-pa\236\230\237\242\241a \230\230epx \255\237po\241\237\240 3x1 - 3"},
++		{"Small T-Intersection Up Wide 3x2 - 1", "Ma\242\261\240 T-pa\236\230\237\242\241a \230\230epx \255\237po\241\237\240 3x2 - 1"},
++		{"Small T-Intersection Up Wide 3x2 - 2", "Ma\242\261\240 T-pa\236\230\237\242\241a \230\230epx \255\237po\241\237\240 3x2 - 2"},
++		{"Small T-Intersection Up Wide 3x2 - 3", "Ma\242\261\240 T-pa\236\230\237\242\241a \230\230epx \255\237po\241\237\240 3x2 - 3"},
++		{"Small T-Intersection Up Wide 3x2 - 4", "Ma\242\261\240 T-pa\236\230\237\242\241a \230\230epx \255\237po\241\237\240 3x2 - 4"},
++		{"T-Intersection Down Wide 3x2 - 1", "T-pa\236\230\237\242\241a \230\244\237\236 \255\237po\241\237\240 3x2 - 1"},
++		{"T-Intersection Down Wide 3x2 - 2", "T-pa\236\230\237\242\241a \230\244\237\236 \255\237po\241\237\240 3x2 - 2"},
++		{"T-Intersection Down Wide 3x2 - 3", "T-pa\236\230\237\242\241a \230\244\237\236 \255\237po\241\237\240 3x2 - 3"},
++		{"T-Intersection Down Wide 3x2 - 4", "T-pa\236\230\237\242\241a \230\244\237\236 \255\237po\241\237\240 3x2 - 4"},
++		{"T-Intersection Down Wide 3x2 - 5", "T-pa\236\230\237\242\241a \230\244\237\236 \255\237po\241\237\240 3x2 - 5"},
++		{"T-Intersection Down Wide 3x2 - 6", "T-pa\236\230\237\242\241a \230\244\237\236 \255\237po\241\237\240 3x2 - 6"},
++		{"T-Intersection Up Wide 3x2 - 1", "T-pa\236\230\237\242\241a \230\230epx \255\237po\241\237\240 3x2 - 1"},
++		{"T-Intersection Up Wide 3x2 - 2", "T-pa\236\230\237\242\241a \230\230epx \255\237po\241\237\240 3x2 - 2"},
++		{"T-Intersection Up Wide 3x2 - 3", "T-pa\236\230\237\242\241a \230\230epx \255\237po\241\237\240 3x2 - 3"},
++		{"T-Intersection Up Wide 3x2 - 4", "T-pa\236\230\237\242\241a \230\230epx \255\237po\241\237\240 3x2 - 4"},
++		{"T-Intersection Up Wide 3x2 - 5", "T-pa\236\230\237\242\241a \230\230epx \255\237po\241\237\240 3x2 - 5"},
++		{"Tower 2x3 - 1", "\200a\255\244\265 2x3 - 1"},
++		{"Tower 2x3 - 2", "\200a\255\244\265 2x3 - 2"},
++		{"Tower 2x3 - 3", "\200a\255\244\265 2x3 - 3"},
++		{"Tower 2x3 - 4", "\200a\255\244\265 2x3 - 4"},
++		{"Tower 2x3 - 5", "\200a\255\244\265 2x3 - 5"},
++		{"Tower 2x3 - 6", "\200a\255\244\265 2x3 - 6"},
++		{"Tower 2x3 - 7", "\200a\255\244\265 2x3 - 7"},
++		{"Tower 2x3 - 8", "\200a\255\244\265 2x3 - 8"},
++		{"Tower 2x3 - 9", "\200a\255\244\265 2x3 - 9"},
++		{"Tower 2x3 - 10", "\200a\255\244\265 2x3 - 10"},
++		{"U-Turn Left 2x3 - 1", "U-\245o\230opo\247 \242e\230\261\240 2x3 - 1"},
++		{"U-Turn Left 2x3 - 2", "U-\245o\230opo\247 \242e\230\261\240 2x3 - 2"},
++		{"U-Turn Left 2x3 - 3", "U-\245o\230opo\247 \242e\230\261\240 2x3 - 3"},
++		{"U-Turn Left 2x3 - 4", "U-\245o\230opo\247 \242e\230\261\240 2x3 - 4"},
++		{"U-Turn Right 2x3 - 1", "U-\245o\230opo\247 \245pa\230\261\240 2x3 - 1"},
++		{"U-Turn Right 2x3 - 2", "U-\245o\230opo\247 \245pa\230\261\240 2x3 - 2"},
++		{"U-Turn Right 2x3 - 3", "U-\245o\230opo\247 \245pa\230\261\240 2x3 - 3"},
++		{"U-Turn Right 2x3 - 4", "U-\245o\230opo\247 \245pa\230\261\240 2x3 - 4"},
++		{"Window Left 2x2 - 1", "O\241\244o \242e\230\261\240 2x2 - 1"},
++		{"Window Left 2x2 - 2", "O\241\244o \242e\230\261\240 2x2 - 2"},
++		{"Window Left 2x2 - 3", "O\241\244o \242e\230\261\240 2x2 - 3"},
++		{"Window Right 2x2 - 1", "O\241\244o \245pa\230\261\240 2x2 - 1"},
++		{"Window Right 2x2 - 2", "O\241\244o \245pa\230\261\240 2x2 - 2"},
++		{"Window Right 2x2 - 3", "O\241\244o \245pa\230\261\240 2x2 - 3"},
++		{"Empty Concrete 1X", "\211\266c\247o\240 \227e\247o\244 1X"},
++		{"Empty Concrete 4X", "\211\266c\247o\240 \227e\247o\244 4X"},
++		{"Empty Concrete 16X", "\211\266c\247o\240 \227e\247o\244 16X"},
++		{"Empty 1X", "\211\266c\247o\240 1X"},
++		{"Empty 4X", "\211\266c\247o\240 4X"},
++		{"Empty 16X", "\211\266c\247o\240 16X"},
++		{"Back Light", "\205a\233\244\237\240 \242e\232\241\237\240"},
++		{"Tunnel B Back", "T\266\244\244e\242\262 B \236a\233\244\237\240"},
++		{"Shaft Light White A Horiz Strip", "\215ax\247a \242e\232\241\237\240 \227e\242\261\240 A \232op\237\236o\244\247. \245o\242oca"},
++		{"Shaft Light White A", "\215ax\247a \242e\232\241\237\240 \227e\242\261\240 A"},
++		{"Shaft Light Yellow A Horiz Strip", "\215ax\247a \242e\232\241\237\240 \235e\242\247\261\240 A \232op\237\236o\244\247. \245o\242oca"},
++		{"Shaft Light Yellow A", "\215ax\247a \242e\232\241\237\240 \235e\242\247\261\240 A"},
++		{"Shaft M", "\215ax\247a M"},
++		{"Module Back Middle A", "Mo\233\266\242\262 \236a\233\244\237\240 cpe\233\244\237\240 A"},
++		{"Module Back Middle B", "Mo\233\266\242\262 \236a\233\244\237\240 cpe\233\244\237\240 B"},
++		{"Module Back Middle C", "Mo\233\266\242\262 \236a\233\244\237\240 cpe\233\244\237\240 C"},
++		{"Module Back Middle D", "Mo\233\266\242\262 \236a\233\244\237\240 cpe\233\244\237\240 D"},
++		{"Module Back Middle E", "Mo\233\266\242\262 \236a\233\244\237\240 cpe\233\244\237\240 E"},
++		{"Module Back D", "Mo\233\266\242\262 \236a\233\244\237\240 D"},
++		{"Module Back L", "Mo\233\266\242\262 \236a\233\244\237\240 L"},
++		{"Module Back M", "Mo\233\266\242\262 \236a\233\244\237\240 M"},
++		{"Module Back R", "Mo\233\266\242\262 \236a\233\244\237\240 R"},
++		{"Module Back U", "Mo\233\266\242\262 \236a\233\244\237\240 U"},
++		{"Module Back Big A", "Mo\233\266\242\262 \236a\233\244\237\240 \227o\242\262\255o\240 A"},
++		{"Module Back Big Light White A", "Mo\233\266\242\262 \236a\233\244\237\240 \227o\242\262\255o\240 \242e\232\241\237\240 \227e\242\261\240 A"},
++		{"Module Back Big Light Yellow A", "Mo\233\266\242\262 \236a\233\244\237\240 \227o\242\262\255o\240 \242e\232\241\237\240 \235e\242\247\261\240 A"},
++		{"Roof Screen", "Kp\261\255a \263\241pa\244"},
++		{"Shaft", "\215ax\247a"},
++		{"Shaft L", "\215ax\247a L"},
++		{"Shaft R", "\215ax\247a R"},
++		{"Shaft Entry", "\215ax\247a \230xo\233"},
++		{"Shaft Entry M", "\215ax\247a \230xo\233 M"},
++		{"Shaft Entry L Light", "\215ax\247a \230xo\233 L \242e\232\241\237\240"},
++		{"Shaft Entry R Light", "\215ax\247a \230xo\233 R \242e\232\241\237\240"},
++		{"Shaft Entry L Dark", "\215ax\247a \230xo\233 L \247e\243\244\261\240"},
++		{"Shaft Entry R Dark", "\215ax\247a \230xo\233 R \247e\243\244\261\240"},
++		{"Entry 0", "Bxo\233 0"},
++		{"Entry 1", "Bxo\233 1"},
++		{"Entry 2", "Bxo\233 2"},
++		{"Entry 3", "Bxo\233 3"},
++		{"Brain Tech", "Mo\236\232a \247ex\244o"},
++		{"Brain Tech Lights", "Mo\236\232a \247ex\244o o\232\244\237"},
++		{"Brain Tech No Shade", "Mo\236\232a \247ex\244o \227e\236 \247e\244\262"},
++		{"Brain Tech No Shade M", "Mo\236\232a \247ex\244o \227e\236 \247e\244\262 M"},
++		{"L2 Left Border", "L2 \242e\230\261\240 \241po\243\241a"},
++		{"L2 Mid Border", "L2 cpe\233\244\237\240 \241po\243\241a"},
++		{"L2 Right Border", "L2 \245pa\230\261\240 \241po\243\241a"},
++		{"L2 End Border", "L2 \241o\244e\252 \241po\243\241a"},
++		{"L2 Upper", "L2 \230epx\244\237\240"},
++		{"L2 Upper Left Border", "L2 \230epx\244\237\240 \242e\230\261\240 \241po\243\241a"},
++		{"L2 Upper Mid Border", "L2 \230epx\244\237\240 cpe\233\244\237\240 \241po\243\241a"},
++		{"L2 Upper Right Border", "L2 \230epx\244\237\240 \245pa\230\261\240 \241po\243\241a"},
++		{"L2 Upper End Border", "L2 \230epx\244\237\240 \241o\244e\252 \241po\243\241a"},
++		{"Screen", "\222\241pa\244"},
++		{"Lit Screen", "Oc\230e\256e\244\244\261\240 \263\241pa\244"},
++		{"Left Border", "\210e\230\261\240 \241po\243\241a"},
++		{"Mid Border", "Cpe\233\244\237\240 \241po\243\241a"},
++		{"Right Border", "\211pa\230\261\240 \241po\243\241a"},
++		{"End Border", "Ko\244e\252 \241po\243\241a"},
++		{"Misc A Tile Tiny", "Pa\236\244oe A \245\242\237\247\241a \241po\255e\254\244\261\240"},
++		{"Misc A Horiz Strip", "Pa\236\244oe A \232op\237\236o\244\247. \245o\242oca"},
++		{"Misc A Vert Strip", "Pa\236\244oe A \230ep\247\237\241. \245o\242oca"},
++		{"Misc A Middle", "Pa\236\244oe A cpe\233\244\237\240"},
++		{"Vent A", "Be\244\247\237\242\265\252\237\265 A"},
++		{"4x4 Window With Lamp", "4x4 o\241\244o c \242a\243\245a"},
++		{"4x4 Window Screen With Lamp", "4x4 o\241\244o \263\241pa\244 c \242a\243\245a"},
++		{"4x4 Window Frame", "4x4 o\241\244o pa\243a"},
++		{"1x1 Window Middle Pane Module", "1x1 o\241\244o cpe\233\244\237\240 \245a\244e\242\262 \243o\233\266\242\262"},
++		{"2x2 Window Middle Pane Module", "2x2 o\241\244o cpe\233\244\237\240 \245a\244e\242\262 \243o\233\266\242\262"},
++		{"1x1 Window Bluenoise Light Pane Module", "1x1 o\241\244o c\237\244\237\240 \242e\232\241\237\240 \245a\244e\242\262 \243o\233\266\242\262"},
++		{"1x1 Window Bluenoise Pane Module", "1x1 o\241\244o c\237\244\237\240 \245a\244e\242\262 \243o\233\266\242\262"},
++		{"1x1 Window Bluestripes Pane Module", "1x1 o\241\244o c\237\244\237e \245o\242oc\261 \245a\244e\242\262 \243o\233\266\242\262"},
++		{"1x1 Window Lightblue Pane Module", "1x1 o\241\244o \232o\242\266\227o\240 \245a\244e\242\262 \243o\233\266\242\262"},
++		{"2x2 Window Lightblue Pane Module", "2x2 o\241\244o \232o\242\266\227o\240 \245a\244e\242\262 \243o\233\266\242\262"},
++		{"2x2 Window Netting Pane Module", "2x2 o\241\244o ce\247\241a \245a\244e\242\262 \243o\233\266\242\262"},
++		{"2x2 Window Illumination (Blue) Module", "2x2 o\241\244o \245o\233c\230e\247\241a (c\237\244\237\240) \243o\233\266\242\262"},
++		{"2x2 Window Frame Lower Left Corner Module", "2x2 o\241\244o pa\243a \244\237\235\244\237\240 \242e\230\261\240 \266\232o\242 \243o\233\266\242\262"},
++		{"2x2 Window Frame Lower Middle Module", "2x2 o\241\244o pa\243a \244\237\235\244\237\240 cpe\233\244\237\240 \243o\233\266\242\262"},
++		{"2x2 Window Frame Lower Right Corner Module", "2x2 o\241\244o pa\243a \244\237\235\244\237\240 \245pa\230\261\240 \266\232o\242 \243o\233\266\242\262"},
++		{"2x2 Window Frame Middle Left Module", "2x2 o\241\244o pa\243a cpe\233\244\237\240 \242e\230\261\240 \243o\233\266\242\262"},
++		{"2x2 Window Frame Middle Right Module", "2x2 o\241\244o pa\243a cpe\233\244\237\240 \245pa\230\261\240 \243o\233\266\242\262"},
++		{"2x2 Window Frame Upper Left Corner Module", "2x2 o\241\244o pa\243a \230epx\244\237\240 \242e\230\261\240 \266\232o\242 \243o\233\266\242\262"},
++		{"2x2 Window Frame Upper No Light Module", "2x2 o\241\244o pa\243a \230epx\244\237\240 \227e\236 \242e\232\241\237\240 \243o\233\266\242\262"},
++		{"2x2 Window Frame Upper Right Corner Module", "2x2 o\241\244o pa\243a \230epx\244\237\240 \245pa\230\261\240 \266\232o\242 \243o\233\266\242\262"},
++		{"2x4 Truss 1", "2x4 \250ep\243a 1"},
++		{"2x4 Truss 2", "2x4 \250ep\243a 2"},
++		{"1x1 Truss 1", "1x1 \250ep\243a 1"},
++		{"1x1 Truss 2", "1x1 \250ep\243a 2"},
++		{"2x2 Truss 1", "2x2 \250ep\243a 1"},
++		{"2x2 Truss 2", "2x2 \250ep\243a 2"},
++		{"4x4 Truss 1", "4x4 \250ep\243a 1"},
++		{"1x2 Support 1", "1x2 o\245opa 1"},
++		{"1x2 Support 2", "1x2 o\245opa 2"},
++		{"1x4 Support 1", "1x4 o\245opa 1"},
++		{"1x4 Support 2", "1x4 o\245opa 2"},
++		{"1x4 Support 3", "1x4 o\245opa 3"},
++		{"4x1 Beam 1", "4x1 \227a\242\241a 1"},
++		{"4x1 Beam 2", "4x1 \227a\242\241a 2"},
++		{"4x1 Beam 3", "4x1 \227a\242\241a 3"},
++		{"1x1 Base 1", "1x1 \227a\236a 1"},
++		{"1x1 Crown 1", "1x1 \230e\244e\252 1"},
++		{"1x1 Brace 1 Left", "1x1 pac\245op\241a 1 \242e\230\261\240"},
++		{"1x1 Brace 1 Right", "1x1 pac\245op\241a 1 \245pa\230\261\240"},
++		{"2x2 Brace 1 Left", "2x2 pac\245op\241a 1 \242e\230\261\240"},
++		{"2x2 Brace 1 Right", "2x2 pac\245op\241a 1 \245pa\230\261\240"},
++		{"1x1 Panel 1", "1x1 \245a\244e\242\262 1"},
++		{"8x Guardrail", "8x \245ep\237\242a"},
++		{"Tut Tiny Block", "\226\254e\227\244\261\240 \241po\255e\254\244\261\240 \227\242o\241"},
++		{"Tut Tiny Dummy Block", "\226\254e\227\244\261\240 \241po\255e\254\244\261\240 \243a\244e\241e\244o\230 \227\242o\241"},
++		{"Tut Entry Floor", "\226\254e\227\244\261\240 \230xo\233 \245o\242"},
++		{"Tut Entry Roof", "\226\254e\227\244\261\240 \230xo\233 \241p\261\255a"},
++		{"Tut Left Bit", "\226\254e\227\244\261\240 \242e\230\261\240 \227\242o\241"},
++		{"Tut Corner Bit", "\226\254e\227\244\261\240 \266\232o\242 \227\242o\241"},
++		{"Tut Up-Left Corner", "\226\254e\227\244\261\240 \230\230epx-\242e\230\261\240 \266\232o\242"},
++		{"Tut Up-Right Corner", "\226\254e\227\244\261\240 \230\230epx-\245pa\230\261\240 \266\232o\242"},
++		{"Tut Down-Left Corner", "\226\254e\227\244\261\240 \230\244\237\236-\242e\230\261\240 \266\232o\242"},
++		{"Tut Down-Right Corner", "\226\254e\227\244\261\240 \230\244\237\236-\245pa\230\261\240 \266\232o\242"},
++		{"Tut Stairs", "\226\254e\227\244\261\240 c\247\266\245e\244\237"},
++		{"Tut Floor Roof", "\226\254e\227\244\261\240 \245o\242 \241p\261\255a"},
++		{"Tut Top Long Outer", "\226\254e\227\244\261\240 \230epx \233\242\237\244\244\261\240 \230\244e\255\244\237\240"},
++		{"Tut Bottom Long Outer", "\226\254e\227\244\261\240 \244\237\235\244\237\240 \233\242\237\244\244\261\240 \230\244e\255\244\237\240"},
++		{"Tut Left Long Inner", "\226\254e\227\244\261\240 \242e\230\261\240 \233\242\237\244\244\261\240 \230\244\266\247pe\244\244\237\240"},
++		{"Tut Right Long Inner", "\226\254e\227\244\261\240 \245pa\230\261\240 \233\242\237\244\244\261\240 \230\244\266\247pe\244\244\237\240"},
++		{"Tut Left Long Outer", "\226\254e\227\244\261\240 \242e\230\261\240 \233\242\237\244\244\261\240 \230\244e\255\244\237\240"},
++		{"Tut Right Long Outer", "\226\254e\227\244\261\240 \245pa\230\261\240 \233\242\237\244\244\261\240 \230\244e\255\244\237\240"},
++		{"Tut Left Inner Bit", "\226\254e\227\244\261\240 \242e\230\261\240 \230\244\266\247pe\244\244\237\240 \227\242o\241"},
++		{"Tut Right Inner Bit", "\226\254e\227\244\261\240 \245pa\230\261\240 \230\244\266\247pe\244\244\237\240 \227\242o\241"},
++		{"Tut Roof Attachment", "\226\254e\227\244\261\240 \241p\261\255a \244aca\233\241a"},
++		{"Tut Roof Thing", "\226\254e\227\244\261\240 \241p\261\255a \255\247\266\241a"},
++		{"Tut Roof Light Bit", "\226\254e\227\244\261\240 \241p\261\255a \242e\232\241\237\240 \227\242o\241"},
++		{"Tut Flat Concrete Bit", "\226\254e\227\244\261\240 \245\242oc\241\237\240 \227e\247o\244 \227\242o\241"},
++		{"Tut Tiny Flat Concrete Bit", "\226\254e\227\244\261\240 \241po\255e\254\244\261\240 \245\242oc\241\237\240 \227e\247o\244 \227\242o\241"},
++		{"Metal Block", "Me\247a\242\242 \227\242o\241"},
++		{"Concrete Block", "\200e\247o\244 \227\242o\241"},
++		{"Fill 4X", "\205a\245o\242\244e\244\237e 4X"},
++		{"Fill 16X", "\205a\245o\242\244e\244\237e 16X"},
++		{"Fill 4X16", "\205a\245o\242\244e\244\237e 4X16"},
++		{"Horizontal Wall", "\201op\237\236o\244\247. c\247e\244a"},
++		{"Vertical Wall", "Bep\247\237\241. c\247e\244a"},
++		{"Concrete Barrier", "\200e\247o\244 \227ap\262ep"},
++		{"Small Concrete Barrier", "Ma\242\261\240 \227e\247o\244 \227ap\262ep"},
++		{"Small Metal Barrier", "Ma\242\261\240 \243e\247a\242\242 \227ap\262ep"},
++		{"Left Small Metal Barrier", "\210e\230\261\240 \243a\242\261\240 \243e\247a\242\242 \227ap\262ep"},
++		{"Right Small Metal Barrier", "\211pa\230\261\240 \243a\242\261\240 \243e\247a\242\242 \227ap\262ep"},
++		{"Left Ladder", "\210e\230\261\240 \242ec\247\244\237\252a"},
++		{"Right Ladder", "\211pa\230\261\240 \242ec\247\244\237\252a"},
++		{"Left Small Metal Stairs", "\210e\230\261\240 \243a\242\261\240 \243e\247a\242\242 c\247\266\245e\244\237"},
++		{"Right Small Metal Stairs", "\211pa\230\261\240 \243a\242\261\240 \243e\247a\242\242 c\247\266\245e\244\237"},
++		{"Left Tiny Metal Stairs", "\210e\230\261\240 \241po\255e\254\244\261\240 \243e\247a\242\242 c\247\266\245e\244\237"},
++		{"Right Tiny Metal Stairs", "\211pa\230\261\240 \241po\255e\254\244\261\240 \243e\247a\242\242 c\247\266\245e\244\237"},
++		{"Concrete Platform", "\200e\247o\244 \245\242o\256a\233\241a"},
++		{"Metal Platform", "Me\247a\242\242 \245\242o\256a\233\241a"},
++		{"Left Metal Platform", "\210e\230\261\240 \243e\247a\242\242 \245\242o\256a\233\241a"},
++		{"Right Metal Platform", "\211pa\230\261\240 \243e\247a\242\242 \245\242o\256a\233\241a"},
++		{"Left Metal Tower", "\210e\230\261\240 \243e\247a\242\242 \227a\255\244\265"},
++		{"Right Metal Tower", "\211pa\230\261\240 \243e\247a\242\242 \227a\255\244\265"},
++		{"Crawl Under", "\210a\236 \245o\233"},
++		{"Small H Concrete Block", "Ma\242\261\240 H \227e\247o\244 \227\242o\241"},
++		{"Small V Concrete Block", "Ma\242\261\240 V \227e\247o\244 \227\242o\241"},
++		{"Tiny Concrete Block", "Kpo\255e\254\244\261\240 \227e\247o\244 \227\242o\241"},
++		{"Up-Left Concrete Corner", "B\230epx-\242e\230\261\240 \227e\247o\244 \266\232o\242"},
++		{"Up-Right Concrete Corner", "B\230epx-\245pa\230\261\240 \227e\247o\244 \266\232o\242"},
++		{"Down-Left Concrete Corner", "B\244\237\236-\242e\230\261\240 \227e\247o\244 \266\232o\242"},
++		{"Down-Right Concrete Corner", "B\244\237\236-\245pa\230\261\240 \227e\247o\244 \266\232o\242"},
++		{"Left Ballistic Wall", "\210e\230\261\240 \245\266\242ec\247o\240\241\237\240 c\247e\244a"},
++		{"Right Ballistic Wall", "\211pa\230\261\240 \245\266\242ec\247o\240\241\237\240 c\247e\244a"},
++		{"Entry Divider", "Bxo\233 \245epe\232opo\233\241a"},
++		{"Top Metal Pipe", "Bepx \243e\247a\242\242 \247p\266\227a"},
++		{"Bottom Metal Pipe", "H\237\235\244\237\240 \243e\247a\242\242 \247p\266\227a"},
++		{"Tiny Block", "Kpo\255e\254\244\261\240 \227\242o\241"},
++		{"Tiny Dummy Block", "Kpo\255e\254\244\261\240 \243a\244e\241e\244o\230 \227\242o\241"},
++		{"Entry Floor", "Bxo\233 \245o\242"},
++		{"Entry Roof", "Bxo\233 \241p\261\255a"},
++		{"Roof Thing", "Kp\261\255a \255\247\266\241a"},
++		{"Ceiling A", "\211o\247o\242o\241 A"},
++		{"Wall Left A", "C\247e\244a \242e\230\261\240 A"},
++		{"Wall Right A", "C\247e\244a \245pa\230\261\240 A"},
++		{"Floor A", "\211o\242 A"},
++		{"Ceiling B", "\211o\247o\242o\241 B"},
++		{"Wall Left B", "C\247e\244a \242e\230\261\240 B"},
++		{"Wall Right B", "C\247e\244a \245pa\230\261\240 B"},
++		{"Floor B", "\211o\242 B"},
++		{"Metal Bridge Left A", "Me\247a\242\242 \243oc\247 \242e\230\261\240 A"},
++		{"Metal Bridge Middle A", "Me\247a\242\242 \243oc\247 cpe\233\244\237\240 A"},
++		{"Metal Bridge Right A", "Me\247a\242\242 \243oc\247 \245pa\230\261\240 A"},
++		{"Left Concrete Barrier", "\210e\230\261\240 \227e\247o\244 \227ap\262ep"},
++		{"Right Concrete Barrier", "\211pa\230\261\240 \227e\247o\244 \227ap\262ep"},
++		{"Left Metal Barrier", "\210e\230\261\240 \243e\247a\242\242 \227ap\262ep"},
++		{"Right Metal Barrier", "\211pa\230\261\240 \243e\247a\242\242 \227ap\262ep"},
++		{"Stairs", "C\247\266\245e\244\237"},
++		{"Stairs 2", "C\247\266\245e\244\237 2"},
++		{"Up-Left Corner", "B\230epx-\242e\230\261\240 \266\232o\242"},
++		{"Up-Right Corner", "B\230epx-\245pa\230\261\240 \266\232o\242"},
++		{"Down-Left Corner", "B\244\237\236-\242e\230\261\240 \266\232o\242"},
++		{"Down-Right Corner", "B\244\237\236-\245pa\230\261\240 \266\232o\242"},
++		{"Left Bit", "\210e\230\261\240 \227\242o\241"},
++		{"Right Bit", "\211pa\230\261\240 \227\242o\241"},
++		{"Corner Bit", "\226\232o\242 \227\242o\241"},
++		{"Module Up-Left Corner", "Mo\233\266\242\262 \230\230epx-\242e\230\261\240 \266\232o\242"},
++		{"Module Up-Right Corner", "Mo\233\266\242\262 \230\230epx-\245pa\230\261\240 \266\232o\242"},
++		{"Module Down-Left Corner", "Mo\233\266\242\262 \230\244\237\236-\242e\230\261\240 \266\232o\242"},
++		{"Module Down-Right Corner", "Mo\233\266\242\262 \230\244\237\236-\245pa\230\261\240 \266\232o\242"},
++		{"Humongous CHONK Megachain", "O\232po\243\244\261\240 \247o\242c\247\265\241 \243e\232a\252e\245\262"},
++		{"Floor Roof", "\211o\242 \241p\261\255a"},
++		{"Top Long Outer", "Bepx \233\242\237\244\244\261\240 \230\244e\255\244\237\240"},
++		{"Bottom Long Outer", "H\237\235\244\237\240 \233\242\237\244\244\261\240 \230\244e\255\244\237\240"},
++		{"Left Long Inner", "\210e\230\261\240 \233\242\237\244\244\261\240 \230\244\266\247pe\244\244\237\240"},
++		{"Right Long Inner", "\211pa\230\261\240 \233\242\237\244\244\261\240 \230\244\266\247pe\244\244\237\240"},
++		{"Left Long Outer", "\210e\230\261\240 \233\242\237\244\244\261\240 \230\244e\255\244\237\240"},
++		{"Right Long Outer", "\211pa\230\261\240 \233\242\237\244\244\261\240 \230\244e\255\244\237\240"},
++		{"Left Inner Bit", "\210e\230\261\240 \230\244\266\247pe\244\244\237\240 \227\242o\241"},
++		{"Right Inner Bit", "\211pa\230\261\240 \230\244\266\247pe\244\244\237\240 \227\242o\241"},
++		{"Roof Attachment", "Kp\261\255a \244aca\233\241a"},
++		{"Roof Light Bit", "Kp\261\255a \242e\232\241\237\240 \227\242o\241"},
++		{"Flat Concrete Bit", "\211\242oc\241\237\240 \227e\247o\244 \227\242o\241"},
++		{"Tiny Flat Concrete Bit", "Kpo\255e\254\244\261\240 \245\242oc\241\237\240 \227e\247o\244 \227\242o\241"},
++		{"Packed Earth", "\226\247pa\243\227o\230a\244\244a\265 \236e\243\242\265"},
++		{"Reinforced Concrete Fill", "\226c\237\242e\244\244\261\240 \227e\247o\244 \236a\245o\242\244e\244\237e"},
++		{"Huge Metal Box", "\201po\243a\233\244\261\240 \243e\247a\242\242 \265\256\237\241"},
++		{"8x2 Concrete Fill", "8x2 \227e\247o\244 \236a\245o\242\244e\244\237e"},
++		{"Concrete Facade A", "\200e\247o\244 \250aca\233 A"},
++		{"Concrete Facade B", "\200e\247o\244 \250aca\233 B"},
++		{"Rubberized Platform A", "Pe\236\237\244o\230\261\240 \245\242o\256a\233\241a A"},
++		{"Rubberized Platform B", "Pe\236\237\244o\230\261\240 \245\242o\256a\233\241a B"},
++		{"Rubberized Platform C Left", "Pe\236\237\244o\230\261\240 \245\242o\256a\233\241a C \242e\230\261\240"},
++		{"Rubberized Platform C Right", "Pe\236\237\244o\230\261\240 \245\242o\256a\233\241a C \245pa\230\261\240"},
++		{"Rubberized Platform D Left", "Pe\236\237\244o\230\261\240 \245\242o\256a\233\241a D \242e\230\261\240"},
++		{"Rubberized Platform D Right", "Pe\236\237\244o\230\261\240 \245\242o\256a\233\241a D \245pa\230\261\240"},
++		{"Thin Platform A", "To\244\241\237\240 \245\242o\256a\233\241a A"},
++		{"Thin Platform B", "To\244\241\237\240 \245\242o\256a\233\241a B"},
++		{"Thin Platform C Left", "To\244\241\237\240 \245\242o\256a\233\241a C \242e\230\261\240"},
++		{"Thin Platform C Right", "To\244\241\237\240 \245\242o\256a\233\241a C \245pa\230\261\240"},
++		{"Thin Platform D Left", "To\244\241\237\240 \245\242o\256a\233\241a D \242e\230\261\240"},
++		{"Thin Platform D Right", "To\244\241\237\240 \245\242o\256a\233\241a D \245pa\230\261\240"},
++		{"Technical Merlon", "Tex\244\237\254ec\241\237\240 \236\266\227e\252"},
++		{"Horizontal Grate Wall", "\201op\237\236o\244\247. pe\255e\247\241a c\247e\244a"},
++		{"Horizontal Grate Floor", "\201op\237\236o\244\247. pe\255e\247\241a \245o\242"},
++		{"Large Concrete Ramp A", "\200o\242\262\255o\240 \227e\247o\244 \245a\244\233\266c A"},
++		{"Large Concrete Ramp B", "\200o\242\262\255o\240 \227e\247o\244 \245a\244\233\266c B"},
++		{"Large Concrete Ramp C", "\200o\242\262\255o\240 \227e\247o\244 \245a\244\233\266c C"},
++		{"Large Concrete Ramp D", "\200o\242\262\255o\240 \227e\247o\244 \245a\244\233\266c D"},
++		{"Steel Reinforcing Horizontal", "C\247a\242\262 \266c\237\242e\244\237e \232op\237\236o\244\247."},
++		{"Steel Reinforcing Vertical", "C\247a\242\262 \266c\237\242e\244\237e \230ep\247\237\241."},
++		{"Inner Ramp - Right", "B\244\266\247pe\244\244\237\240 \245a\244\233\266c - \245pa\230\261\240"},
++		{"Inner Sloped Bit - UL", "B\244\266\247pe\244\244\237\240 \244a\241\242o\244\244\261\240 \227\242o\241 - \210B"},
++		{"Inner Sloped Bit - UR", "B\244\266\247pe\244\244\237\240 \244a\241\242o\244\244\261\240 \227\242o\241 - \211B"},
++		{"Inner Sloped Bit - LL", "B\244\266\247pe\244\244\237\240 \244a\241\242o\244\244\261\240 \227\242o\241 - \210H"},
++		{"Inner Sloped Bit - LR", "B\244\266\247pe\244\244\237\240 \244a\241\242o\244\244\261\240 \227\242o\241 - \211H"},
++		{"Outer Sloped Bit - UL", "B\244e\255\244\237\240 \244a\241\242o\244\244\261\240 \227\242o\241 - \210B"},
++		{"Outer Sloped Bit - UR", "B\244e\255\244\237\240 \244a\241\242o\244\244\261\240 \227\242o\241 - \211B"},
++		{"Outer Sloped Bit - LL", "B\244e\255\244\237\240 \244a\241\242o\244\244\261\240 \227\242o\241 - \210H"},
++		{"Outer Sloped Bit - LR", "B\244e\255\244\237\240 \244a\241\242o\244\244\261\240 \227\242o\241 - \211H"},
++		{"Gunport", "\200o\240\244\237\252a"},
++		{"Murder Hole", "C\247pe\242\241o\230a\265 \233\261pa"},
++		{"Spikes", "\215\237\245\261"},
++		{"Spikes 2X", "\215\237\245\261 2X"},
++		{"Ancient Temple", "\202pe\230\244\237\240 xpa\243"},
++		{"Brain Vault", "Mo\236\232a xpa\244\237\242\237\256e"},
++		{"Rocket Silo", "Pa\241e\247a \255ax\247a"},
++		{"Wall", "C\247e\244a"},
++		{"Closed Tomb", "\205a\241p\261\247\261\240 \232po\227\244\237\252a"},
++		{"End A", "Ko\244e\252 A"},
++		{"End B", "Ko\244e\252 B"},
++		{"End C", "Ko\244e\252 C"},
++		{"End D", "Ko\244e\252 D"},
++		{"L-Junction A", "L-c\247\261\241 A"},
++		{"L-Junction B", "L-c\247\261\241 B"},
++		{"L-Junction C", "L-c\247\261\241 C"},
++		{"L-Junction D", "L-c\247\261\241 D"},
++		{"T-Junction A", "T-c\247\261\241 A"},
++		{"T-Junction B", "T-c\247\261\241 B"},
++		{"T-Junction C", "T-c\247\261\241 C"},
++		{"T-Junction D", "T-c\247\261\241 D"},
++		{"Shaft A", "\215ax\247a A"},
++		{"Shaft B", "\215ax\247a B"},
++		{"Tunnel A", "T\266\244\244e\242\262 A"},
++		{"Tunnel B", "T\266\244\244e\242\262 B"},
++		{"Hub A", "\226\236e\242 A"},
++		{"Hub B", "\226\236e\242 B"},
++		{"Stairs A", "C\247\266\245e\244\237 A"},
++		{"Stairs B", "C\247\266\245e\244\237 B"},
++		{"Sloped Tunnel A", "Ha\241\242o\244\244\261\240 \247\266\244\244e\242\262 A"},
++		{"Sloped Tunnel B", "Ha\241\242o\244\244\261\240 \247\266\244\244e\242\262 B"},
++		{"Steep Stairs A", "Kp\266\247o\240 c\247\266\245e\244\237 A"},
++		{"Steep Stairs B", "Kp\266\247o\240 c\247\266\245e\244\237 B"},
++		{"Steep Stairs C", "Kp\266\247o\240 c\247\266\245e\244\237 C"},
++		{"Steep Stairs D", "Kp\266\247o\240 c\247\266\245e\244\237 D"},
++		{"L-Junction with Partial Stairs (Left)", "L-c\247\261\241 with \254ac\247\237\254\244\261\240 c\247\266\245e\244\237 (\242e\230\261\240)"},
++		{"L-Junction with Partial Stairs (Right)", "L-c\247\261\241 with \254ac\247\237\254\244\261\240 c\247\266\245e\244\237 (\245pa\230\261\240)"},
++		{"Invisible Automover Controller", "He\230\237\233\237\243\261\240 \242\237\250\247 \245\266\242\262\247"},
++		{"Automover Hub Control Room", "\210\237\250\247 \266\236e\242 \266\245pa\230\242e\244\237\265 \241o\243\244a\247a"},
++		{"Automover Tunnel Control Room", "\210\237\250\247 \247\266\244\244e\242\262 \266\245pa\230\242e\244\237\265 \241o\243\244a\247a"},
++		{"Automover Shaft Control Room", "\210\237\250\247 \255ax\247a \266\245pa\230\242e\244\237\265 \241o\243\244a\247a"},
++		{"Automover Node Remover", "\210\237\250\247 \266\236e\242 \266\233a\242\237\247e\242\262"},
++		{"Automover Zone 1x1", "\210\237\250\247 \236o\244a 1x1"},
++		{"Automover Zone 1x1 (Vertical Only)", "\210\237\250\247 \236o\244a 1x1 (\230ep\247\237\241. \247o\242\262\241o)"},
++		{"Automover Zone 1x1 (Horizontal Only)", "\210\237\250\247 \236o\244a 1x1 (\232op\237\236o\244\247. \247o\242\262\241o)"},
++		{"Automover Zone 2x1", "\210\237\250\247 \236o\244a 2x1"},
++		{"Automover Zone 2x1 (Vertical Only)", "\210\237\250\247 \236o\244a 2x1 (\230ep\247\237\241. \247o\242\262\241o)"},
++		{"Automover Zone 2x1 (Horizontal Only)", "\210\237\250\247 \236o\244a 2x1 (\232op\237\236o\244\247. \247o\242\262\241o)"},
++		{"Automover Zone 3x1", "\210\237\250\247 \236o\244a 3x1"},
++		{"Automover Zone 3x1 (Vertical Only)", "\210\237\250\247 \236o\244a 3x1 (\230ep\247\237\241. \247o\242\262\241o)"},
++		{"Automover Zone 3x1 (Horizontal Only)", "\210\237\250\247 \236o\244a 3x1 (\232op\237\236o\244\247. \247o\242\262\241o)"},
++		{"Teleporter Zone", "Te\242e\245op\247 \236o\244a"},
++		{"Blast Door Motor A", "B\236p\261\230\244o\240 \233\230ep\262 \243o\247op A"},
++		{"Blast Door A", "B\236p\261\230\244o\240 \233\230ep\262 A"},
++		{"Blast Door B", "B\236p\261\230\244o\240 \233\230ep\262 B"},
++		{"Blast Door C", "B\236p\261\230\244o\240 \233\230ep\262 C"},
++		{"Blast Door D", "B\236p\261\230\244o\240 \233\230ep\262 D"},
++		{"Tut Controller Bunker", "\226\254e\227\244\261\240 \245\266\242\262\247 \227\266\244\241ep"},
++		{"Controller Bunker", "\211\266\242\262\247 \227\266\244\241ep"},
++		{"Hangar A", "A\244\232ap A"},
++		{"Conveyor A", "Ko\244\230e\240ep A"},
++		{"Conveyor B", "Ko\244\230e\240ep B"},
++		{"Conveyor C", "Ko\244\230e\240ep C"},
++		{"Conveyor D", "Ko\244\230e\240ep D"},
++		{"Conveyor E", "Ko\244\230e\240ep E"},
++		{"Conveyor F", "Ko\244\230e\240ep F"},
++		{"Conveyor G", "Ko\244\230e\240ep G"},
++		{"Conveyor H", "Ko\244\230e\240ep H"},
++		{"Storage Crate Base", "C\241\242a\233 \265\256\237\241 \227a\236a"},
++		{"Door Slide Short B", "\202\230ep\262 pa\236\233\230\237\235\244o\240 \241opo\247\241\237\240 B"},
++		{"Door A", "\202\230ep\262 A"},
++		{"Door B", "\202\230ep\262 B"},
++		{"Door C", "\202\230ep\262 C"},
++		{"Door D", "\202\230ep\262 D"},
++		{"Double Door A", "\202\230o\240\244o\240 \233\230ep\262 A"},
++		{"Double Door B", "\202\230o\240\244o\240 \233\230ep\262 B"},
++		{"Doors A", "\202\230ep\237 A"},
++		{"Doors B", "\202\230ep\237 B"},
++		{"Doors C", "\202\230ep\237 C"},
++		{"Doors D", "\202\230ep\237 D"},
++		{"Generic Capturable Computer FX Demo", "O\227\261\254\244\261\240 \236ax\230a\247\261\230ae\243\261\240 \241o\243\245\262\264\247ep \263\250\250e\241\247 \233e\243o"},
++		{"Powered Ladder Left", "C\237\242o\230o\240 \242ec\247\244\237\252a \242e\230\261\240"},
++		{"Powered Ladder Right", "C\237\242o\230o\240 \242ec\247\244\237\252a \245pa\230\261\240"},
++		{"Background Ladder", "\212o\244 \242ec\247\244\237\252a"},
++		{"Destroyed Background Ladder", "Pa\236p\266\255e\244\244\261\240 \250o\244 \242ec\247\244\237\252a"},
++		{"Teleporter A", "Te\242e\245op\247 A"},
++		{"Teleporter B", "Te\242e\245op\247 B"},
++		{"Vault Door A", "Xpa\244\237\242\237\256e \233\230ep\262 A"},
++		{"Vault Door C", "Xpa\244\237\242\237\256e \233\230ep\262 C"},
++		{"Tutorial Cliff 1", "\226\254e\227\244\261\240 c\241a\242a 1"},
++		{"Tutorial Cliff 2", "\226\254e\227\244\261\240 c\241a\242a 2"},
++		{"Tutorial Cliff 3", "\226\254e\227\244\261\240 c\241a\242a 3"},
++		{"Big Fossil", "\200o\242\262\255o\240 o\241a\243e\244e\242oc\247\262"},
++		{"Hill Cave", "Xo\242\243 \245e\256epa"},
++		{"Zombie Cave Crater", "\205o\243\227\237 \245e\256epa \241pa\247ep"},
++		{"Zombie Cave Right Rock Pile", "\205o\243\227\237 \245e\256epa \245pa\230\261\240 \241a\243e\244\262 \241\266\254a"},
++		{"Zombie Cave Rock", "\205o\243\227\237 \245e\256epa \241a\243e\244\262"},
++		{"Zombie Cave Rock Tower 1", "\205o\243\227\237 \245e\256epa \241a\243e\244\262 \227a\255\244\265 1"},
++		{"Zombie Cave Rock Tower 2", "\205o\243\227\237 \245e\256epa \241a\243e\244\262 \227a\255\244\265 2"},
++		{"Zombie Cave Under Rock 1", "\205o\243\227\237 \245e\256epa \245o\233 \241a\243e\244\262 1"},
++		{"Zombie Cave Under Rock 2", "\205o\243\227\237 \245e\256epa \245o\233 \241a\243e\244\262 2"},
++		{"Doainar Cave Piece 1", "\202o\240\244ap \245e\256epa \254ac\247\262 1"},
++		{"Tree 1", "\202epe\230o 1"},
++		{"Mt. Imdunt Rocks", "\201opa. \206\243\233\266\244\247 \241a\243\244\237"},
++		{"Gold Pile", "\205o\242o\247o \241\266\254a"},
++		{"Browncoat Boss Scripted", "\200\266p\261x \227occa oco\227\261\240"},
++		{"Browncoat RG-1100 Gun Down", "\200\266p\261x RG-1100 op\266\233\237e \230\244\237\236"},
++		{"Browncoat RG-1100 Turret Down", "\200\266p\261x RG-1100 \247\266pe\242\262 \230\244\237\236"},
++		{"RG-1100 Floor Hearthkeeper ACrab", "RG-1100 \245o\242 Xpa\244\237\247e\242\262 \241pa\227"},
++		{"RG-1100 Floor Hearthkeeper", "RG-1100 \245o\242 Xpa\244\237\247e\242\262"},
++		{"Browncoat RG-1100 Gun Up", "\200\266p\261x RG-1100 op\266\233\237e \230\230epx"},
++		{"Browncoat RG-1100 Turret Up", "\200\266p\261x RG-1100 \247\266pe\242\262 \230\230epx"},
++		{"RG-1100 Ceiling Hearthkeeper ACrab", "RG-1100 \245o\247o\242o\241 Xpa\244\237\247e\242\262 \241pa\227"},
++		{"RG-1100 Ceiling Hearthkeeper", "RG-1100 \245o\247o\242o\241 Xpa\244\237\247e\242\262"},
++		{"Gun Browncoat AA-50", "Op\266\233\237e \200\266p\261x \236e\244\237\247\244\261\240-50"},
++		{"Turret Browncoat AA-50", "T\266pe\242\262 \200\266p\261x \236e\244\237\247\244\261\240-50"},
++		{"AA-50 Thunderer A", "\205e\244\237\247\244\261\240-50 \201po\243o\230ep\235e\252 A"},
++		{"AA-50 Thunderer B", "\205e\244\237\247\244\261\240-50 \201po\243o\230ep\235e\252 B"},
++		{"AA-50 Thunderer C", "\205e\244\237\247\244\261\240-50 \201po\243o\230ep\235e\252 C"},
++		{"AA-50 Thunderer D", "\205e\244\237\247\244\261\240-50 \201po\243o\230ep\235e\252 D"},
++		{"Incendiary Barrel 2", "\201op\264\254a\265 \227o\254\241a 2"},
++		{"Incendiary Barrel 3", "\201op\264\254a\265 \227o\254\241a 3"},
++		{"GL-1 Shot Fuel", "GL-1 \230\261c\247pe\242 \247o\245\242\237\230\244\261\240"},
++		{"Refinery Objective Blast Door Opening", "\205a\230o\233 \252e\242\262 \230\236p\261\230\244o\240 \233\230ep\262 \245poe\243"},
++		{"Refinery Objective Blast Door Stuck", "\205a\230o\233 \252e\242\262 \230\236p\261\230\244o\240 \233\230ep\262 \236ac\247p\265\230\255\237\240"},
++		{"Refinery Objective Blast Door Opening TerrainObject", "\205a\230o\233 \252e\242\262 \230\236p\261\230\244o\240 \233\230ep\262 \245poe\243 o\227\257e\241\247"},
++		{"Refinery Objective Blast Door Stuck TerrainObject", "\205a\230o\233 \252e\242\262 \230\236p\261\230\244o\240 \233\230ep\262 \236ac\247p\265\230\255\237\240 o\227\257e\241\247"},
++		{"Browncoat Refinery Fuel Tank Large Horizontal", "\200\266p\261x \236a\230o\233 \247o\245\242\237\230\244\261\240 \227a\241 \227o\242\262\255o\240 \232op\237\236o\244\247."},
++		{"Browncoat Refinery Fuel Tank Large Vertical", "\200\266p\261x \236a\230o\233 \247o\245\242\237\230\244\261\240 \227a\241 \227o\242\262\255o\240 \230ep\247\237\241."},
++		{"Browncoat Refinery Fuel Tank Large Vertical S4 Main", "\200\266p\261x \236a\230o\233 \247o\245\242\237\230\244\261\240 \227a\241 \227o\242\262\255o\240 \230ep\247\237\241. S4 \232\242a\230\244\261\240"},
++		{"Browncoat Refinery Fuel Tank Large Vertical S4 Auxiliary", "\200\266p\261x \236a\230o\233 \247o\245\242\237\230\244\261\240 \227a\241 \227o\242\262\255o\240 \230ep\247\237\241. S4 \230c\245o\243o\232a\247e\242\262\244\261\240"},
++		{"Browncoat Refinery Fuel Tank Medium Horizontal", "\200\266p\261x \236a\230o\233 \247o\245\242\237\230\244\261\240 \227a\241 cpe\233\244\237\240 \232op\237\236o\244\247."},
++		{"Browncoat Refinery Fuel Tank Medium Vertical", "\200\266p\261x \236a\230o\233 \247o\245\242\237\230\244\261\240 \227a\241 cpe\233\244\237\240 \230ep\247\237\241."},
++		{"Square Plating 1X", "K\230a\233pa\247 o\227\255\237\230\241a 1X"},
++		{"Horizontal Column", "\201op\237\236o\244\247. \241o\242o\244\244a"},
++		{"Square Plating 4X", "K\230a\233pa\247 o\227\255\237\230\241a 4X"},
++		{"Support Beams 1X", "O\245opa \227a\242\241\237 1X"},
++		{"Computer 1", "Ko\243\245\262\264\247ep 1"},
++		{"Support Beams 16X", "O\245opa \227a\242\241\237 16X"},
++		{"Number Zero Banner", "Ho\243ep \244o\242\262 \236\244a\243\265"},
++		{"Number One Banner", "Ho\243ep o\233\237\244 \236\244a\243\265"},
++		{"Number Two Banner", "Ho\243ep \233\230a \236\244a\243\265"},
++		{"Number Three Banner", "Ho\243ep \247p\237 \236\244a\243\265"},
++		{"Fan Assembly", "Be\244\247\237\242\265\247op c\227op\241a"},
++		{"Support Beam Assembly", "O\245opa \227a\242\241a c\227op\241a"},
++		{"Square Plating Assembly", "K\230a\233pa\247 o\227\255\237\230\241a c\227op\241a"},
++		{"Light Assembly", "\210e\232\241\237\240 c\227op\241a"},
++		{"Banner Assembly", "\205\244a\243\265 c\227op\241a"},
++		{"Rectangle Plating Assembly", "\211p\265\243o\266\232o\242\262\244\237\241 o\227\255\237\230\241a c\227op\241a"},
++		{"Vent Machinery", "Be\244\247\237\242\265\252\237\265 \243exa\244\237\236\243\261"},
++		{"Fan", "Be\244\247\237\242\265\247op"},
++		{"Vent", "Be\244\247\237\242\265\252\237\265"},
++		{"Browncoat Banner", "\200\266p\261x \236\244a\243\265"},
++		{"Breaker Box", "Pa\236p\266\255\237\247e\242\262 \265\256\237\241"},
++		{"Misc A", "Pa\236\244oe A"},
++		{"Misc A1", "Pa\236\244oe A1"},
++		{"Misc A2", "Pa\236\244oe A2"},
++		{"Misc B", "Pa\236\244oe B"},
++		{"Computer 2", "Ko\243\245\262\264\247ep 2"},
++		{"Misc C", "Pa\236\244oe C"},
++		{"Misc B1", "Pa\236\244oe B1"},
++		{"Misc B2", "Pa\236\244oe B2"},
++		{"Misc C1", "Pa\236\244oe C1"},
++		{"Misc C2", "Pa\236\244oe C2"},
++		{"Rectangle Plating X4", "\211p\265\243o\266\232o\242\262\244\237\241 o\227\255\237\230\241a X4"},
++		{"Rectangle Plating B 1X", "\211p\265\243o\266\232o\242\262\244\237\241 o\227\255\237\230\241a B 1X"},
++		{"Hazard Stripe", "O\245ac\244oc\247\262 \245o\242oca"},
++		{"Small Horizontal Plating", "Ma\242\261\240 \232op\237\236o\244\247. o\227\255\237\230\241a"},
++		{"Horizontal Plating", "\201op\237\236o\244\247. o\227\255\237\230\241a"},
++		{"Column", "Ko\242o\244\244a"},
++		{"Column A", "Ko\242o\244\244a A"},
++		{"Column B", "Ko\242o\244\244a B"},
++		{"Column D", "Ko\242o\244\244a D"},
++		{"Column D1", "Ko\242o\244\244a D1"},
++		{"Column Light", "Ko\242o\244\244a \242e\232\241\237\240"},
++		{"Vertical Plating", "Bep\247\237\241. o\227\255\237\230\241a"},
++		{"Vertical Plating B", "Bep\247\237\241. o\227\255\237\230\241a B"},
++		{"Base Hazard Stripe Column", "\200a\236a o\245ac\244oc\247\262 \245o\242oca \241o\242o\244\244a"},
++		{"Base Column", "\200a\236a \241o\242o\244\244a"},
++		{"Small Plating", "Ma\242\261\240 o\227\255\237\230\241a"},
++		{"1x1 Browncoat Heatproof Window Middle Pane Module", "1x1 \200\266p\261x \235apo\245po\254\244\261\240 o\241\244o cpe\233\244\237\240 \245a\244e\242\262 \243o\233\266\242\262"},
++		{"2x2 Browncoat Heatproof Window Middle Pane Module", "2x2 \200\266p\261x \235apo\245po\254\244\261\240 o\241\244o cpe\233\244\237\240 \245a\244e\242\262 \243o\233\266\242\262"},
++		{"4x4 Browncoat Heatproof Window With Sodium Lamp", "4x4 \200\266p\261x \235apo\245po\254\244\261\240 o\241\244o c \244a\247p\237e\230\261\240 \242a\243\245a"},
++		{"2x2 Browncoat Heatproof Window Sodium Lamp Module", "2x2 \200\266p\261x \235apo\245po\254\244\261\240 o\241\244o \244a\247p\237e\230\261\240 \242a\243\245a \243o\233\266\242\262"},
++		{"2x2 Browncoat Heatproof Window Lower Left Corner Module", "2x2 \200\266p\261x \235apo\245po\254\244\261\240 o\241\244o \244\237\235\244\237\240 \242e\230\261\240 \266\232o\242 \243o\233\266\242\262"},
++		{"2x2 Browncoat Heatproof Window Lower Middle Module", "2x2 \200\266p\261x \235apo\245po\254\244\261\240 o\241\244o \244\237\235\244\237\240 cpe\233\244\237\240 \243o\233\266\242\262"},
++		{"2x2 Browncoat Heatproof Window Lower Right Corner Module", "2x2 \200\266p\261x \235apo\245po\254\244\261\240 o\241\244o \244\237\235\244\237\240 \245pa\230\261\240 \266\232o\242 \243o\233\266\242\262"},
++		{"2x2 Browncoat Heatproof Window Middle Left Module", "2x2 \200\266p\261x \235apo\245po\254\244\261\240 o\241\244o cpe\233\244\237\240 \242e\230\261\240 \243o\233\266\242\262"},
++		{"2x2 Browncoat Heatproof Window Middle Right Module", "2x2 \200\266p\261x \235apo\245po\254\244\261\240 o\241\244o cpe\233\244\237\240 \245pa\230\261\240 \243o\233\266\242\262"},
++		{"2x2 Browncoat Heatproof Window Upper Left Corner Module", "2x2 \200\266p\261x \235apo\245po\254\244\261\240 o\241\244o \230epx\244\237\240 \242e\230\261\240 \266\232o\242 \243o\233\266\242\262"},
++		{"2x2 Browncoat Heatproof Window Upper No Light Module", "2x2 \200\266p\261x \235apo\245po\254\244\261\240 o\241\244o \230epx\244\237\240 \227e\236 \242e\232\241\237\240 \243o\233\266\242\262"},
++		{"2x2 Browncoat Heatproof Window Upper Right Corner Module", "2x2 \200\266p\261x \235apo\245po\254\244\261\240 o\241\244o \230epx\244\237\240 \245pa\230\261\240 \266\232o\242 \243o\233\266\242\262"},
++		{"Ceiling C", "\211o\247o\242o\241 C"},
++		{"Wall Left C", "C\247e\244a \242e\230\261\240 C"},
++		{"Wall Right C", "C\247e\244a \245pa\230\261\240 C"},
++		{"Floor C", "\211o\242 C"},
++		{"Ceiling D", "\211o\247o\242o\241 D"},
++		{"Wall Left D", "C\247e\244a \242e\230\261\240 D"},
++		{"Wall Right D", "C\247e\244a \245pa\230\261\240 D"},
++		{"Floor D", "\211o\242 D"},
++		{"Module Down-Right Slope", "Mo\233\266\242\262 \230\244\237\236-\245pa\230\261\240 \266\241\242o\244"},
++		{"Module Down-Left Slope", "Mo\233\266\242\262 \230\244\237\236-\242e\230\261\240 \266\241\242o\244"},
++		{"Module Up-Right Slope", "Mo\233\266\242\262 \230\230epx-\245pa\230\261\240 \266\241\242o\244"},
++		{"Module Up-Left Slope", "Mo\233\266\242\262 \230\230epx-\242e\230\261\240 \266\241\242o\244"},
++		{"Refinery Authorization Console", "\205a\230o\233 \233oc\247\266\245a \245\266\242\262\247"},
++		{"Refinery Boss Door Console", "\205a\230o\233 \227occa \233\230ep\262 \245\266\242\262\247"},
++		{"Refinery Subcommander Door", "\205a\230o\233 \245o\243o\256\244\237\241a \233\230ep\262"},
++		{"Underside Hangar A", "H\237\236 a\244\232ap A"},
++		{"Refinery LC Hack Console 1", "\205a\230o\233 LC \230\236\242o\243 \245\266\242\262\247 1"},
++		{"Refinery LC Hack Console 2", "\205a\230o\233 LC \230\236\242o\243 \245\266\242\262\247 2"},
++		{"Refinery S3 Oil Capturable", "\205a\230o\233 S3 \244e\250\247\265\244o\240 \236ax\230a\247\261\230ae\243\261\240"},
++		{"Refinery S3 Dock Console", "\205a\230o\233 S3 \233o\241 \245\266\242\262\247"},
++		{"Refinery S3 Buy Door Console 1", "\205a\230o\233 S3 \245o\241\266\245\241\237 \233\230ep\262 \245\266\242\262\247 1"},
++		{"Refinery S3 Buy Door Console 2", "\205a\230o\233 S3 \245o\241\266\245\241\237 \233\230ep\262 \245\266\242\262\247 2"},
++		{"Refinery S3 Buy Door Console 3", "\205a\230o\233 S3 \245o\241\266\245\241\237 \233\230ep\262 \245\266\242\262\247 3"},
++		{"Refinery S3 Drill Overload Console", "\205a\230o\233 S3 \227\266p \245epe\232p\266\236\241a \245\266\242\262\247"},
++		{"Refinery S3 Fire Weaponry Console", "\205a\230o\233 S3 o\232o\244\262 op\266\235\237e \245\266\242\262\247"},
++		{"Refinery S3 Grenade Console", "\205a\230o\233 S3 \232pa\244a\247a \245\266\242\262\247"},
++		{"Refinery S4 Fuel Pipe Console", "\205a\230o\233 S4 \247o\245\242\237\230\244\261\240 \247p\266\227a \245\266\242\262\247"},
++		{"Refinery S4 Advanced Guns Console", "\205a\230o\233 S4 \266\242\266\254\255e\244\244\261e op\266\233\237\265 \245\266\242\262\247"},
++		{"Refinery S4 Dock Console", "\205a\230o\233 S4 \233o\241 \245\266\242\262\247"},
++		{"Refinery S4 Buy Door Console 1", "\205a\230o\233 S4 \245o\241\266\245\241\237 \233\230ep\262 \245\266\242\262\247 1"},
++		{"Refinery S4 Buy Door Console 2", "\205a\230o\233 S4 \245o\241\266\245\241\237 \233\230ep\262 \245\266\242\262\247 2"},
++		{"Refinery S4 Buy Door Console 3", "\205a\230o\233 S4 \245o\241\266\245\241\237 \233\230ep\262 \245\266\242\262\247 3"},
++		{"Refinery S4 Buy Door Console 4", "\205a\230o\233 S4 \245o\241\266\245\241\237 \233\230ep\262 \245\266\242\262\247 4"},
++		{"Refinery S4 Buy Door Console 5", "\205a\230o\233 S4 \245o\241\266\245\241\237 \233\230ep\262 \245\266\242\262\247 5"},
++		{"Refinery S4 Bank Capturable", "\205a\230o\233 S4 \227a\244\241 \236ax\230a\247\261\230ae\243\261\240"},
++		{"Refinery S4 Gold Vault Capturable", "\205a\230o\233 S4 \236o\242o\247o xpa\244\237\242\237\256e \236ax\230a\247\261\230ae\243\261\240"},
++		{"Refinery S7 Auxiliary Authorization Console", "\205a\230o\233 S7 \230c\245o\243o\232a\247e\242\262\244\261\240 \233oc\247\266\245a \245\266\242\262\247"},
++		{"Refinery S9 Final Console", "\205a\230o\233 S9 \250\237\244a\242\262\244\261\240 \245\266\242\262\247"},
++		{"Refinery S9 Boss Bank Capturable", "\205a\230o\233 S9 \227occa \227a\244\241 \236ax\230a\247\261\230ae\243\261\240"},
++		{"Refinery Objective Prison Door", "\205a\230o\233 \252e\242\262 \247\264p\262\243a \233\230ep\262"},
++		{"Refinery Objective Prison Door A", "\205a\230o\233 \252e\242\262 \247\264p\262\243a \233\230ep\262 A"},
++		{"Refinery FL-200 Heatlance Dispenser", "\205a\230o\233 FL-200 \241o\245\262e pa\236\233a\247\254\237\241"},
++		{"Refinery IN-02 Backblast Dispenser", "\205a\230o\233 IN-02 \266\233ap pa\236\233a\247\254\237\241"},
++		{"Refinery Fuel Bomb Dispenser", "\205a\230o\233 \247o\245\242\237\230\244\261\240 \227o\243\227a pa\236\233a\247\254\237\241"},
++		{"Refinery Fire Bomb Dispenser", "\205a\230o\233 o\232o\244\262 \227o\243\227a pa\236\233a\247\254\237\241"},
++		{"Refinery Fuel Bomb Unlockable Dispenser", "\205a\230o\233 \247o\245\242\237\230\244\261\240 \227o\243\227a o\247\245\237pae\243\261\240 pa\236\233a\247\254\237\241"},
++		{"Refinery Fire Bomb Unlockable Dispenser", "\205a\230o\233 o\232o\244\262 \227o\243\227a o\247\245\237pae\243\261\240 pa\236\233a\247\254\237\241"},
++		{"Refinery R-500 Extinction Dispenser", "\205a\230o\233 R-500 \230\261\243\237pa\244\237e pa\236\233a\247\254\237\241"},
++		{"Refinery BR-76 Stormbringer Dispenser", "\205a\230o\233 BR-76 \227\266pe\230ec\247\244\237\241 pa\236\233a\247\254\237\241"},
++		{"Refinery Objective Vault Door Slide Long", "\205a\230o\233 \252e\242\262 xpa\244\237\242\237\256e \233\230ep\262 pa\236\233\230\237\235\244o\240 \233\242\237\244\244\261\240"},
++		{"Refinery Objective Vault Door Rotate Short", "\205a\230o\233 \252e\242\262 xpa\244\237\242\237\256e \233\230ep\262 \245o\230opo\247\244\261\240 \241opo\247\241\237\240"},
++		{"Refinery Objective Vault Door A", "\205a\230o\233 \252e\242\262 xpa\244\237\242\237\256e \233\230ep\262 A"},
++		{"Coalition Drone Gatling Gun Mobile", "Koa\242\237\252\237\237 \233po\244 \201a\247\242\237\244\232a op\266\233\237e \245o\233\230\237\235\244\261\240"},
++		{"Coalition Gatling Drone Turret", "Koa\242\237\252\237\237 \201a\247\242\237\244\232a \233po\244 \247\266pe\242\262"},
++		{"Coalition Bunker Cannon Gun Right", "Koa\242\237\252\237\237 \227\266\244\241ep \245\266\255\241a op\266\233\237e \245pa\230\261\240"},
++		{"Coalition Bunker Cannon Turret Right", "Koa\242\237\252\237\237 \227\266\244\241ep \245\266\255\241a \247\266pe\242\262 \245pa\230\261\240"},
++		{"Coalition Bunker Cannon Right", "Koa\242\237\252\237\237 \227\266\244\241ep \245\266\255\241a \245pa\230\261\240"},
++		{"Bunker Cannon Right", "\200\266\244\241ep \245\266\255\241a \245pa\230\261\240"},
++		{"Coalition Bunker Cannon Gun Left", "Koa\242\237\252\237\237 \227\266\244\241ep \245\266\255\241a op\266\233\237e \242e\230\261\240"},
++		{"Coalition Bunker Cannon Turret Left", "Koa\242\237\252\237\237 \227\266\244\241ep \245\266\255\241a \247\266pe\242\262 \242e\230\261\240"},
++		{"Coalition Bunker Cannon Left", "Koa\242\237\252\237\237 \227\266\244\241ep \245\266\255\241a \242e\230\261\240"},
++		{"Bunker Cannon Left", "\200\266\244\241ep \245\266\255\241a \242e\230\261\240"},
++		{"Coalition Drone Gatling Gun Stationary", "Koa\242\237\252\237\237 \233po\244 \201a\247\242\237\244\232a op\266\233\237e c\247a\252\237o\244ap\244\261\240"},
++		{"Coalition Gatling Turret Turret", "Koa\242\237\252\237\237 \201a\247\242\237\244\232a \247\266pe\242\262 \247\266pe\242\262"},
++		{"Coalition Grenade Launcher Shot", "Koa\242\237\252\237\237 \232pa\244a\247a \266c\247a\244o\230\241a \230\261c\247pe\242"},
++		{"Dummy Dreadnought Turret", "Ma\244e\241e\244o\230 \233pe\233\244o\266\247a \247\266pe\242\262"},
++		{"Small Turret Nailer", "Ma\242\261\240 \247\266pe\242\262 \232\230o\236\233o\243e\247"},
++		{"Dummy Small Turret Turret", "Ma\244e\241e\244o\230 \243a\242\261\240 \247\266pe\242\262 \247\266pe\242\262"},
++		{"Dummy Small Turret Ceiling Turret", "Ma\244e\241e\244o\230 \243a\242\261\240 \247\266pe\242\262 \245o\247o\242o\241 \247\266pe\242\262"},
++		{"Small Nailer Turret", "Ma\242\261\240 \232\230o\236\233o\243e\247 \247\266pe\242\262"},
++		{"Dummy Dropship Hatch A Left", "Ma\244e\241e\244o\230 \241opa\227\242\262 \242\264\241 A \242e\230\261\240"},
++		{"Dummy Dropship Hatch A Right", "Ma\244e\241e\244o\230 \241opa\227\242\262 \242\264\241 A \245pa\230\261\240"},
++		{"Decision Day Computer Left Off", "Pe\255a\264\256\237\240 \233e\244\262 \241o\243\245\262\264\247ep \242e\230\261\240 \230\261\241\242."},
++		{"Decision Day Computer Left On", "Pe\255a\264\256\237\240 \233e\244\262 \241o\243\245\262\264\247ep \242e\230\261\240 \244a"},
++		{"Decision Day Computer Right Off", "Pe\255a\264\256\237\240 \233e\244\262 \241o\243\245\262\264\247ep \245pa\230\261\240 \230\261\241\242."},
++		{"Decision Day Computer Right On", "Pe\255a\264\256\237\240 \233e\244\262 \241o\243\245\262\264\247ep \245pa\230\261\240 \244a"},
++		{"Control Chip Case", "\226\245pa\230\242e\244\237\265 \254\237\245 \241o\244\247e\240\244ep"},
++		{"Rotating Pad", "Bpa\256a\264\256\237\240c\265 \245\242o\256a\233\241a"},
++		{"Special Door Slide Long", "Oco\227\261\240 \233\230ep\262 pa\236\233\230\237\235\244o\240 \233\242\237\244\244\261\240"},
++		{"Special Door A", "Oco\227\261\240 \233\230ep\262 A"},
++		{"Special Small Turret TradeStar", "Oco\227\261\240 \243a\242\261\240 \247\266pe\242\262 TradeStar"},
++		{"Special TradeStar Small Turret Turret", "Oco\227\261\240 TradeStar \243a\242\261\240 \247\266pe\242\262 \247\266pe\242\262"},
++		{"Special TradeStar Small Turret Ceiling Turret", "Oco\227\261\240 TradeStar \243a\242\261\240 \247\266pe\242\262 \245o\247o\242o\241 \247\266pe\242\262"},
++		{"Special TradeStar Turret", "Oco\227\261\240 TradeStar \247\266pe\242\262"},
++		{"Special TradeStar Ceiling Turret", "Oco\227\261\240 TradeStar \245o\247o\242o\241 \247\266pe\242\262"},
++		{"Doainar Terminal", "\202o\240\244ap \247ep\243\237\244a\242"},
++		{"Sawed-Off Shotgun", "O\227pe\236-\230\261\241\242. \233po\227o\230\237\241a"},
++		{"Techion Whitebot Chest Plate A", "Te\241\237o\244a \227e\242o\227o\247a \232p\266\233\262 \245\242ac\247\237\244a A"},
++		{"Looks like a cave-in happened down here.  Dig through that sand, there might be something under it.", "\211oxo\235e, \247\266\247 \227\261\242 o\227\230a\242. Ko\245a\240 \245eco\241: \245o\233 \244\237\243 \254\247o-\247o \243o\235e\247 \227\261\247\262."},
++		{"What the...?  It's some kind of ancient bunker?  There seems to be a control panel inside, go see what's on it...", "\214\247o \236a?.. Ka\241o\240-\247o \233pe\230\244\237\240 \227\266\244\241ep? B\244\266\247p\237 \245\266\242\262\247, \245oc\243o\247p\237, \254\247o \244a \244e\243."},
++		{"Loading... ", "\205a\232p\266\236\241a... "},
++		{"You may have died, but your fellow brains lived to fight another day. Rest assured, you will be avenged!", "T\261 \243o\232 \245o\232\237\227\244\266\247\262, \244o \247\230o\237 \227pa\247\262\265-\243o\236\232\237 cpa\235a\264\247c\265 \233a\242\262\255e. \205a \247e\227\265 o\247o\243c\247\265\247!"},
++		{"Good job, you lived to fight another day. We've located the enemy fortress and are planning an assault on it!", "O\247\242\237\254\244o, \247\261 \230\261\235\237\242. M\261 \244a\255\242\237 \230pa\235ec\241\266\264 \241pe\245oc\247\262 \237 \232o\247o\230\237\243 \255\247\266p\243!"},
++		{"Sensors show enemy dropship signatures en route to the West entrance.\nYou'll have to make do with the forces you have on site. Good luck!", "Kopa\227\242\237 \230pa\232a \237\233\266\247 \241 \236a\245a\233\244o\243\266 \230xo\233\266.\n\211p\237\233e\247c\265 o\227o\240\247\237c\262 \247e\243, \254\247o ec\247\262"},
++		{"Sensors show enemy dropship signatures en route to the West entrance.\nPrepare while you can, they'll be here soon!", "Kopa\227\242\237 \230pa\232a \237\233\266\247 \241 \236a\245a\233\244o\243\266 \230xo\233\266.\n\201o\247o\230\262c\265, \245o\241a \243o\235e\255\262"},
++		{"The enemy force is too powerful, abandon the bunker immediately!\nYour brain has been loaded onto a bot, get to the LZ and evacuate.", "Bpa\232 c\242\237\255\241o\243 c\237\242e\244, cpo\254\244o \245o\241\237\244\262 \227\266\244\241ep!\nT\230o\240 \243o\236\232 \245o\232p\266\235e\244 \244a \227o\247a"},
++		{"The enemy force is too powerful, abandon the bunker immediately!\nYour brains have been loaded onto bots, get as many of them as possible to the LZ and evacuate.", "Bpa\232 c\242\237\255\241o\243 c\237\242e\244, cpo\254\244o \245o\241\237\244\262 \227\266\244\241ep!\nMo\236\232\237 \245o\232p\266\235e\244\261 \244a \227o\247o\230"},
++		{"Contractor, we at Alchiral appreciate your cooperation and confidentiality on this assignment.\nPlease enter the cave to ascertain the source of the signal.", "\211o\233p\265\233\254\237\241, A\242\254\237pa\242 \252e\244\237\247 \230a\255e co\247p\266\233\244\237\254ec\247\230o \237 \243o\242\254a\244\237e.\n\211o\235a\242\266\240c\247a, \230o\240\233\237\247e \230 \245e\256ep\266"},
++		{"Contractor, these cloning tubes are not your primary target.\nYou may destroy them if they are obstructing your progress, but your task is to find the source of the signal.\nProceed farther into the cave.", "\211o\233p\265\233\254\237\241, \263\247\237 \241o\242\227\261 - \244e \232\242a\230\244a\265 \252e\242\262.\nMo\235e\247e pa\236\227\237\247\262 \237x, ec\242\237 \243e\255a\264\247"},
++		{"Contractor, the signal is coming from that case; there is a modified Alchiral Cloning Control Chip inside it.\nDestroy the case and retrieve our property, once the chip is outside we will send a rocket to evacuate it to orbit.", "\211o\233p\265\233\254\237\241, c\237\232\244a\242 \237\233e\247 \237\236 \241o\244\247e\240\244epa: \230\244\266\247p\237 \254\237\245 \241\242o\244\237po\230a\244\237\265 A\242\254\237pa\242.\n"},
++		{"Y O U R   W I S H   I S   O U R   C O M M A N D,   O   D R E A D   L O R D\nW E   S H A L L   S L A U G H T E R   E V E R Y O N E", "\204 E \210 A H \206 E   T B O E   -   \205 A K O H,   B \210 A \202 \220 K A\nM \220   \206 X   \226 H \206 \214 T O \204 \206 M"},
++		{"ALERT: Contractor, unknown hostiles are entering the area. They must not retrieve the Cloning Control Chip!", "TPEBO\201A: \245o\233p\265\233\254\237\241, \230 \236o\244\266 \230o\255\242\237 \254\266\235\237e. O\244\237 \244e \233o\242\235\244\261 \245o\242\266\254\237\247\262 \254\237\245!"},
++		{"Contractor, thank you for your efficient work. Your agreed-upon fee has been deposited to your account.\nWe at Alchiral are pleased with your performance, and look forward to a productive relationship with you in future.", "\211o\233p\265\233\254\237\241, c\245ac\237\227o \236a pa\227o\247\266. O\245\242a\247a \245epe\230e\233e\244a \244a \230a\255 c\254e\247.\nM\261 \230 A\242\254\237pa\242"},
++		{"You may not have the chip, but at least you made it out after that betrayal!", "\214\237\245a \266 \247e\227\265 \243o\235e\247 \237 \244e\247, \236a\247o \266\255e\242 \235\237\230\261\243 \245oc\242e \247a\241o\232o \245pe\233a\247e\242\262c\247\230a!"},
++		{"D R E A D   L O R D,   T H E Y   H A V E   E S C A P E D   A N D   W I L L\nB R I N G   R U I N   D O W N   U P O N   U S   B E F O R E   W E   A R E   P R E P A R E D", "B \210 A \202 \220 K A,   O H \206   C \200 E \204 A \210 \206   \206\nH A B \210 E K \226 T   \200 E \202 \226"},
++		{"Speedrun Duration: ", "Bpe\243\265 \245poxo\235\233e\244\237\265: "},
++		{"Speedrun Completed In: ", "\211po\240\233e\244o \236a: "},
++		{"Remaining Enemy Budget: ", "\200\264\233\235e\247 \230pa\232a: "},
++		{"\n ALERT: The Enemy is Launching a Major Offensive!", "\n TPEBO\201A: \230pa\232 \244a\254a\242 \227o\242\262\255oe \244ac\247\266\245\242e\244\237e!"},
++		{"Your brain has been destroyed!", "T\230o\240 \243o\236\232 \266\244\237\254\247o\235e\244!"},
++		{" minutes", " \243\237\244."},
++		{"Kill ", "\226\227e\240 "},
++		{" enemies!", " \230pa\232o\230!"},
++		{"Kill all enemies to finish the wave", "\226\227e\240 \230cex, \254\247o\227\261 o\247\227\237\247\262 \230o\242\244\266"},
++		{"Your brain has been destroyed on wave ", "T\230o\240 \243o\236\232 \266\244\237\254\247o\235e\244 \244a \230o\242\244e "},
++		{"% difficulty", "% c\242o\235\244oc\247\237"},
++		{"Squad: ", "O\247p\265\233: "},
++		{"Let the dead sleep...", "\211\266c\247\262 \243ep\247\230\261e c\245\265\247..."},
++		{"Raise the living dead!", "Bocc\247a\244\262\247e, \243ep\247\230e\252\261!"},
++		{"From dust they came...", "\206\236 \245paxa \245p\237\255\242\237..."},
++		{"...To dust they return.", "...\230 \245pax \237 \230ep\244\266\247c\265."},
++		{"We are in your debt.", "M\261 \266 \247e\227\265 \230 \233o\242\232\266."},
++		{"Defend Refinery Console ", "\205a\256\237\247\237 \245\266\242\262\247 \236a\230o\233a "},
++		{"Attack Refinery Console ", "\205ax\230a\247\237 \245\266\242\262\247 \236a\230o\233a "},
++		{"Scale To Window", "Pac\247\265\244\266\247\262 \245o o\241\244\266"},
++		{"Scene Editor In-Game Pie Menu", "Me\244\264 pe\233a\241\247opa"},
++		{"\nSelected scheme: ", "\nB\261\227pa\244a cxe\243a: "},
++		{"\nCurrent assembly: ", "\nTe\241\266\256a\265 c\227op\241a: "},
++		{"Save Assembly", "Coxpa\244\237\247\262 c\227op\241\266"},
++		{"Click and drag to ADD a new box to the Area - Drag existing ones to MOVE them", "\216e\242\241\244\237 \237 \247\265\244\237, \254\247o\227\261 \202O\200AB\206T\221 pa\243\241\266 \230 \236o\244\266, \247\265\244\237 \232o\247o\230\261e, \254\247o\227\261 \202B\206\201AT\221"},
++		{"Keep dragging the box to MOVE it", "T\265\244\237 \233a\242\262\255e, \254\247o\227\261 \202B\206\201AT\221 pa\243\241\266"},
++		{"Keep dragging the new box out - release and it is ADDED to the current Area", "T\265\244\237 \244o\230\266\264 pa\243\241\266 \237 o\247\245\266c\247\237: o\244a \202O\200AB\206TC\224 \230 \236o\244\266"},
++		{"Click and hold to select a Box - release to DELETE it", "\205a\235\243\237 \244a pa\243\241e, o\247\245\266c\247\237, \254\247o\227\261 \226\202A\210\206T\221"},
++		{"Press an item to interact with it.", "Ha\235\243\237 \244a \245pe\233\243e\247, \254\247o\227\261 \230\261\227pa\247\262."},
++		{"<0.1 kg", "<0.1 \241\232"},
++		{"Select an object to LOAD into the gib editor ->", "B\261\227ep\237 o\227\257e\241\247 \233\242\265 pe\233a\241\247opa o\227\242o\243\241o\230 ->"},
++		{"Select a new Gib object to add onto the edited object ->", "B\261\227ep\237 \244o\230\261\240 o\227\242o\243o\241 \233\242\265 o\227\257e\241\247a ->"},
++		{"Click to ADD a new gib to the edited object - Drag to place with precision", "\216e\242\241\244\237, \254\247o\227\261 \202O\200AB\206T\221 o\227\242o\243o\241, \247\265\244\237 \233\242\265 \247o\254\244oc\247\237"},
++		{"Click and drag on a placed gib to MOVE it - Click quickly to DETACH", "T\265\244\237 o\227\242o\243o\241, \254\247o\227\261 C\202B\206H\226T\221, \227\261c\247p\261\240 \256e\242\254o\241 - OT\213E\211\206T\221"},
++		{"Cortex Command is TM and %c 2023 Data Realms, LLC", "Cortex Command - \247op\232o\230\261\240 \236\244a\241 %c 2023 Data Realms, LLC"},
++		{"Gamepad (Classic D-Pad Style)", "\201e\240\243\245a\233 (\241pec\247o\230\237\244a)"},
++		{"Dual Analog Gamepad (DualShock Style)", "\201e\240\243\245a\233 c \233\230\266\243\265 c\247\237\241a\243\237 (DualShock)"},
++		{"Dual Analog Gamepad (Xbox Style)", "\201e\240\243\245a\233 c \233\230\266\243\265 c\247\237\241a\243\237 (Xbox)"},
++		{"Keyboard Only", "To\242\262\241o \241\242a\230\237a\247\266pa"},
++		{"Mouse + Keyboard", "M\261\255\262 + \241\242a\230\237a\247\266pa"},
++		{"Mouse Move", "\202\230\237\235e\244\237e \243\261\255\237"},
++		{" of ", " \237\236 "},
++		{"Discard Changes", "O\247\243e\244\237\247\262 \237\236\243e\244e\244\237\265"},
++		{" or [R. Trigger]", " \237\242\237 [R. Trigger]"},
++		{" or", " \237\242\237"},
++		{"-No Information Found-", "-He\247 c\230e\233e\244\237\240-"},
++		{"\nNO CARGO SPACE!", "\nHET MECTA \202\210\224 \201P\226\205A!"},
++		{"\nMa\\241c. \\243acca: ", "\nMa\241c. \243acca: "},
++		{" kg", " \241\232"},
++		{"\nNO PASSENGER SPACE!", "\nHET MECT \202\210\224 \211ACCA\204\206POB!"},
++		{"\nMa\\241c. \\245acca\\235\\237po\\230: ", "\nMa\241c. \245acca\235\237po\230: "},
++		{"\nMacca: ", "\nMacca: "},
++		{"\nPassenger Slots: ", "\nMec\247 \233\242\265 \245acca\235\237po\230: "},
++		{"Grenade Count", "\214\237c\242o \232pa\244a\247"},
++		{"\nGrenade Count: ", "\n\214\237c\242o \232pa\244a\247: "},
++		{"Replenish Delay", "Boc\245o\242\244e\244\237e"},
++		{"\nReplenish Delay: ", "\nBoc\245o\242\244e\244\237e: "},
++		{" seconds", " c"},
++		{"Belt Mass", "Macca \245o\265ca"},
++		{"1 pc", "1 \255\247."},
++		{" pcs", " \255\247."},
++		{"Community Project\nv", "Community Project\nv"},
++		{"Too many players assigned! Max for this activity is ", "C\242\237\255\241o\243 \243\244o\232o \237\232po\241o\230! Ma\241c\237\243\266\243 \233\242\265 pe\235\237\243a: "},
++		{"Assign human players to at least one team!", "Ha\236\244a\254\262 \242\264\233e\240 xo\247\265 \227\261 \230 o\233\244\266 \241o\243a\244\233\266!"},
++		{" %c Infinite", " %c \200ec\241o\244e\254\244o"},
++		{"for ", "\233\242\265 "},
++		{"End Turn", "Ko\244e\252 xo\233a"},
++		{" and ", " \237 "},
++		{"All players' brains have been deployed, and so the team with the most\nowned sites (and if tied, the most gold) won the mining contract for this planet!", "Bce \243o\236\232\237 \230\261ca\235e\244\261, \245o\263\247o\243\266 \245o\227e\235\233ae\247 \241o\243a\244\233a, \266 \241o\247opo\240 \227o\242\262\255e \230ce\232o\n\266\254ac\247\241o\230 (a \245p\237 pa\230e\244c\247\230e \236o\242o\247a"},
++		{"The team that is in the lead (in owned sites - or gold, if tied)\nand has brains left to deploy has won the mining contract for this planet!", "Ko\243a\244\233a, \241o\247opa\265 \242\237\233\237p\266e\247 \245o \266\254ac\247\241a\243 (\237\242\237 \245o \236o\242o\247\266 \245p\237 pa\230e\244c\247\230e)\n\237 e\256e \237\243ee\247 \243o\236\232\237, \245o\227e\233\237\242a"},
++		{"Sure you want to quit to OS?\nAny unsaved progress\nwill be lost!", "To\254\244o \230\261\240\247\237 \237\236 \237\232p\261?\nHecoxpa\244e\244\244oe\n\227\266\233e\247 \245o\247ep\265\244o!"},
++		{"There is a game going!\nAny unsaved progress\nin it will be lost!", "\206\233e\247 \237\232pa!\nHecoxpa\244e\244\244oe\n\227\266\233e\247 \245o\247ep\265\244o!"},
++		{"There is an on-planet battle\ncurrently underway!\nThe progress in it will NOT be saved here;\nyou will have to re-play it\nif you load this game later!", "Ce\240\254ac \237\233e\247 \227o\240\n\244a \245\242a\244e\247e!\nE\232o xo\233 \236\233ec\262 HE coxpa\244\237\247c\265,\n\245p\237\233e\247c\265 \244a\254a\247\262 \236a\244o\230o"},
++		{"TradeStar Midas", "TradeStar Midas"},
++		{"Brain Liquidation", "\210\237\241\230\237\233a\252\237\265 \243o\236\232o\230"},
++		{"TradeStar brain storage rent", "Ape\244\233a xpa\244e\244\237\265 \243o\236\232o\230 TradeStar"},
++		{"No brains; no rent!", "He\247 \243o\236\232o\230 - \244e\247 ape\244\233\261!"},
++		{"Can't afford any!", "H\237 \244a \254\247o \244e x\230a\247ae\247!"},
++		{"Nothing to build!", "He\254e\232o c\247po\237\247\262!"},
++		{"Built %d item", "\211oc\247poe\244 %d \245pe\233\243e\247"},
++		{"Built %d items", "\211oc\247poe\244o \245pe\233\243e\247o\230: %d"},
++		{"The specific brain that is being sent in to attack this place, and the funds he has been budgeted to do so with.", "Mo\236\232, \245oc\242a\244\244\261\240 a\247a\241o\230a\247\262 \263\247o \243ec\247o, \237 \236o\242o\247o, \230\261\233e\242e\244\244oe e\243\266 \244a \263\247o"},
++		{"The resident brain that is defending this site from attack, and the unallocated funds of its player that he gets to use (beyond the defense investments already made here).", "Mec\247\244\261\240 \243o\236\232, \236a\256\237\256a\264\256\237\240 \266\254ac\247o\241, \237 \244epac\245pe\233e\242e\244\244oe \236o\242o\247o e\232o \237\232po\241a"},
++		{"The new resident brain that has won this site and is settling in here now.", "Ho\230\261\240 xo\236\265\237\244 \266\254ac\247\241a o\227\235\237\230ae\247c\265 \236\233ec\262."},
++		{"Total base investments here: ", "Bce\232o \230\242o\235e\244o \230 \227a\236\261: "},
++		{"Build Budget: %d oz", "\200\264\233\235e\247 c\247po\240\241\237: %d oz"},
++		{"Design Base", "C\247po\237\247\262 \227a\236\266"},
++		{"Sets how much of your total funds will be budgeted toward building base defense blueprints on this site.", "C\241o\242\262\241o \236o\242o\247a \245o\240\233e\247 \244a c\247po\240\241\266 o\227opo\244\261 \244a \263\247o\243 \266\254ac\247\241e."},
++		{"Attack Budget: %d oz", "\200\264\233\235e\247 a\247a\241\237: %d oz"},
++		{"Sets how much of your total funds will be budgeted toward exploring this site. Any gold that isn't used in the attack will return to your account afterward, but will also be tied up and can't be used for defense if someone else attacks any of your bases during the same turn. You can only attack one site per turn!", "C\241o\242\262\241o \236o\242o\247a \245o\240\233e\247 \244a pa\236\230e\233\241\266 \266\254ac\247\241a. He\237c\247pa\254e\244\244oe \230ep\244e\247c\265."},
++		{"Expedition Budget: %d oz", "\200\264\233\235e\247 \263\241c\245e\233\237\252\237\237: %d oz"},
++		{"Sets how much of your total funds will be budgeted toward attacking this site. Any gold that isn't used in the attack will return to your account afterward, but will also be tied up and can't be used for defense if someone else attacks any of your bases during the same turn. You can only explore one site per turn!", "C\241o\242\262\241o \236o\242o\247a \245o\240\233e\247 \244a a\247a\241\266 \266\254ac\247\241a. He\237c\247pa\254e\244\244oe \230ep\244e\247c\265."},
++		{"Need ", "H\266\235\244o "},
++		{" oz)", " oz)"},
++		{"Performs an orbital scan of this site, which will show everything that is on the surface, but will not be able to penetrate far into the ground.", "C\241a\244\237p\266e\247 \266\254ac\247o\241 c op\227\237\247\261: \245o\241a\235e\247 \230ce \244a \245o\230epx\244oc\247\237, \244o \244e \245o\233 \236e\243\242e\240"},
++		{"Since you do not have any more brains in your brain pool available for deployment, you can't attack this or any other site. Defend the sites you do own and hope you'll keep enough of them to win the game!", "B \236a\245ace \244e\247 \243o\236\232o\230 \233\242\265 \230\261ca\233\241\237, \245o\263\247o\243\266 a\247a\241o\230a\247\262 \263\247o \237\242\237 \233p\266\232oe \243ec\247o \244e\242\262\236\265"},
++		{"Starting Gold: %c %d oz", "\205o\242o\247o \244a c\247ap\247e: %c %d oz"},
++		{"Game Length: %c%c%d starting brains", "\202\242\237\244a \237\232p\261: %c%c%d \243o\236\232o\230 \244a c\247ap\247e"},
++		{"This player's total funds", "Bce \236o\242o\247o \237\232po\241a"},
++		{"A scripted activity without a description yet. Tell the creator to write one.", "\226 \263\247o\232o pe\235\237\243a \245o\241a \244e\247 o\245\237ca\244\237\265. \211o\245poc\237 a\230\247opa e\232o \244a\245\237ca\247\262."},
++		{"Landing Zone", "Mec\247o \245oca\233\241\237"},
++		{"Next delivery in %i secs", "\202oc\247a\230\241a \254epe\236 %i c"},
++		{"%c \\205o\\242o\\247o: %.10g oz", "%c \205o\242o\247o: %.10g oz"},
++		{"%c Losses: %c%i %c%i", "%c \211o\247ep\237: %c%i %c%i"},
++		{"Edit this Scene, including placement of all terrain objects and movable objects, AI blueprints, etc.", "\206\236\243e\244\237\247\262 \241ap\247\266: o\227\257e\241\247\261 \243ec\247\244oc\247\237, \245pe\233\243e\247\261, \254ep\247e\235\237 \206\206 \237 \247a\241 \233a\242ee."},
++		{"Editor Scene", "Pe\233a\241\247op \241ap\247\261"},
++		{"Will save in ", "Coxpa\244e\244\237e \254epe\236 "},
++		{"Do you want to save your changes to:", "Coxpa\244\237\247\262 \237\236\243e\244e\244\237\265 \230:"},
++		{"Save your new Assembly first?", "C\244a\254a\242a coxpa\244\237\247\262 \244o\230\266\264 c\227op\241\266?"},
++		{"Define and edit Areas on this Scene.", "\205a\233a\247\262 \237 \237\236\243e\244\237\247\262 \236o\244\261 \244a \241ap\247e."},
++		{"Test Area 1", "Tec\247o\230a\265 \236o\244a 1"},
++		{"New Scene", "Ho\230a\265 \241ap\247a"},
++		{"Save your new Scene first?", "C\244a\254a\242a coxpa\244\237\247\262 \244o\230\266\264 \241ap\247\266?"},
++		{"Load and edit Actors.", "\205a\232p\266\236\237\247\262 \237 \237\236\243e\244\237\247\262 \227o\240\252o\230."},
++		{"Select an Actor to LOAD into the editor ->", "B\261\227ep\237 \227o\240\252a \233\242\265 pe\233a\241\247opa ->"},
++		{"Control the actor to see how he moves. Reload data with the pie menu.", "\226\245pa\230\242\265\240 \227o\240\252o\243 \237 c\243o\247p\237, \241a\241 o\244 \233\230\237\235e\247c\265. \211epe\236a\232p\266\236\241a \233a\244\244\261x \230 \241p\266\232o\230o\243 \243e\244\264."},
++		{"There's something wrong with that picked Actor!?", "C \230\261\227pa\244\244\261\243 \227o\240\252o\243 \254\247o-\247o \244e \247a\241!?"},
++		{"Mid Backdrops", "Cpe\233\244\237\240 \250o\244"},
++		{"Far Backdrops", "\202a\242\262\244\237\240 \250o\244"},
++		{"Build or Edit a base on this Scene.", "\211oc\247po\237\247\262 \237\242\237 \237\236\243e\244\237\247\262 \227a\236\266 \244a \263\247o\240 \241ap\247e."},
++		{"Multiplayer Lobby", "\210o\227\227\237 \245o ce\247\237"},
++		{"Not Playing:", "He \237\232pa\264\247:"},
++		{"Team %d Default", "Ko\243a\244\233a %d"},
++		{"Starting Gold: %c Infinite", "\205o\242o\247o \244a c\247ap\247e: %c \200ec\241o\244e\254\244o"},
++		{"Edit how Movable Objects break apart into smaller pieces.", "\206\236\243e\244\237\247\262, \241a\241 o\227\257e\241\247\261 pa\236\230a\242\237\230a\264\247c\265 \244a \241\266c\241\237."},
++		{"Click to test gib the object!", "\216e\242\241\244\237, \254\247o\227\261 \245po\230ep\237\247\262 pa\236p\266\255e\244\237e!"},
++		{"Click again to go back to editing...", "\216e\242\241\244\237 e\256e pa\236, \254\247o\227\261 \230ep\244\266\247\262c\265..."},
++		{"\n\nTHE EDITED OBJECT PRESET WAS NOT SAVED!!!", "\n\n\206\205MEHEHH\220\207 O\200\217EKT HE COXPAHEH!!!"},
++		{"Load object named ", "\205a\232p\266\236\237\247\262 o\227\257e\241\247 "},
++		{"New Object", "Ho\230\261\240 o\227\257e\241\247"},
++		{"Save your new Object first?", "C\244a\254a\242a coxpa\244\237\247\262 \244o\230\261\240 o\227\257e\241\247?"},
++		{" + cargo", " + \232p\266\236"},
++		{"CHOOSING TELEPORTER: Move Left or Right to change teleporter. Press Fire to teleport. Open the Pie Menu to cancel.", "B\220\200OP TE\210E\211OPTA: \230\242e\230o \237 \230\245pa\230o - c\243e\244\237\247\262. O\232o\244\262 - \247e\242e\245op\247\237po\230a\247\262c\265. Kp\266\232o\230oe \243e\244\264 - o\247\243e\244a."},
++		{"Controlled Automovers: ", "\210\237\250\247o\230 \245o\233 \266\245pa\230\242e\244\237e\243: "},
++		{"Controlled Teleporters: ", "Te\242e\245op\247o\230 \245o\233 \266\245pa\230\242e\244\237e\243: "},
++		{"Number of Affected Actors: ", "\200o\240\252o\230 \236a\247po\244\266\247o: "},
++		{"All Teams Accepted: ", "Bce \241o\243a\244\233\261: "},
++		{"Crafts Accepted: ", "Kopa\227\242\237: "},
++		{"Humans Remain Upright: ", "\210\264\233\237 c\247o\265: "},
++		{"Movement Speed: ", "C\241opoc\247\262: "},
++		{"Mass Limit: ", "\211pe\233e\242 \243acc\261: "},
++		{"Selected Visual Effects: ", "\222\250\250e\241\247\261: "},
++		{"Mode: ", "Pe\235\237\243: "},
++		{"- Music:", "M\266\236\261\241a:"},
++		{"Volume: ", "\205\230\266\241: "},
++		{"- M\266\236\261\241a:", "M\266\236\261\241a:"},
 +		{"M1 - Ketanot Hills", "M1 - Xo\242\243\261 Ke\247a\244o\247"},
 +		{"M1 - Fredeleig Plains", "M1 - Pa\230\244\237\244\261 \212pe\233e\242e\240\232"},
 +		{"M1 - Burraki Desert", "M1 - \211\266c\247\261\244\265 \200\266ppa\241\237"},
@@ -1253,6 +2682,13 @@ index 00000000..ad810ac6
 +		{"M3 - Vesod Plains", "M3 - Pa\230\244\237\244\261 Beco\233"},
 +		{"M3 - Yskely Mountains", "M3 - \201op\261 \206c\241e\242\237"},
 +		{"M3 - Zekarra Lowlands", "M3 - H\237\236\237\244\261 \205e\241app\261"}};
++		static const std::unordered_map<std::string, std::string> words = [] {
++			std::unordered_map<std::string, std::string> map;
++			for (const auto& pair: table) {
++				map.emplace(pair[0], pair[1]);
++			}
++			return map;
++		}();
 +		static const std::unordered_map<std::string, std::string> menuWords = {
 +		{"back to scenario menu", "\302 \315\305\316\337 \322\327\305\316\300\321\311\305\302"},
 +		{"back to conquest menu", "\302 \315\305\316\337 \310\300\302\317\305\302\300\316\311\340"},
@@ -1269,8 +2705,8 @@ index 00000000..ad810ac6
 +		{"Assign players to at least ", "H\266\235\244\261 \237\232po\241\237 \243\237\244\237\243\266\243 \230 "},
 +		{"Assign players to at\nleast ", "H\266\235\244\261 \237\232po\241\237 \243\237\244\237\243\266\243 \230\n"},
 +		{" of the teams!", " \241o\243a\244\233ax!"},
-+		{"Mouse Sensitivity: ", "\214\266\230c\247\230\237\247e\242\262\244oc\247\262 \243\261\255\237: "},
-+		{"Stick Deadzone: ", "Mep\247\230a\265 \236o\244a c\247\237\241a: "},
++		{"Mouse Sensitivity: ", "M\261\255\262: "},
++		{"Stick Deadzone: ", "C\247\237\241: "},
 +		{" meters", " \243"},
 +		{"Up to ", "\202o "},
 +		{" seconds left.", " c oc\247a\242oc\262."},
@@ -1339,57 +2775,307 @@ index 00000000..ad810ac6
 +		return result;
 +	}
 +} // namespace RTE
+diff --git a/Source/Managers/ActivityMan.cpp b/Source/Managers/ActivityMan.cpp
+index c2d4b8ba..e67419c1 100644
+--- a/Source/Managers/ActivityMan.cpp
++++ b/Source/Managers/ActivityMan.cpp
+@@ -220,7 +220,7 @@ void ActivityMan::SetStartEditorActivity(const std::string_view& editorToLaunch)
+ 		if (g_MetaMan.GameInProgress()) {
+ 			g_MetaMan.EndGame();
+ 		}
+-		g_SceneMan.SetSceneToLoad("Editor Scene");
++		g_SceneMan.SetSceneToLoad("Pe\233a\241\247op \241ap\247\261");
+ 		editorActivityToStart->Create();
+ 		editorActivityToStart->SetEditorMode(EditorActivity::LOADDIALOG);
+ 		SetStartActivity(editorActivityToStart.release());
+diff --git a/Source/Managers/LuaMan.cpp b/Source/Managers/LuaMan.cpp
+index 37f11039..4b08a44a 100644
+--- a/Source/Managers/LuaMan.cpp
++++ b/Source/Managers/LuaMan.cpp
+@@ -471,7 +471,7 @@ int LuaStateWrapper::RunScriptFunctionString(const std::string& functionName, co
+ 		scriptString << "if ";
+ 		for (const std::string_view& variableToSafetyCheck: variablesToSafetyCheck) {
+ 			if (&variableToSafetyCheck != &variablesToSafetyCheck[0]) {
+-				scriptString << " and ";
++				scriptString << " \237 ";
+ 			}
+ 			scriptString << variableToSafetyCheck;
+ 		}
+diff --git a/Source/Managers/NetworkServer.cpp b/Source/Managers/NetworkServer.cpp
+index af0f4a8d..1c8dd536 100644
+--- a/Source/Managers/NetworkServer.cpp
++++ b/Source/Managers/NetworkServer.cpp
+@@ -1830,13 +1830,13 @@ void NetworkServer::Update(bool processInput) {
+ 			std::string displayMsg = "";
+ 
+ 			if (endActivityVotes > 0) {
+-				displayMsg = "Voting to end activity: " + std::to_string(endActivityVotes) + " of " + std::to_string(votesNeeded);
++				displayMsg = "Voting to end activity: " + std::to_string(endActivityVotes) + " \237\236 " + std::to_string(votesNeeded);
+ 			}
+ 			if (restartVotes > 0) {
+ 				if (!displayMsg.empty()) {
+ 					displayMsg += "\n";
+ 				}
+-				displayMsg += "Voting to restart activity: " + std::to_string(restartVotes) + " of " + std::to_string(votesNeeded);
++				displayMsg += "Voting to restart activity: " + std::to_string(restartVotes) + " \237\236 " + std::to_string(votesNeeded);
+ 			}
+ 
+ 			if (votesNeeded > 0 && (endActivityVotes > 0 || restartVotes > 0)) {
+diff --git a/Source/Menus/AreaEditorGUI.cpp b/Source/Menus/AreaEditorGUI.cpp
+index c677e9d8..33742416 100644
+--- a/Source/Menus/AreaEditorGUI.cpp
++++ b/Source/Menus/AreaEditorGUI.cpp
+@@ -280,7 +280,7 @@ void AreaEditorGUI::Update() {
+ 	// ADDING or MOVING BOX MODE
+ 
+ 	if (m_pCurrentArea && m_EditorGUIMode == PREADDMOVEBOX && !m_PieMenu->IsEnabled()) {
+-		g_FrameMan.SetScreenText("Click and drag to ADD a new box to the Area - Drag existing ones to MOVE them", g_ActivityMan.GetActivity()->ScreenOfPlayer(m_pController->GetPlayer()));
++		g_FrameMan.SetScreenText("\216e\242\241\244\237 \237 \247\265\244\237, \254\247o\227\261 \202O\200AB\206T\221 pa\243\241\266 \230 \236o\244\266, \247\265\244\237 \232o\247o\230\261e, \254\247o\227\261 \202B\206\201AT\221", g_ActivityMan.GetActivity()->ScreenOfPlayer(m_pController->GetPlayer()));
+ 
+ 		// Trap the mouse cursor
+ 		g_UInputMan.TrapMousePos(true, m_pController->GetPlayer());
+@@ -383,7 +383,7 @@ void AreaEditorGUI::Update() {
+ 		// MOVING BOX MODE
+ 
+ 		if (m_EditorGUIMode == MOVINGBOX) {
+-			g_FrameMan.SetScreenText("Keep dragging the box to MOVE it", g_ActivityMan.GetActivity()->ScreenOfPlayer(m_pController->GetPlayer()));
++			g_FrameMan.SetScreenText("T\265\244\237 \233a\242\262\255e, \254\247o\227\261 \202B\206\201AT\221 pa\243\241\266", g_ActivityMan.GetActivity()->ScreenOfPlayer(m_pController->GetPlayer()));
+ 
+ 			// While primary is kept held down, keep dragging the Box
+ 			if (m_pController->IsState(PRIMARY_ACTION)) {
+@@ -410,7 +410,7 @@ void AreaEditorGUI::Update() {
+ 		// ADDING BOX MODE
+ 
+ 		if (m_EditorGUIMode == ADDINGBOX) {
+-			g_FrameMan.SetScreenText("Keep dragging the new box out - release and it is ADDED to the current Area", g_ActivityMan.GetActivity()->ScreenOfPlayer(m_pController->GetPlayer()));
++			g_FrameMan.SetScreenText("T\265\244\237 \244o\230\266\264 pa\243\241\266 \237 o\247\245\266c\247\237: o\244a \202O\200AB\206TC\224 \230 \236o\244\266", g_ActivityMan.GetActivity()->ScreenOfPlayer(m_pController->GetPlayer()));
+ 
+ 			// While primary is kept held down, keep dragging out the otehr corner of the Box being defined
+ 			if (m_pController->IsState(PRIMARY_ACTION)) {
+@@ -435,7 +435,7 @@ void AreaEditorGUI::Update() {
+ 		// REMOVING BOX MODE
+ 
+ 		else if (m_EditorGUIMode == DELETINGBOX) {
+-			g_FrameMan.SetScreenText("Click and hold to select a Box - release to DELETE it", g_ActivityMan.GetActivity()->ScreenOfPlayer(m_pController->GetPlayer()));
++			g_FrameMan.SetScreenText("\205a\235\243\237 \244a pa\243\241e, o\247\245\266c\247\237, \254\247o\227\261 \226\202A\210\206T\221", g_ActivityMan.GetActivity()->ScreenOfPlayer(m_pController->GetPlayer()));
+ 
+ 			m_EditedBox.Reset();
+ 
+diff --git a/Source/Menus/AssemblyEditorGUI.cpp b/Source/Menus/AssemblyEditorGUI.cpp
+index 744aadf8..492339ee 100644
+--- a/Source/Menus/AssemblyEditorGUI.cpp
++++ b/Source/Menus/AssemblyEditorGUI.cpp
+@@ -210,7 +210,7 @@ void AssemblyEditorGUI::Update() {
+ 	// Update the user controller
+ 	//    m_pController->Update();
+ 
+-	std::string selectedAssembly = "\nSelected scheme: ";
++	std::string selectedAssembly = "\nB\261\227pa\244a cxe\243a: ";
+ 
+ 	if (m_pCurrentScheme) {
+ 		std::list<Entity*> assemblies;
+@@ -221,7 +221,7 @@ void AssemblyEditorGUI::Update() {
+ 		selectedAssembly += assemblyName.str();
+ 	}
+ 
+-	selectedAssembly += "\nCurrent assembly: " + m_CurrentAssemblyName;
++	selectedAssembly += "\nTe\241\266\256a\265 c\227op\241a: " + m_CurrentAssemblyName;
+ 
+ 	m_EditMade = false;
+ 	m_pObjectToBlink = 0;
+@@ -282,7 +282,7 @@ void AssemblyEditorGUI::Update() {
+ 		PieSlice* saveSlice = m_PieMenu->GetFirstPieSliceByType(PieSliceType::EditorSave);
+ 		if (saveSlice) {
+ 			saveSlice->SetEnabled(m_pCurrentScheme != nullptr);
+-			saveSlice->SetDescription(m_pCurrentScheme != nullptr ? "Save Assembly" : "Can't Save Assembly, Scheme Not Selected!");
++			saveSlice->SetDescription(m_pCurrentScheme != nullptr ? "Coxpa\244\237\247\262 c\227op\241\266" : "Can't Save Assembly, Scheme Not Selected!");
+ 		}
+ 	}
+ 
 diff --git a/Source/Menus/BuyMenuGUI.cpp b/Source/Menus/BuyMenuGUI.cpp
-index eb9c58a2..98afd034 100644
+index eb9c58a2..c61385f6 100644
 --- a/Source/Menus/BuyMenuGUI.cpp
 +++ b/Source/Menus/BuyMenuGUI.cpp
-@@ -1185,7 +1185,7 @@ void BuyMenuGUI::Update() {
+@@ -1,3 +1,4 @@
++#include "RussianText.h"
+ #include "BuyMenuGUI.h"
+ 
+ #include "CameraMan.h"
+@@ -1176,28 +1177,28 @@ void BuyMenuGUI::Update() {
+ 		std::string description = "";
+ 
+ 		if (pItem && pItem->m_pEntity) {
+-			description = ((pItem->m_pEntity->GetDescription().empty()) ? "-No Information Found-" : pItem->m_pEntity->GetDescription()) + "\n";
++			description = ((pItem->m_pEntity->GetDescription().empty()) ? "-He\247 c\230e\233e\244\237\240-" : pItem->m_pEntity->GetDescription()) + "\n";
+ 			const Entity* currentItem = pItem->m_pEntity;
+ 			const ACraft* itemAsCraft = dynamic_cast<const ACraft*>(currentItem);
+ 			if (itemAsCraft) {
+ 				int craftMaxPassengers = itemAsCraft->GetMaxPassengers();
+ 				float craftMaxMass = itemAsCraft->GetMaxInventoryMass();
  				if (craftMaxMass == 0) {
- 					description += "\nNO CARGO SPACE!";
+-					description += "\nNO CARGO SPACE!";
++					description += "\nHET MECTA \202\210\224 \201P\226\205A!";
  				} else if (craftMaxMass > 0) {
 -					description += "\nMax Mass: " + RoundFloatToPrecision(craftMaxMass, craftMaxMass < 50.0F ? 1 : 0, 3) + " kg";
-+					description += "\nMa\241c. \243acca: " + RoundFloatToPrecision(craftMaxMass, craftMaxMass < 50.0F ? 1 : 0, 3) + " kg";
++					description += "\nMa\241c. \243acca: " + RoundFloatToPrecision(craftMaxMass, craftMaxMass < 50.0F ? 1 : 0, 3) + " \241\232";
  				}
  				if (craftMaxPassengers >= 0 && craftMaxMass != 0) {
- 					description += (craftMaxPassengers == 0) ? "\nNO PASSENGER SPACE!" : "\nMax Passengers: " + std::to_string(craftMaxPassengers);
-@@ -1194,7 +1194,7 @@ void BuyMenuGUI::Update() {
+-					description += (craftMaxPassengers == 0) ? "\nNO PASSENGER SPACE!" : "\nMax Passengers: " + std::to_string(craftMaxPassengers);
++					description += (craftMaxPassengers == 0) ? "\nHET MECT \202\210\224 \211ACCA\204\206POB!" : "\nMa\241c. \245acca\235\237po\230: " + std::to_string(craftMaxPassengers);
+ 				}
+ 			} else {
  				// Items in the BuyMenu always have any remainder rounded up in their masses.
  				const Actor* itemAsActor = dynamic_cast<const Actor*>(currentItem);
  				if (itemAsActor) {
 -					description += "\nMass: " + (itemAsActor->GetMass() < 0.1F ? "<0.1 kg" : RoundFloatToPrecision(itemAsActor->GetMass(), itemAsActor->GetMass() < 50.0F ? 1 : 0, 3) + " kg");
-+					description += "\nMacca: " + (itemAsActor->GetMass() < 0.1F ? "<0.1 kg" : RoundFloatToPrecision(itemAsActor->GetMass(), itemAsActor->GetMass() < 50.0F ? 1 : 0, 3) + " kg");
++					description += "\nMacca: " + (itemAsActor->GetMass() < 0.1F ? "<0.1 \241\232" : RoundFloatToPrecision(itemAsActor->GetMass(), itemAsActor->GetMass() < 50.0F ? 1 : 0, 3) + " \241\232");
  					int passengerSlotsTaken = itemAsActor->GetPassengerSlots();
  					if (passengerSlotsTaken > 1) {
- 						description += "\nPassenger Slots: " + std::to_string(passengerSlotsTaken);
-@@ -1215,7 +1215,7 @@ void BuyMenuGUI::Update() {
- 								extraMass = itemAsMOSRotating->GetNumberValue("Belt Mass");
+-						description += "\nPassenger Slots: " + std::to_string(passengerSlotsTaken);
++						description += "\nMec\247 \233\242\265 \245acca\235\237po\230: " + std::to_string(passengerSlotsTaken);
+ 					}
+ 				} else {
+ 					const MovableObject* itemAsMO = dynamic_cast<const MovableObject*>(currentItem);
+@@ -1205,17 +1206,17 @@ void BuyMenuGUI::Update() {
+ 						const MOSRotating* itemAsMOSRotating = dynamic_cast<const MOSRotating*>(currentItem);
+ 						float extraMass = 0;
+ 						if (itemAsMOSRotating) {
+-							if (itemAsMOSRotating->NumberValueExists("Grenade Count")) {
+-								description += "\nGrenade Count: " + RoundFloatToPrecision(itemAsMOSRotating->GetNumberValue("Grenade Count"), 0, 2);
++							if (itemAsMOSRotating->NumberValueExists("\214\237c\242o \232pa\244a\247")) {
++								description += "\n\214\237c\242o \232pa\244a\247: " + RoundFloatToPrecision(itemAsMOSRotating->GetNumberValue("\214\237c\242o \232pa\244a\247"), 0, 2);
+ 							}
+-							if (itemAsMOSRotating->NumberValueExists("Replenish Delay") && itemAsMOSRotating->GetNumberValue("Replenish Delay") > 0) {
+-								description += "\nReplenish Delay: " + RoundFloatToPrecision(itemAsMOSRotating->GetNumberValue("Replenish Delay") / 1000.0F, 3, 2) + " seconds";
++							if (itemAsMOSRotating->NumberValueExists("Boc\245o\242\244e\244\237e") && itemAsMOSRotating->GetNumberValue("Boc\245o\242\244e\244\237e") > 0) {
++								description += "\nBoc\245o\242\244e\244\237e: " + RoundFloatToPrecision(itemAsMOSRotating->GetNumberValue("Boc\245o\242\244e\244\237e") / 1000.0F, 3, 2) + " c";
+ 							}
+-							if (itemAsMOSRotating->NumberValueExists("Belt Mass")) {
+-								extraMass = itemAsMOSRotating->GetNumberValue("Belt Mass");
++							if (itemAsMOSRotating->NumberValueExists("Macca \245o\265ca")) {
++								extraMass = itemAsMOSRotating->GetNumberValue("Macca \245o\265ca");
  							}
  						}
 -						description += "\nMass: " + (itemAsMO->GetMass() + extraMass < 0.1F ? "<0.1 kg" : RoundFloatToPrecision(itemAsMO->GetMass() + extraMass, itemAsMO->GetMass() + extraMass < 50.0F ? 1 : 0, 3) + " kg");
-+						description += "\nMacca: " + (itemAsMO->GetMass() + extraMass < 0.1F ? "<0.1 kg" : RoundFloatToPrecision(itemAsMO->GetMass() + extraMass, itemAsMO->GetMass() + extraMass < 50.0F ? 1 : 0, 3) + " kg");
++						description += "\nMacca: " + (itemAsMO->GetMass() + extraMass < 0.1F ? "<0.1 \241\232" : RoundFloatToPrecision(itemAsMO->GetMass() + extraMass, itemAsMO->GetMass() + extraMass < 50.0F ? 1 : 0, 3) + " \241\232");
  					}
  				}
  			}
-@@ -1374,7 +1374,7 @@ void BuyMenuGUI::Update() {
+@@ -1370,20 +1371,20 @@ void BuyMenuGUI::Update() {
+ 		std::string description = "";
+ 
+ 		if (pItem && pItem->m_pEntity) {
+-			description = ((pItem->m_pEntity->GetDescription().empty()) ? "-No Information Found-" : pItem->m_pEntity->GetDescription()) + "\n";
++			description = ((pItem->m_pEntity->GetDescription().empty()) ? "-He\247 c\230e\233e\244\237\240-" : pItem->m_pEntity->GetDescription()) + "\n";
  			const Entity* currentItem = pItem->m_pEntity;
  			const Actor* itemAsActor = dynamic_cast<const Actor*>(currentItem);
  			if (itemAsActor) {
 -				description += "\nMass: " + (itemAsActor->GetMass() < 0.1F ? "<0.1 kg" : RoundFloatToPrecision(itemAsActor->GetMass(), itemAsActor->GetMass() < 50.0F ? 1 : 0, 3) + " kg");
-+				description += "\nMacca: " + (itemAsActor->GetMass() < 0.1F ? "<0.1 kg" : RoundFloatToPrecision(itemAsActor->GetMass(), itemAsActor->GetMass() < 50.0F ? 1 : 0, 3) + " kg");
++				description += "\nMacca: " + (itemAsActor->GetMass() < 0.1F ? "<0.1 \241\232" : RoundFloatToPrecision(itemAsActor->GetMass(), itemAsActor->GetMass() < 50.0F ? 1 : 0, 3) + " \241\232");
  
  				int passengerSlotsTaken = itemAsActor->GetPassengerSlots();
  				if (passengerSlotsTaken > 1) {
-@@ -1383,7 +1383,7 @@ void BuyMenuGUI::Update() {
+-					description += "\nPassenger Slots: " + std::to_string(passengerSlotsTaken);
++					description += "\nMec\247 \233\242\265 \245acca\235\237po\230: " + std::to_string(passengerSlotsTaken);
+ 				}
  			} else {
  				const MovableObject* itemAsMO = dynamic_cast<const MovableObject*>(currentItem);
  				if (itemAsMO) {
 -					description += "\nMass: " + (itemAsMO->GetMass() < 0.1F ? "<0.1 kg" : RoundFloatToPrecision(itemAsMO->GetMass(), itemAsMO->GetMass() < 50.0F ? 1 : 0, 3) + " kg");
-+					description += "\nMacca: " + (itemAsMO->GetMass() < 0.1F ? "<0.1 kg" : RoundFloatToPrecision(itemAsMO->GetMass(), itemAsMO->GetMass() < 50.0F ? 1 : 0, 3) + " kg");
++					description += "\nMacca: " + (itemAsMO->GetMass() < 0.1F ? "<0.1 \241\232" : RoundFloatToPrecision(itemAsMO->GetMass(), itemAsMO->GetMass() < 50.0F ? 1 : 0, 3) + " \241\232");
  				}
  			}
  		}
+@@ -1643,7 +1644,7 @@ void BuyMenuGUI::Update() {
+ 
+ 							if (m_OwnedItems.size() > 0 || m_OnlyShowOwnedItems) {
+ 								if (GetOwnedItemsAmount(pItem->m_pEntity->GetModuleAndPresetName()) > 0) {
+-									AddCartItem(pItem->m_Name, "1 pc", pItemBitmap, pItem->m_pEntity);
++									AddCartItem(pItem->m_Name, "1 \255\247.", pItemBitmap, pItem->m_pEntity);
+ 								} else {
+ 									if (m_OnlyShowOwnedItems) {
+ 										if (IsAlwaysAllowedItem(pItem->m_Name))
+@@ -2051,7 +2052,7 @@ bool BuyMenuGUI::DeployLoadout(int index) {
+ 			if (GetOwnedItemsAmount((*cItr)->GetModuleAndPresetName()) > 0) {
+ 				canAdd = false;
+ 				// Add manually with pcs counter
+-				AddCartItem((*cItr)->GetPresetName(), "1 pc", pItemBitmap, *cItr);
++				AddCartItem((*cItr)->GetPresetName(), "1 \255\247.", pItemBitmap, *cItr);
+ 			} else
+ 				canAdd = false;
+ 		}
+@@ -2198,7 +2199,7 @@ void BuyMenuGUI::AddPresetsToItemList() {
+ 			if (cItr != (*lItr).GetCargoList()->begin())
+ 				loadoutLabel += ", ";
+ 			// Append the name of the current cargo thing to the label
+-			loadoutLabel += (*cItr)->GetPresetName();
++			loadoutLabel += RussianText((*cItr)->GetPresetName());
+ 			// Adjust price for foreignness of the items to this player
+ 			loadoutCost += (*cItr)->GetGoldValue(m_NativeTechModule, m_ForeignCostMult);
+ 			if (!pPassenger)
+@@ -2207,7 +2208,7 @@ void BuyMenuGUI::AddPresetsToItemList() {
+ 
+ 		// Add the ship's cost, if there is one defined
+ 		if ((*lItr).GetDeliveryCraft()) {
+-			loadoutLabel += " via " + (*lItr).GetDeliveryCraft()->GetPresetName();
++			loadoutLabel += " \244a " + RussianText((*lItr).GetDeliveryCraft()->GetPresetName());
+ 			// Adjust price for foreignness of the ship to this player
+ 			loadoutCost += (*lItr).GetDeliveryCraft()->GetGoldValue(m_NativeTechModule, m_ForeignCostMult);
+ 		}
+diff --git a/Source/Menus/GibEditorGUI.cpp b/Source/Menus/GibEditorGUI.cpp
+index fb6de0bd..a5094fed 100644
+--- a/Source/Menus/GibEditorGUI.cpp
++++ b/Source/Menus/GibEditorGUI.cpp
+@@ -265,7 +265,7 @@ void GibEditorGUI::Update() {
+ 	// Picking something to load into the editor
+ 	if (m_EditorGUIMode == PICKOBJECTTOLOAD) {
+ 		g_FrameMan.ClearScreenText();
+-		g_FrameMan.SetScreenText("Select an object to LOAD into the gib editor ->", 0, 333);
++		g_FrameMan.SetScreenText("B\261\227ep\237 o\227\257e\241\247 \233\242\265 pe\233a\241\247opa o\227\242o\243\241o\230 ->", 0, 333);
+ 
+ 		// Picked something!
+ 		if (m_pPicker->ObjectPicked() && !m_pPicker->IsEnabled()) {
+@@ -279,7 +279,7 @@ void GibEditorGUI::Update() {
+ 	}
+ 	// Picking an object to place as a gib in currently edited object
+ 	else if (m_EditorGUIMode == PICKINGGIB) {
+-		g_FrameMan.SetScreenText("Select a new Gib object to add onto the edited object ->");
++		g_FrameMan.SetScreenText("B\261\227ep\237 \244o\230\261\240 o\227\242o\243o\241 \233\242\265 o\227\257e\241\247a ->");
+ 
+ 		if (m_pPicker->ObjectPicked()) {
+ 			// Assign a copy of the picked object to be the currently held one.
+@@ -308,7 +308,7 @@ void GibEditorGUI::Update() {
+ 	// ADDING GIB MODE
+ 
+ 	if (m_EditorGUIMode == ADDINGGIB && !m_PieMenu->IsEnabled()) {
+-		g_FrameMan.SetScreenText("Click to ADD a new gib to the edited object - Drag to place with precision", 0);
++		g_FrameMan.SetScreenText("\216e\242\241\244\237, \254\247o\227\261 \202O\200AB\206T\221 o\227\242o\243o\241, \247\265\244\237 \233\242\265 \247o\254\244oc\247\237", 0);
+ 
+ 		m_DrawCurrentGib = true;
+ 
+@@ -387,9 +387,9 @@ void GibEditorGUI::Update() {
+ 
+ 	else if (m_EditorGUIMode == PLACINGGIB) {
+ 		if (m_PreviousMode == MOVINGGIB)
+-			g_FrameMan.SetScreenText("Click and drag on a placed gib to MOVE it - Click quickly to DETACH", 0);
++			g_FrameMan.SetScreenText("T\265\244\237 o\227\242o\243o\241, \254\247o\227\261 C\202B\206H\226T\221, \227\261c\247p\261\240 \256e\242\254o\241 - OT\213E\211\206T\221", 0);
+ 		else
+-			g_FrameMan.SetScreenText("Click to ADD a new gib to the edited object - Drag to place with precision", 0);
++			g_FrameMan.SetScreenText("\216e\242\241\244\237, \254\247o\227\261 \202O\200AB\206T\221 o\227\242o\243o\241, \247\265\244\237 \233\242\265 \247o\254\244oc\247\237", 0);
+ 
+ 		m_DrawCurrentGib = true;
+ 
+@@ -498,7 +498,7 @@ void GibEditorGUI::Update() {
+ 		// MOVING GIB MODE
+ 
+ 		if (m_EditorGUIMode == MOVINGGIB) {
+-			g_FrameMan.SetScreenText("Click and drag on a placed gib to MOVE it - Click quickly to DETACH", 0);
++			g_FrameMan.SetScreenText("T\265\244\237 o\227\242o\243o\241, \254\247o\227\261 C\202B\206H\226T\221, \227\261c\247p\261\240 \256e\242\254o\241 - OT\213E\211\206T\221", 0);
+ 
+ 			// Pick an object under the cursor and start moving it
+ 			if (m_pController->IsState(PRESS_PRIMARY) && !m_pPicker->IsVisible()) {
 diff --git a/Source/Menus/InventoryMenuGUI.cpp b/Source/Menus/InventoryMenuGUI.cpp
-index a7c4e616..0e26dadb 100644
+index a7c4e616..a20d37bd 100644
 --- a/Source/Menus/InventoryMenuGUI.cpp
 +++ b/Source/Menus/InventoryMenuGUI.cpp
 @@ -697,22 +697,22 @@ void InventoryMenuGUI::UpdateFullModeInformationText(const std::deque<MovableObj
@@ -1420,7 +3106,7 @@ index a7c4e616..0e26dadb 100644
 +				informationText = "\211pe\233\243e\247o\230 \244e\247.";
  			} else {
 -				informationText = m_MenuController->IsMouseControlled() ? "Click an item to interact with it. You can also click and hold to drag items." : "Press an item to interact with it.";
-+				informationText = m_MenuController->IsMouseControlled() ? "\216e\242\241\244\237 \245o \245pe\233\243e\247\266. \205a\235\243\237 \241\244o\245\241\266, \254\247o\227\261 \245epe\247a\256\237\247\262." : "Press an item to interact with it.";
++				informationText = m_MenuController->IsMouseControlled() ? "\216e\242\241\244\237 \245o \245pe\233\243e\247\266. \205a\235\243\237 \241\244o\245\241\266, \254\247o\227\261 \245epe\247a\256\237\247\262." : "Ha\235\243\237 \244a \245pe\233\243e\247, \254\247o\227\261 \230\261\227pa\247\262.";
  			}
  		}
  		m_GUIInformationText->SetText(informationText);
@@ -1442,6 +3128,15 @@ index a7c4e616..0e26dadb 100644
  		}
  	}
  	if (IsEnablingOrDisabling()) {
+@@ -1420,7 +1420,7 @@ void InventoryMenuGUI::DrawCarouselItemBoxForeground(const CarouselItemBox& item
+ 		}
+ 	});
+ 
+-	std::string massString = totalItemMass < 0.1F ? "<0.1 kg" : RoundFloatToPrecision(std::fminf(999, totalItemMass), (totalItemMass < 9.95F ? 1 : 0)) + (totalItemMass > 999 ? "+ " : " ") + "kg";
++	std::string massString = totalItemMass < 0.1F ? "<0.1 \241\232" : RoundFloatToPrecision(std::fminf(999, totalItemMass), (totalItemMass < 9.95F ? 1 : 0)) + (totalItemMass > 999 ? "+ " : " ") + "kg";
+ 	m_SmallFont->DrawAligned(carouselAllegroBitmap, itemBoxToDraw.IconCenterPosition.GetFloorIntX(), itemBoxToDraw.IconCenterPosition.GetFloorIntY() - ((itemBoxToDraw.CurrentSize.GetFloorIntY() + m_SmallFont->GetFontHeight()) / 2) + 1, massString.c_str(), GUIFont::Centre);
+ }
+ 
 diff --git a/Source/Menus/MainMenuGUI.cpp b/Source/Menus/MainMenuGUI.cpp
 index 2754f12c..bcedb168 100644
 --- a/Source/Menus/MainMenuGUI.cpp
@@ -1459,20 +3154,274 @@ index 2754f12c..bcedb168 100644
  	metaNoticeLabel->SetVisible(true);
  
 diff --git a/Source/Menus/MetagameGUI.cpp b/Source/Menus/MetagameGUI.cpp
-index 3cd617d9..a41391c8 100644
+index 3cd617d9..e8707e1a 100644
 --- a/Source/Menus/MetagameGUI.cpp
 +++ b/Source/Menus/MetagameGUI.cpp
-@@ -5197,7 +5197,7 @@ void MetagameGUI::UpdateScenesBox(bool sceneChanged) {
+@@ -1422,7 +1422,7 @@ void MetagameGUI::Update() {
+ 					m_apMetaButton[CONTINUE]->SetText("Continue");
+ 					m_pPhaseLabel->SetText(g_MetaMan.m_Players[metaPlayer].GetName() + "'s Turn");
+ 					m_pBannerRedTop->ShowText("Game Over", GUIBanner::FLYBYLEFTWARD, -1, Vector(m_RootBoxMaxWidth, g_WindowMan.GetResY()), 0.4, 3500, 0);
+-					m_pBannerRedBottom->ShowText("for " + g_MetaMan.m_Players[metaPlayer].GetName() + "!", GUIBanner::FLYBYRIGHTWARD, -1, Vector(m_RootBoxMaxWidth, g_WindowMan.GetResY()), 0.6, 3500, 0);
++					m_pBannerRedBottom->ShowText("\233\242\265 " + g_MetaMan.m_Players[metaPlayer].GetName() + "!", GUIBanner::FLYBYRIGHTWARD, -1, Vector(m_RootBoxMaxWidth, g_WindowMan.GetResY()), 0.6, 3500, 0);
+ 
+ 					// Show a lil descriptive message as to why the game ended
+ 					m_pGameMessageLabel->SetVisible(true);
+@@ -1463,7 +1463,7 @@ void MetagameGUI::Update() {
+ 			}
+ 			// Normal turn
+ 			else {
+-				m_apMetaButton[CONTINUE]->SetText("End Turn");
++				m_apMetaButton[CONTINUE]->SetText("Ko\244e\252 xo\233a");
+ 				m_pBannerRedTop->HideText(3500, 0);
+ 				m_pBannerRedBottom->HideText(3500, 0);
+ 				UpdatePlayerActionLines(metaPlayer);
+@@ -1515,7 +1515,7 @@ void MetagameGUI::Update() {
+ 						if (!winnerNames.empty())
+ 							plural = true;
+ 
+-						winnerNames = winnerNames + (winnerNames.empty() ? "" : " and ") + (*pItr).GetName();
++						winnerNames = winnerNames + (winnerNames.empty() ? "" : " \237 ") + (*pItr).GetName();
+ 					}
+ 				}
+ 				m_pBannerRedTop->ShowText(winnerNames, GUIBanner::FLYBYLEFTWARD, -1, Vector(m_RootBoxMaxWidth, g_WindowMan.GetResY()), 0.4, 3500, 0);
+@@ -1535,9 +1535,9 @@ void MetagameGUI::Update() {
+ 		m_pGameMessageLabel->SetVisible(true);
+ 		m_pGameMessageLabel->SetPositionAbs(m_pGameMessageLabel->GetXPos(), (m_apScreenBox[ROOTBOX]->GetHeight() / 2) + 110 - 16);
+ 		if (g_MetaMan.NoBrainsLeftInAnyPool())
+-			m_pGameMessageLabel->SetText("All players' brains have been deployed, and so the team with the most\nowned sites (and if tied, the most gold) won the mining contract for this planet!");
++			m_pGameMessageLabel->SetText("Bce \243o\236\232\237 \230\261ca\235e\244\261, \245o\263\247o\243\266 \245o\227e\235\233ae\247 \241o\243a\244\233a, \266 \241o\247opo\240 \227o\242\262\255e \230ce\232o\n\266\254ac\247\241o\230 (a \245p\237 pa\230e\244c\247\230e \236o\242o\247a");
+ 		else
+-			m_pGameMessageLabel->SetText("The team that is in the lead (in owned sites - or gold, if tied)\nand has brains left to deploy has won the mining contract for this planet!");
++			m_pGameMessageLabel->SetText("Ko\243a\244\233a, \241o\247opa\265 \242\237\233\237p\266e\247 \245o \266\254ac\247\241a\243 (\237\242\237 \245o \236o\242o\247\266 \245p\237 pa\230e\244c\247\230e)\n\237 e\256e \237\243ee\247 \243o\236\232\237, \245o\227e\233\237\242a");
+ 	}
+ 
+ 	// Update site change animations independent of the phase/mode.. they can happen here and there
+@@ -1980,7 +1980,7 @@ void MetagameGUI::UpdateInput() {
+ 			else if (eventControlName == "MenuQuitButton") {
+ 				HideAllScreens();
+ 				g_MetaMan.SetSuspend(true);
+-				m_pConfirmationLabel->SetText("Sure you want to quit to OS?\nAny unsaved progress\nwill be lost!");
++				m_pConfirmationLabel->SetText("To\254\244o \230\261\240\247\237 \237\236 \237\232p\261?\nHecoxpa\244e\244\244oe\n\227\266\233e\247 \245o\247ep\265\244o!");
+ 				m_pConfirmationButton->SetText("Quit");
+ 				m_pConfirmationBox->SetVisible(true);
+ 				g_GUISound.ButtonPressSound()->Play();
+@@ -2050,7 +2050,7 @@ void MetagameGUI::UpdateInput() {
+ 				// Current game needs saved or there will be data loss, so show confirmation box
+ 				if (!g_MetaMan.GameIsSaved()) {
+ 					HideAllScreens();
+-					m_pConfirmationLabel->SetText("There is a game going!\nAny unsaved progress\nin it will be lost!");
++					m_pConfirmationLabel->SetText("\206\233e\247 \237\232pa!\nHecoxpa\244e\244\244oe\n\227\266\233e\247 \245o\247ep\265\244o!");
+ 					m_pConfirmationButton->SetText("Start New");
+ 					m_pConfirmationBox->SetVisible(true);
+ 				} else
+@@ -2069,7 +2069,7 @@ void MetagameGUI::UpdateInput() {
+ 						/*                        if ()
+ 						                        {
+ 						                            HideAllScreens();
+-						                            m_pConfirmationLabel->SetText("There is an on-planet battle\ncurrently underway!\nThe progress in it will NOT be saved here;\nyou will have to re-play it\nif you load this game later!");
++						                            m_pConfirmationLabel->SetText("Ce\240\254ac \237\233e\247 \227o\240\n\244a \245\242a\244e\247e!\nE\232o xo\233 \236\233ec\262 HE coxpa\244\237\247c\265,\n\245p\237\233e\247c\265 \244a\254a\247\262 \236a\244o\230o");
+ 						                            m_pConfirmationButton->SetText("Save Anyway");
+ 						                            m_pConfirmationBox->SetVisible(true);
+ 						                        }
+@@ -2096,7 +2096,7 @@ void MetagameGUI::UpdateInput() {
+ 				// Current game needs saved or there will be data loss, so show conf box
+ 				if (!g_MetaMan.GameIsSaved()) {
+ 					HideAllScreens();
+-					m_pConfirmationLabel->SetText("There is a game going!\nAny unsaved progress\nin it will be lost!");
++					m_pConfirmationLabel->SetText("\206\233e\247 \237\232pa!\nHecoxpa\244e\244\244oe\n\227\266\233e\247 \245o\247ep\265\244o!");
+ 					m_pConfirmationButton->SetText("Load");
+ 					m_pConfirmationBox->SetVisible(true);
+ 				} else {
+@@ -3006,7 +3006,7 @@ void MetagameGUI::UpdateIncomeCounting(bool initOverride) {
+ 
+ 			// BRAIN LIQUIDATION if funds will end up under 0
+ 			if (totalEndFunds <= 0 || g_MetaMan.GetTotalBrainCountOfPlayer(m_AnimMetaPlayer) <= 0) {
+-				m_IncomeSiteLines.push_back(SiteLine(m_AnimMetaPlayer, 1.0, 0, Vector(m_apBrainPoolLabel[m_AnimMetaPlayer]->GetXPos() + (m_apBrainPoolLabel[m_AnimMetaPlayer]->GetHAlignment() == GUIFont::Left ? 5 : 16), m_apBrainPoolLabel[m_AnimMetaPlayer]->GetYPos() + 9) - m_PlanetCenter, "Brain Liquidation", 0, c_GUIColorYellow, -1, 0, channelHeight, 2.0f, false));
++				m_IncomeSiteLines.push_back(SiteLine(m_AnimMetaPlayer, 1.0, 0, Vector(m_apBrainPoolLabel[m_AnimMetaPlayer]->GetXPos() + (m_apBrainPoolLabel[m_AnimMetaPlayer]->GetHAlignment() == GUIFont::Left ? 5 : 16), m_apBrainPoolLabel[m_AnimMetaPlayer]->GetYPos() + 9) - m_PlanetCenter, "\210\237\241\230\237\233a\252\237\265 \243o\236\232o\230", 0, c_GUIColorYellow, -1, 0, channelHeight, 2.0f, false));
+ 				// Start at 0 and grow to how much the brain is worth
+ 				m_IncomeSiteLines.back().m_FundsAmount = 0;
+ 				m_IncomeSiteLines.back().m_FundsTarget = BRAINGOLDVALUE;
+@@ -3242,12 +3242,12 @@ void MetagameGUI::UpdateIncomeCounting(bool initOverride) {
+ 				// Show the change, if any
+ 				if (fabs(m_IncomeSiteLines[m_AnimIncomeLineIndex].m_FundsTarget - m_IncomeSiteLines[m_AnimIncomeLineIndex].m_FundsAmount) > 0) {
+ 					// Show why we are paying money
+-					PlayerTextIndication(m_AnimMetaPlayer, "TradeStar brain storage rent", Vector(m_apPlayerBarLabel[m_AnimMetaPlayer]->GetXPos() + (m_apPlayerBarLabel[m_AnimMetaPlayer]->GetWidth() / 2), m_apPlayerBarLabel[m_AnimMetaPlayer]->GetYPos() + (m_apPlayerBarLabel[m_AnimMetaPlayer]->GetHeight() / 2)), m_AnimModeDuration);
++					PlayerTextIndication(m_AnimMetaPlayer, "Ape\244\233a xpa\244e\244\237\265 \243o\236\232o\230 TradeStar", Vector(m_apPlayerBarLabel[m_AnimMetaPlayer]->GetXPos() + (m_apPlayerBarLabel[m_AnimMetaPlayer]->GetWidth() / 2), m_apPlayerBarLabel[m_AnimMetaPlayer]->GetYPos() + (m_apPlayerBarLabel[m_AnimMetaPlayer]->GetHeight() / 2)), m_AnimModeDuration);
+ 					FundsChangeIndication(m_AnimMetaPlayer, m_IncomeSiteLines[m_AnimIncomeLineIndex].m_FundsTarget - m_IncomeSiteLines[m_AnimIncomeLineIndex].m_FundsAmount, Vector(m_apPlayerBarLabel[m_AnimMetaPlayer]->GetXPos() + m_apPlayerBarLabel[m_AnimMetaPlayer]->GetWidth(), m_apPlayerBarLabel[m_AnimMetaPlayer]->GetYPos()), m_AnimModeDuration);
+ 				}
+ 				// Indicate why we're not paying anything
+ 				else
+-					PlayerTextIndication(m_AnimMetaPlayer, "No brains; no rent!", Vector(m_apPlayerBarLabel[m_AnimMetaPlayer]->GetXPos() + (m_apPlayerBarLabel[m_AnimMetaPlayer]->GetWidth() / 2), m_apPlayerBarLabel[m_AnimMetaPlayer]->GetYPos() + (m_apPlayerBarLabel[m_AnimMetaPlayer]->GetHeight() / 2)), m_AnimModeDuration);
++					PlayerTextIndication(m_AnimMetaPlayer, "He\247 \243o\236\232o\230 - \244e\247 ape\244\233\261!", Vector(m_apPlayerBarLabel[m_AnimMetaPlayer]->GetXPos() + (m_apPlayerBarLabel[m_AnimMetaPlayer]->GetWidth() / 2), m_apPlayerBarLabel[m_AnimMetaPlayer]->GetYPos() + (m_apPlayerBarLabel[m_AnimMetaPlayer]->GetHeight() / 2)), m_AnimModeDuration);
+ 
+ 				/* This is done above on init now
+ 				                // Only charge rent if we've still got brains at the tradestar
+@@ -3563,10 +3563,10 @@ void MetagameGUI::UpdateBaseBuilding() {
+ 			if (NewAnimMode()) {
+ 				// Describe what happened over the site while the lines are disconnecting
+ 				if (m_AnimBuildCount == 0)
+-					PlayerTextIndication(m_AnimMetaPlayer, m_AnimFundsMax < 100 ? "Can't afford any!" : "Nothing to build!", m_PlanetCenter + m_ActionSiteLines[m_AnimMetaPlayer][m_AnimActionLine].m_PlanetPoint, 1500);
++					PlayerTextIndication(m_AnimMetaPlayer, m_AnimFundsMax < 100 ? "H\237 \244a \254\247o \244e x\230a\247ae\247!" : "He\254e\232o c\247po\237\247\262!", m_PlanetCenter + m_ActionSiteLines[m_AnimMetaPlayer][m_AnimActionLine].m_PlanetPoint, 1500);
+ 				else {
+ 					char str[64];
+-					std::snprintf(str, sizeof(str), m_AnimBuildCount == 1 ? "Built %d item" : "Built %d items", m_AnimBuildCount);
++					std::snprintf(str, sizeof(str), m_AnimBuildCount == 1 ? "\211oc\247poe\244 %d \245pe\233\243e\247" : "\211oc\247poe\244o \245pe\233\243e\247o\230: %d", m_AnimBuildCount);
+ 					PlayerTextIndication(m_AnimMetaPlayer, str, m_PlanetCenter + m_ActionSiteLines[m_AnimMetaPlayer][m_AnimActionLine].m_PlanetPoint, 2500);
+ 				}
+ 				m_ActionSiteLines[m_AnimMetaPlayer][m_AnimActionLine].m_OnlyFirstSegments = -1;
+@@ -4577,7 +4577,7 @@ void MetagameGUI::UpdatePreBattleAttackers(float progress) {
+ 					std::snprintf(str, sizeof(str), "%c%c %c %.0f oz", -48, m_aBattleAttacker[mp] ? -46 : -47, -58, m_aBattleFunds[mp]);
+ 			}
+ 			m_apPlayerBrainTravelLabel[mp]->SetText(str);
+-			m_apPlayerBrainTravelLabel[mp]->SetToolTip("The specific brain that is being sent in to attack this place, and the funds he has been budgeted to do so with.");
++			m_apPlayerBrainTravelLabel[mp]->SetToolTip("Mo\236\232, \245oc\242a\244\244\261\240 a\247a\241o\230a\247\262 \263\247o \243ec\247o, \237 \236o\242o\247o, \230\261\233e\242e\244\244oe e\243\266 \244a \263\247o");
+ 
+ 			// Figure out start and ending positions for the brain label's travels and the team flag badge
+ 			// Upper left quadrant
+@@ -4712,7 +4712,7 @@ void MetagameGUI::UpdatePreBattleDefenders(float progress) {
+ 					std::snprintf(str, sizeof(str), "%c%c %c %.0f oz", -48, m_aBattleAttacker[mp] ? -46 : -47, -58, m_aBattleFunds[mp]);
+ 			}
+ 			m_apPlayerBrainTravelLabel[mp]->SetText(str);
+-			m_apPlayerBrainTravelLabel[mp]->SetToolTip("The resident brain that is defending this site from attack, and the unallocated funds of its player that he gets to use (beyond the defense investments already made here).");
++			m_apPlayerBrainTravelLabel[mp]->SetToolTip("Mec\247\244\261\240 \243o\236\232, \236a\256\237\256a\264\256\237\240 \266\254ac\247o\241, \237 \244epac\245pe\233e\242e\244\244oe \236o\242o\247o e\232o \237\232po\241a");
+ 
+ 			// Figure out start and ending positions for the brain label's travels and the team flag badge
+ 			// Upper left quadrant
+@@ -4835,7 +4835,7 @@ void MetagameGUI::UpdatePostBattleRetreaters(float progress) {
+ 					std::snprintf(str, sizeof(str), "%c%c %c %.0f oz", -48, m_aBattleAttacker[mp] ? -46 : -47, -58, m_aBattleFunds[mp]);
+ 			}
+ 			m_apPlayerBrainTravelLabel[mp]->SetText(str);
+-			m_apPlayerBrainTravelLabel[mp]->SetToolTip("The specific brain that is being sent in to attack this place, and the funds he has been budgeted to do so with.");
++			m_apPlayerBrainTravelLabel[mp]->SetToolTip("Mo\236\232, \245oc\242a\244\244\261\240 a\247a\241o\230a\247\262 \263\247o \243ec\247o, \237 \236o\242o\247o, \230\261\233e\242e\244\244oe e\243\266 \244a \263\247o");
+ 
+ 			// Figure out start and ending positions for the brain label's travels and the team flag badge
+ 			// Upper left quadrant
+@@ -4983,7 +4983,7 @@ void MetagameGUI::UpdatePostBattleResidents(float progress) {
+ 						}
+ 					}
+ 					m_apPlayerBrainTravelLabel[mp]->SetText(str);
+-					m_apPlayerBrainTravelLabel[mp]->SetToolTip("The specific brain that is being sent in to attack this place, and the funds he has been budgeted to do so with.");
++					m_apPlayerBrainTravelLabel[mp]->SetToolTip("Mo\236\232, \245oc\242a\244\244\261\240 a\247a\241o\230a\247\262 \263\247o \243ec\247o, \237 \236o\242o\247o, \230\261\233e\242e\244\244oe e\243\266 \244a \263\247o");
+ 				}
+ 
+ 				// Figure out the position of the dead brain label
+@@ -5052,7 +5052,7 @@ void MetagameGUI::UpdatePostBattleResidents(float progress) {
+ 					//                        std::snprintf(str, sizeof(str), "%c%c %c %.0f oz", -48, -47, -58, m_aBattleFunds[mp]);
+ 				}
+ 				m_apPlayerBrainTravelLabel[mp]->SetText(str);
+-				m_apPlayerBrainTravelLabel[mp]->SetToolTip("The new resident brain that has won this site and is settling in here now.");
++				m_apPlayerBrainTravelLabel[mp]->SetToolTip("Ho\230\261\240 xo\236\265\237\244 \266\254ac\247\241a o\227\235\237\230ae\247c\265 \236\233ec\262.");
+ 
+ 				// Figure out start and ending positions for the brain label's travels and the team flag badge
+ 				// Upper left quadrant
+@@ -5197,8 +5197,8 @@ void MetagameGUI::UpdateScenesBox(bool sceneChanged) {
  
  		// Write the description, and add the total defense investment in this place so far as a lil stat
  		Vector sceneSizeMeters = m_pSelectedScene->GetDimensions() / c_PPM;
 -		std::string sceneDimensions = "Site Dimensions: " + std::to_string(sceneSizeMeters.GetFloorIntX()) + " x " + std::to_string(sceneSizeMeters.GetFloorIntY()) + " meters";
+-		std::string sceneInvestments = "Total base investments here: " + std::to_string(static_cast<int>(m_pSelectedScene->GetTotalInvestment())) + "oz";
 +		std::string sceneDimensions = "Pa\236\243ep\261 \241ap\247\261: " + std::to_string(sceneSizeMeters.GetFloorIntX()) + " x " + std::to_string(sceneSizeMeters.GetFloorIntY()) + " meters";
- 		std::string sceneInvestments = "Total base investments here: " + std::to_string(static_cast<int>(m_pSelectedScene->GetTotalInvestment())) + "oz";
++		std::string sceneInvestments = "Bce\232o \230\242o\235e\244o \230 \227a\236\261: " + std::to_string(static_cast<int>(m_pSelectedScene->GetTotalInvestment())) + "oz";
  		m_pSceneInfoLabel->SetText(m_pSelectedScene->GetDescription() + "\n\n" + sceneDimensions + "\n\n" + sceneInvestments);
  		// Adjust the height of the text box and container so it fits the text to display
+ 		int newHeight = m_pSceneInfoLabel->ResizeHeightToFit();
+@@ -5237,16 +5237,16 @@ void MetagameGUI::UpdateScenesBox(bool sceneChanged) {
+ 			if (sceneOwnedByPlayer) {
+ 				// Set the budget label as per the slider
+ 				int budget = floorf(((float)m_pSceneBudgetSlider->GetValue() / 100.0f) * g_MetaMan.m_Players[metaPlayer].GetFunds());
+-				std::snprintf(str, sizeof(str), "Build Budget: %d oz", budget);
++				std::snprintf(str, sizeof(str), "\200\264\233\235e\247 c\247po\240\241\237: %d oz", budget);
+ 				m_pSceneBudgetLabel->SetText(str);
+ 				m_apMetaButton[SCANNOW]->SetVisible(false);
+ 				m_apMetaButton[SCANLATER]->SetVisible(false);
+ 				m_pScanInfoLabel->SetVisible(false);
+ 				m_apMetaButton[SCENEACTION]->SetVisible(false);
+ 				m_apMetaButton[DESIGNBASE]->SetVisible(true);
+-				m_apMetaButton[DESIGNBASE]->SetText("Design Base");
+-				m_pSceneBudgetLabel->SetToolTip("Sets how much of your total funds will be budgeted toward building base defense blueprints on this site.");
+-				m_pSceneBudgetSlider->SetToolTip("Sets how much of your total funds will be budgeted toward building base defense blueprints on this site.");
++				m_apMetaButton[DESIGNBASE]->SetText("C\247po\237\247\262 \227a\236\266");
++				m_pSceneBudgetLabel->SetToolTip("C\241o\242\262\241o \236o\242o\247a \245o\240\233e\247 \244a c\247po\240\241\266 o\227opo\244\261 \244a \263\247o\243 \266\254ac\247\241e.");
++				m_pSceneBudgetSlider->SetToolTip("C\241o\242\262\241o \236o\242o\247a \245o\240\233e\247 \244a c\247po\240\241\266 o\227opo\244\261 \244a \263\247o\243 \266\254ac\247\241e.");
+ 				m_pAutoDesignCheckbox->SetVisible(true);
+ 				m_pAutoDesignCheckbox->SetCheck(m_pSelectedScene->GetAutoDesigned());
+ 			}
+@@ -5258,13 +5258,13 @@ void MetagameGUI::UpdateScenesBox(bool sceneChanged) {
+ 					int budget = std::floor(((float)m_pSceneBudgetSlider->GetValue() / 100.0f) * g_MetaMan.m_Players[metaPlayer].GetFunds());
+ 					// Set the appropriate action message, depending on whether this is enemy owned, or merely unexplored
+ 					if (g_MetaMan.IsActiveTeam(m_pSelectedScene->GetTeamOwnership())) {
+-						std::snprintf(str, sizeof(str), "Attack Budget: %d oz", budget);
+-						m_pSceneBudgetLabel->SetToolTip("Sets how much of your total funds will be budgeted toward exploring this site. Any gold that isn't used in the attack will return to your account afterward, but will also be tied up and can't be used for defense if someone else attacks any of your bases during the same turn. You can only attack one site per turn!");
+-						m_pSceneBudgetSlider->SetToolTip("Sets how much of your total funds will be budgeted toward exploring this site. Any gold that isn't used in the attack will return to your account afterward, but will also be tied up and can't be used for defense if someone else attacks any of your bases during the same turn. You can only attack one site per turn!");
++						std::snprintf(str, sizeof(str), "\200\264\233\235e\247 a\247a\241\237: %d oz", budget);
++						m_pSceneBudgetLabel->SetToolTip("C\241o\242\262\241o \236o\242o\247a \245o\240\233e\247 \244a pa\236\230e\233\241\266 \266\254ac\247\241a. He\237c\247pa\254e\244\244oe \230ep\244e\247c\265.");
++						m_pSceneBudgetSlider->SetToolTip("C\241o\242\262\241o \236o\242o\247a \245o\240\233e\247 \244a pa\236\230e\233\241\266 \266\254ac\247\241a. He\237c\247pa\254e\244\244oe \230ep\244e\247c\265.");
+ 					} else {
+-						std::snprintf(str, sizeof(str), "Expedition Budget: %d oz", budget);
+-						m_pSceneBudgetLabel->SetToolTip("Sets how much of your total funds will be budgeted toward attacking this site. Any gold that isn't used in the attack will return to your account afterward, but will also be tied up and can't be used for defense if someone else attacks any of your bases during the same turn. You can only explore one site per turn!");
+-						m_pSceneBudgetSlider->SetToolTip("Sets how much of your total funds will be budgeted toward attacking this site. Any gold that isn't used in the attack will return to your account afterward, but will also be tied up and can't be used for defense if someone else attacks any of your bases during the same turn. You can only explore one site per turn!");
++						std::snprintf(str, sizeof(str), "\200\264\233\235e\247 \263\241c\245e\233\237\252\237\237: %d oz", budget);
++						m_pSceneBudgetLabel->SetToolTip("C\241o\242\262\241o \236o\242o\247a \245o\240\233e\247 \244a a\247a\241\266 \266\254ac\247\241a. He\237c\247pa\254e\244\244oe \230ep\244e\247c\265.");
++						m_pSceneBudgetSlider->SetToolTip("C\241o\242\262\241o \236o\242o\247a \245o\240\233e\247 \244a a\247a\241\266 \266\254ac\247\241a. He\237c\247pa\254e\244\244oe \230ep\244e\247c\265.");
+ 					}
+ 					m_pSceneBudgetLabel->SetText(str);
+ 
+@@ -5287,7 +5287,7 @@ void MetagameGUI::UpdateScenesBox(bool sceneChanged) {
+ 						m_apMetaButton[SCANLATER]->SetVisible(false);
+ 						m_pScanInfoLabel->SetVisible(true);
+ 						std::snprintf(str, sizeof(str), "%d", SCANCOST);
+-						m_pScanInfoLabel->SetText("Need " + std::string(str) + " oz left to Scan!");
++						m_pScanInfoLabel->SetText("H\266\235\244o " + std::string(str) + " oz left to Scan!");
+ 					}
+ 					// Site can be scheduled to be scanned
+ 					else {
+@@ -5299,7 +5299,7 @@ void MetagameGUI::UpdateScenesBox(bool sceneChanged) {
+ 						m_apMetaButton[SCENEACTION]->SetVisible(true);
+ 						std::snprintf(str, sizeof(str), "%d", SCANCOST);
+ 						m_apMetaButton[SCENEACTION]->SetText("Scan Site (" + std::string(str) + " oz)");
+-						m_apMetaButton[SCENEACTION]->SetToolTip("Performs an orbital scan of this site, which will show everything that is on the surface, but will not be able to penetrate far into the ground.");
++						m_apMetaButton[SCENEACTION]->SetToolTip("C\241a\244\237p\266e\247 \266\254ac\247o\241 c op\227\237\247\261: \245o\241a\235e\247 \230ce \244a \245o\230epx\244oc\247\237, \244o \244e \245o\233 \236e\243\242e\240");
+ 					}
+ 					// Hide the auto check box
+ 					m_pAutoDesignCheckbox->SetVisible(false);
+@@ -5308,8 +5308,8 @@ void MetagameGUI::UpdateScenesBox(bool sceneChanged) {
+ 				// If the player doesn't have any brains left to deploy, then disable these attack controls instead
+ 				if (g_MetaMan.m_Players[metaPlayer].GetBrainPoolCount() <= 0) {
+ 					m_pSceneBudgetLabel->SetText("- NO BRAINS TO DEPLOY -");
+-					m_pSceneBudgetLabel->SetToolTip("Since you do not have any more brains in your brain pool available for deployment, you can't attack this or any other site. Defend the sites you do own and hope you'll keep enough of them to win the game!");
+-					m_pSceneBudgetBar->SetToolTip("Since you do not have any more brains in your brain pool available for deployment, you can't attack this or any other site. Defend the sites you do own and hope you'll keep enough of them to win the game!");
++					m_pSceneBudgetLabel->SetToolTip("B \236a\245ace \244e\247 \243o\236\232o\230 \233\242\265 \230\261ca\233\241\237, \245o\263\247o\243\266 a\247a\241o\230a\247\262 \263\247o \237\242\237 \233p\266\232oe \243ec\247o \244e\242\262\236\265");
++					m_pSceneBudgetBar->SetToolTip("B \236a\245ace \244e\247 \243o\236\232o\230 \233\242\265 \230\261ca\233\241\237, \245o\263\247o\243\266 a\247a\241o\230a\247\262 \263\247o \237\242\237 \233p\266\232oe \243ec\247o \244e\242\262\236\265");
+ 					// Make the blockage bar be all over the place
+ 					m_pSceneBudgetBar->SetVisible(true);
+ 					m_pSceneBudgetBar->SetPositionAbs(m_pSceneBudgetSlider->GetXPos() - 2, m_pSceneBudgetSlider->GetYPos());
+@@ -5380,13 +5380,13 @@ void MetagameGUI::UpdateGameSizeLabels() {
+ 
+ 	// How much starting gold does the slider yield
+ 	int startGold = STARTGOLDMIN + ((STARTGOLDMAX - STARTGOLDMIN) * (float)m_pGoldSlider->GetValue() / 100.0);
+-	std::snprintf(str, sizeof(str), "Starting Gold: %c %d oz", -58, startGold);
++	std::snprintf(str, sizeof(str), "\205o\242o\247o \244a c\247ap\247e: %c %d oz", -58, startGold);
+ 	m_pGoldLabel->SetText(str);
+ 
+ 	// Set the length label also according to the game length slider
+ 	int brainCount = m_pLengthSlider->GetValue();
+ 	brainCount = MAX(brainCount, 1);
+-	std::snprintf(str, sizeof(str), "Game Length: %c%c%d starting brains", -48, -36, brainCount);
++	std::snprintf(str, sizeof(str), "\202\242\237\244a \237\232p\261: %c%c%d \243o\236\232o\230 \244a c\247ap\247e", -48, -36, brainCount);
+ 	m_pLengthLabel->SetText(str);
+ 
+ 	if (m_pDifficultySlider->GetValue() < Activity::CakeDifficulty)
+@@ -5498,7 +5498,7 @@ void MetagameGUI::UpdatePlayerBars() {
+ 				//                std::snprintf(str, sizeof(str), "%cx%d %c %.0f oz", -48, (*mpItr).GetBrainPoolCount(), -58, (*mpItr).m_Funds);
+ 				m_apPlayerBarLabel[metaPlayer]->SetText(str);
+ 				m_apPlayerBarLabel[metaPlayer]->SetHAlignment(GUIFont::Right);
+-				m_apPlayerBarLabel[metaPlayer]->SetToolTip("This player's total funds");
++				m_apPlayerBarLabel[metaPlayer]->SetToolTip("Bce \236o\242o\247o \237\232po\241a");
+ 			}
+ 			// Show player name instead
+ 			else {
 diff --git a/Source/Menus/ScenarioActivityConfigGUI.cpp b/Source/Menus/ScenarioActivityConfigGUI.cpp
-index 88c0b42f..2b0d896a 100644
+index 88c0b42f..09ae312f 100644
 --- a/Source/Menus/ScenarioActivityConfigGUI.cpp
 +++ b/Source/Menus/ScenarioActivityConfigGUI.cpp
 @@ -184,7 +184,7 @@ void ScenarioActivityConfigGUI::ResetActivityConfigBox() {
@@ -1484,6 +3433,29 @@ index 88c0b42f..2b0d896a 100644
  		}
  		if (teamIcon) {
  			m_TeamIconBoxes.at(team)->SetDrawImage(new AllegroBitmap(teamIcon->GetBitmaps32()[0]));
+@@ -268,11 +268,11 @@ bool ScenarioActivityConfigGUI::Update(int mouseX, int mouseY) {
+ 
+ 	std::string errorMessage = "";
+ 	if (humansInTeams > maxHumanPlayers) {
+-		errorMessage = "Too many players assigned! Max for this activity is " + std::to_string(maxHumanPlayers);
++		errorMessage = "C\242\237\255\241o\243 \243\244o\232o \237\232po\241o\230! Ma\241c\237\243\266\243 \233\242\265 pe\235\237\243a: " + std::to_string(maxHumanPlayers);
+ 	} else if (minTeamsRequired > teamsWithPlayers) {
+ 		errorMessage = "Assign players to at least " + std::to_string(minTeamsRequired) + " of the teams!";
+ 	} else if (teamWithHumans == 0) {
+-		errorMessage = "Assign human players to at least one team!";
++		errorMessage = "Ha\236\244a\254\262 \242\264\233e\240 xo\247\265 \227\261 \230 o\233\244\266 \241o\243a\244\233\266!";
+ 	}
+ 	m_StartErrorLabel->SetText(errorMessage);
+ 	m_StartErrorLabel->SetVisible(!errorMessage.empty());
+@@ -307,7 +307,7 @@ void ScenarioActivityConfigGUI::UpdateStartingGoldSliderAndLabel() {
+ 	}
+ 	std::string goldString(16, '\0');
+ 	if (m_StartingGoldSlider->GetValue() == m_StartingGoldSlider->GetMaximum()) {
+-		std::snprintf(goldString.data(), goldString.size(), " %c Infinite", -58);
++		std::snprintf(goldString.data(), goldString.size(), " %c \200ec\241o\244e\254\244o", -58);
+ 	} else {
+ 		int startGold = m_StartingGoldSlider->GetValue();
+ 		std::snprintf(goldString.data(), goldString.size(), " %c %d oz", -58, startGold);
 diff --git a/Source/Menus/ScenarioGUI.cpp b/Source/Menus/ScenarioGUI.cpp
 index 59258d3b..b77e8495 100644
 --- a/Source/Menus/ScenarioGUI.cpp
@@ -1521,8 +3493,21 @@ index 59258d3b..b77e8495 100644
  
  			if (m_DrawDefaultScenePreview && m_ScenePreviewAnimTimer.GetElapsedRealTimeMS() > m_DefaultScenePreview.GetSpriteAnimDuration() / m_DefaultScenePreview.GetFrameCount()) {
  				m_DefaultScenePreview.SetNextFrame();
+diff --git a/Source/Menus/SceneEditorGUI.cpp b/Source/Menus/SceneEditorGUI.cpp
+index 23460209..bf81783f 100644
+--- a/Source/Menus/SceneEditorGUI.cpp
++++ b/Source/Menus/SceneEditorGUI.cpp
+@@ -168,7 +168,7 @@ void SceneEditorGUI::SetFeatureSet(SceneEditorGUI::FeatureSets newFeatureSet) {
+ 			pieMenuName = "Scene Editor AI Build Plan Pie Menu";
+ 			break;
+ 		case FeatureSets::INGAMEEDIT:
+-			pieMenuName = "Scene Editor In-Game Pie Menu";
++			pieMenuName = "Me\244\264 pe\233a\241\247opa";
+ 			break;
+ 		default:
+ 			RTEAbort("Unhandled SceneEditorGUI FeatureSet when setting up PieMenu.");
 diff --git a/Source/Menus/SettingsAudioGUI.cpp b/Source/Menus/SettingsAudioGUI.cpp
-index 588ab01e..18f68ea5 100644
+index 588ab01e..a4f52d47 100644
 --- a/Source/Menus/SettingsAudioGUI.cpp
 +++ b/Source/Menus/SettingsAudioGUI.cpp
 @@ -40,19 +40,19 @@ void SettingsAudioGUI::SetEnabled(bool enable) const {
@@ -1530,24 +3515,41 @@ index 588ab01e..18f68ea5 100644
  void SettingsAudioGUI::UpdateMasterVolumeControls() {
  	int masterVolume = static_cast<int>(std::round(g_AudioMan.GetMasterVolume() * 100));
 -	m_MasterVolumeLabel->SetText("Volume: " + std::to_string(masterVolume));
-+	m_MasterVolumeLabel->SetText("\201po\243\241oc\247\262: " + std::to_string(masterVolume));
++	m_MasterVolumeLabel->SetText("\205\230\266\241: " + std::to_string(masterVolume));
  	m_MasterVolumeSlider->SetValue(masterVolume);
  }
  
  void SettingsAudioGUI::UpdateMusicVolumeControls() {
  	int musicVolume = static_cast<int>(std::round(g_AudioMan.GetMusicVolume() * 100));
 -	m_MusicVolumeLabel->SetText("Volume: " + std::to_string(musicVolume));
-+	m_MusicVolumeLabel->SetText("\201po\243\241oc\247\262: " + std::to_string(musicVolume));
++	m_MusicVolumeLabel->SetText("\205\230\266\241: " + std::to_string(musicVolume));
  	m_MusicVolumeSlider->SetValue(musicVolume);
  }
  
  void SettingsAudioGUI::UpdateSoundVolumeControls() {
  	int soundVolume = static_cast<int>(std::round(g_AudioMan.GetSoundsVolume() * 100));
 -	m_SoundVolumeLabel->SetText("Volume: " + std::to_string(soundVolume));
-+	m_SoundVolumeLabel->SetText("\201po\243\241oc\247\262: " + std::to_string(soundVolume));
++	m_SoundVolumeLabel->SetText("\205\230\266\241: " + std::to_string(soundVolume));
  	m_SoundVolumeSlider->SetValue(soundVolume);
  }
  
+diff --git a/Source/Menus/SettingsInputGUI.cpp b/Source/Menus/SettingsInputGUI.cpp
+index 62386900..a33a6fe9 100644
+--- a/Source/Menus/SettingsInputGUI.cpp
++++ b/Source/Menus/SettingsInputGUI.cpp
+@@ -92,10 +92,10 @@ void SettingsInputGUI::UpdatePlayerSelectedDeviceLabel(int player) {
+ 
+ 	switch (g_UInputMan.GetControlScheme(player)->GetDevice()) {
+ 		case InputDevice::DEVICE_KEYB_ONLY:
+-			deviceLabel = "Keyboard Only";
++			deviceLabel = "To\242\262\241o \241\242a\230\237a\247\266pa";
+ 			break;
+ 		case InputDevice::DEVICE_MOUSE_KEYB:
+-			deviceLabel = "Mouse + Keyboard";
++			deviceLabel = "M\261\255\262 + \241\242a\230\237a\247\266pa";
+ 			break;
+ 		case InputDevice::DEVICE_GAMEPAD_1:
+ 			deviceLabel = "Gamepad 1";
 diff --git a/Source/Menus/SettingsInputMappingGUI.cpp b/Source/Menus/SettingsInputMappingGUI.cpp
 index 6dc12f8a..c3414b58 100644
 --- a/Source/Menus/SettingsInputMappingGUI.cpp
@@ -1562,7 +3564,7 @@ index 6dc12f8a..c3414b58 100644
  		m_ConfiguringPlayerInputScheme = g_UInputMan.GetControlScheme(player);
  
 diff --git a/Source/Menus/SettingsInputMappingWizardGUI.cpp b/Source/Menus/SettingsInputMappingWizardGUI.cpp
-index fe86d508..75d7cca3 100644
+index fe86d508..c31adec2 100644
 --- a/Source/Menus/SettingsInputMappingWizardGUI.cpp
 +++ b/Source/Menus/SettingsInputMappingWizardGUI.cpp
 @@ -97,7 +97,7 @@ void SettingsInputMappingWizardGUI::SetEnabled(bool enable, int player, InputSch
@@ -1574,6 +3576,65 @@ index fe86d508..75d7cca3 100644
  
  		m_ConfiguringPlayer = static_cast<Players>(player);
  		m_ConfiguringPlayerScheme = playerScheme;
+@@ -143,15 +143,15 @@ void SettingsInputMappingWizardGUI::ShowManualConfigScreen() {
+ 	if (m_ConfiguringDeviceIsGamepad) {
+ 		switch (m_ConfiguringGamepadType) {
+ 			case SettingsInputMappingWizardGUI::DPad:
+-				inputDeviceName = "Gamepad (Classic D-Pad Style)";
++				inputDeviceName = "\201e\240\243\245a\233 (\241pec\247o\230\237\244a)";
+ 				m_WizardManualConfigScreen.GamepadConfigRecommendedDiagramBox->Resize(m_DPadDiagramBitmaps[0]->w, m_DPadDiagramBitmaps[0]->h);
+ 				break;
+ 			case SettingsInputMappingWizardGUI::AnalogDualShock:
+-				inputDeviceName = "Dual Analog Gamepad (DualShock Style)";
++				inputDeviceName = "\201e\240\243\245a\233 c \233\230\266\243\265 c\247\237\241a\243\237 (DualShock)";
+ 				m_WizardManualConfigScreen.GamepadConfigRecommendedDiagramBox->Resize(m_DualAnalogDSDiagramBitmaps[0]->w, m_DualAnalogDSDiagramBitmaps[0]->h);
+ 				break;
+ 			case SettingsInputMappingWizardGUI::AnalogXbox:
+-				inputDeviceName = "Dual Analog Gamepad (Xbox Style)";
++				inputDeviceName = "\201e\240\243\245a\233 c \233\230\266\243\265 c\247\237\241a\243\237 (Xbox)";
+ 				m_WizardManualConfigScreen.GamepadConfigRecommendedDiagramBox->Resize(m_DualAnalogXBDiagramBitmaps[0]->w, m_DualAnalogXBDiagramBitmaps[0]->h);
+ 				break;
+ 			default:
+@@ -161,9 +161,9 @@ void SettingsInputMappingWizardGUI::ShowManualConfigScreen() {
+ 		m_WizardManualConfigScreen.GamepadConfigRecommendedDiagramBox->CenterInParent(true, true);
+ 	} else {
+ 		if (m_ConfiguringDevice == InputDevice::DEVICE_KEYB_ONLY) {
+-			inputDeviceName = "Keyboard Only";
++			inputDeviceName = "To\242\262\241o \241\242a\230\237a\247\266pa";
+ 		} else if (m_ConfiguringDevice == InputDevice::DEVICE_MOUSE_KEYB) {
+-			inputDeviceName = "Mouse + Keyboard";
++			inputDeviceName = "M\261\255\262 + \241\242a\230\237a\247\266pa";
+ 		}
+ 	}
+ 	m_WizardManualConfigScreen.ConfigDeviceTypeLabel->SetText(inputDeviceName);
+@@ -217,11 +217,11 @@ void SettingsInputMappingWizardGUI::ApplyManuallyConfiguredScheme() {
+ 	if (m_ConfiguringDevice == InputDevice::DEVICE_MOUSE_KEYB) {
+ 		m_NewInputScheme.GetInputMappings()->at(InputElements::INPUT_FIRE).SetMouseButton(MouseButtons::MOUSE_LEFT);
+ 		m_NewInputScheme.GetInputMappings()->at(InputElements::INPUT_PIEMENU_ANALOG).SetMouseButton(MouseButtons::MOUSE_RIGHT);
+-		m_NewInputScheme.GetInputMappings()->at(InputElements::INPUT_AIM).SetPresetDescription("Mouse Move");
+-		m_NewInputScheme.GetInputMappings()->at(InputElements::INPUT_AIM_UP).SetPresetDescription("Mouse Move");
+-		m_NewInputScheme.GetInputMappings()->at(InputElements::INPUT_AIM_DOWN).SetPresetDescription("Mouse Move");
+-		m_NewInputScheme.GetInputMappings()->at(InputElements::INPUT_AIM_LEFT).SetPresetDescription("Mouse Move");
+-		m_NewInputScheme.GetInputMappings()->at(InputElements::INPUT_AIM_RIGHT).SetPresetDescription("Mouse Move");
++		m_NewInputScheme.GetInputMappings()->at(InputElements::INPUT_AIM).SetPresetDescription("\202\230\237\235e\244\237e \243\261\255\237");
++		m_NewInputScheme.GetInputMappings()->at(InputElements::INPUT_AIM_UP).SetPresetDescription("\202\230\237\235e\244\237e \243\261\255\237");
++		m_NewInputScheme.GetInputMappings()->at(InputElements::INPUT_AIM_DOWN).SetPresetDescription("\202\230\237\235e\244\237e \243\261\255\237");
++		m_NewInputScheme.GetInputMappings()->at(InputElements::INPUT_AIM_LEFT).SetPresetDescription("\202\230\237\235e\244\237e \243\261\255\237");
++		m_NewInputScheme.GetInputMappings()->at(InputElements::INPUT_AIM_RIGHT).SetPresetDescription("\202\230\237\235e\244\237e \243\261\255\237");
+ 	}
+ 	std::swap(*m_ConfiguringPlayerScheme->GetInputMappings(), *m_NewInputScheme.GetInputMappings());
+ 
+@@ -363,8 +363,8 @@ void SettingsInputMappingWizardGUI::HandleManualConfigStepChange() {
+ 			break;
+ 	}
+ 	if (!m_ConfigFinished) {
+-		m_WizardManualConfigScreen.ConfigStepLabel->SetText("Step " + std::to_string(m_ConfigStep + 1) + " of " + std::to_string(configuringDeviceSteps));
+-		m_WizardManualConfigScreen.DiscardOrApplyConfigButton->SetText("Discard Changes");
++		m_WizardManualConfigScreen.ConfigStepLabel->SetText("Step " + std::to_string(m_ConfigStep + 1) + " \237\236 " + std::to_string(configuringDeviceSteps));
++		m_WizardManualConfigScreen.DiscardOrApplyConfigButton->SetText("O\247\243e\244\237\247\262 \237\236\243e\244e\244\237\265");
+ 		m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetVisible(true);
+ 		if (m_ConfiguringDeviceIsGamepad) {
+ 			m_WizardManualConfigScreen.GamepadConfigRecommendedBox->SetVisible(true);
 @@ -389,7 +389,7 @@ bool SettingsInputMappingWizardGUI::UpdateKeyboardConfigSequence() {
  	switch (m_ConfigStep) {
  		case 0:
@@ -1934,15 +3995,27 @@ index fe86d508..75d7cca3 100644
  				m_WizardManualConfigScreen.GamepadConfigStepRecommendedInputLabel->SetText("[R. Stick Right]");
  				m_ConfigStepChange = false;
  			}
-@@ -906,7 +906,7 @@ bool SettingsInputMappingWizardGUI::UpdateGamepadAnalogConfigSequence() {
+@@ -897,7 +897,7 @@ bool SettingsInputMappingWizardGUI::UpdateGamepadAnalogConfigSequence() {
+ 			if (m_ConfigStepChange) {
+ 				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("FIRE / ACTIVATE");
+ 				std::string buttonName = (m_ConfiguringGamepadType == GamepadType::AnalogDualShock) ? "[X Button]" : "[A Button]";
+-				m_WizardManualConfigScreen.GamepadConfigStepRecommendedInputLabel->SetText(buttonName + " or [R. Trigger]");
++				m_WizardManualConfigScreen.GamepadConfigStepRecommendedInputLabel->SetText(buttonName + " \237\242\237 [R. Trigger]");
+ 				m_ConfigStepChange = false;
+ 			}
+ 			if (m_NewInputScheme.CaptureJoystickMapping(m_ConfiguringGamepadIndex, InputElements::INPUT_FIRE)) {
+@@ -906,9 +906,9 @@ bool SettingsInputMappingWizardGUI::UpdateGamepadAnalogConfigSequence() {
  			break;
  		case 9:
  			if (m_ConfigStepChange) {
 -				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("SHARP AIM");
 +				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("\211P\206\213E\210");
  				std::string buttonName = (m_ConfiguringGamepadType == GamepadType::AnalogDualShock) ? "[Square Button]" : "[X Button]";
- 				m_WizardManualConfigScreen.GamepadConfigStepRecommendedInputLabel->SetText(buttonName + " or" + ((m_ConfiguringGamepadType == GamepadType::AnalogDualShock) ? "\n" : " ") + "[L. Trigger]");
+-				m_WizardManualConfigScreen.GamepadConfigStepRecommendedInputLabel->SetText(buttonName + " or" + ((m_ConfiguringGamepadType == GamepadType::AnalogDualShock) ? "\n" : " ") + "[L. Trigger]");
++				m_WizardManualConfigScreen.GamepadConfigStepRecommendedInputLabel->SetText(buttonName + " \237\242\237" + ((m_ConfiguringGamepadType == GamepadType::AnalogDualShock) ? "\n" : " ") + "[L. Trigger]");
  				m_ConfigStepChange = false;
+ 			}
+ 			if (m_NewInputScheme.CaptureJoystickMapping(m_ConfiguringGamepadIndex, InputElements::INPUT_AIM)) {
 @@ -927,7 +927,7 @@ bool SettingsInputMappingWizardGUI::UpdateGamepadAnalogConfigSequence() {
  			break;
  		case 11:
@@ -2020,7 +4093,7 @@ index 8f675845..35540bc0 100644
  		case 2:
  			m_SceneBackgroundAutoScaleLabel->SetText("Always upscaled");
 diff --git a/Source/Menus/SettingsVideoGUI.cpp b/Source/Menus/SettingsVideoGUI.cpp
-index a67d82f4..ed500c9a 100644
+index a67d82f4..c744b99a 100644
 --- a/Source/Menus/SettingsVideoGUI.cpp
 +++ b/Source/Menus/SettingsVideoGUI.cpp
 @@ -134,9 +134,9 @@ void SettingsVideoGUI::SetEnabled(bool enable) const {
@@ -2028,7 +4101,7 @@ index a67d82f4..ed500c9a 100644
  		m_CustomResolutionMultiplierComboBox->SetText(std::to_string(m_NewResMultiplier));
  #endif
 -		std::string windowedText = g_WindowMan.IsFullscreen() ? "Windowed" : "Scale To Window";
-+		std::string windowedText = g_WindowMan.IsFullscreen() ? "B o\241\244e" : "Scale To Window";
++		std::string windowedText = g_WindowMan.IsFullscreen() ? "B o\241\244e" : "Pac\247\265\244\266\247\262 \245o o\241\244\266";
  		m_ResolutionQuickToggleButtons[ResolutionQuickChangeType::Windowed]->SetText(windowedText);
 -		std::string fullscreenText = g_WindowMan.IsFullscreen() ? "Scale To Fullscreen" : "Fullscreen";
 +		std::string fullscreenText = g_WindowMan.IsFullscreen() ? "Pac\247\265\244\266\247\262 \244a \230ec\262 \263\241pa\244" : "Fullscreen";
@@ -2040,7 +4113,7 @@ index a67d82f4..ed500c9a 100644
  		g_WindowMan.ChangeResolution(m_NewResX, m_NewResY, m_NewResMultiplier, m_NewFullscreen, displaysWereMapped);
  		m_FullscreenCheckbox->SetCheck(g_WindowMan.IsFullscreen());
 -		std::string windowedText = g_WindowMan.IsFullscreen() ? "Windowed" : "Scale To Window";
-+		std::string windowedText = g_WindowMan.IsFullscreen() ? "B o\241\244e" : "Scale To Window";
++		std::string windowedText = g_WindowMan.IsFullscreen() ? "B o\241\244e" : "Pac\247\265\244\266\247\262 \245o o\241\244\266";
  		m_ResolutionQuickToggleButtons[ResolutionQuickChangeType::Windowed]->SetText(windowedText);
 -		std::string fullscreenText = g_WindowMan.IsFullscreen() ? "Scale To Fullscreen" : "Fullscreen";
 +		std::string fullscreenText = g_WindowMan.IsFullscreen() ? "Pac\247\265\244\266\247\262 \244a \230ec\262 \263\241pa\244" : "Fullscreen";
@@ -2048,7 +4121,7 @@ index a67d82f4..ed500c9a 100644
  	}
  }
 diff --git a/Source/Menus/TitleScreen.cpp b/Source/Menus/TitleScreen.cpp
-index 3049dc32..92378811 100644
+index 3049dc32..90025f2f 100644
 --- a/Source/Menus/TitleScreen.cpp
 +++ b/Source/Menus/TitleScreen.cpp
 @@ -280,7 +280,7 @@ void TitleScreen::UpdateIntroSlideshowSequence(bool skipSlideshow) {
@@ -2132,6 +4205,15 @@ index 3049dc32..92378811 100644
  			}
  			break;
  		case IntroSequence::SlideshowEnd:
+@@ -542,7 +542,7 @@ void TitleScreen::Draw() {
+ 		if (m_IntroSequenceState >= IntroSequence::DataRealmsLogoFadeIn && m_IntroSequenceState <= IntroSequence::DataRealmsLogoFadeOut) {
+ 			draw_sprite(g_FrameMan.GetBackBuffer32(), m_DataRealmsLogo, (m_TitleScreenMaxWidth - m_DataRealmsLogo->w) / 2, (g_WindowMan.GetResY() - m_DataRealmsLogo->h) / 2);
+ 			std::string copyrightNotice(64, '\0');
+-			std::snprintf(copyrightNotice.data(), copyrightNotice.size(), "Cortex Command is TM and %c 2023 Data Realms, LLC", -35);
++			std::snprintf(copyrightNotice.data(), copyrightNotice.size(), "Cortex Command - \247op\232o\230\261\240 \236\244a\241 %c 2023 Data Realms, LLC", -35);
+ 			AllegroBitmap guiBackBuffer(g_FrameMan.GetBackBuffer32());
+ 			m_IntroTextFont->DrawAligned(&guiBackBuffer, m_TitleScreenMaxWidth / 2, g_WindowMan.GetResY() - m_IntroTextFont->GetFontHeight() - 5, copyrightNotice, GUIFont::Centre);
+ 		} else if (m_IntroSequenceState >= IntroSequence::FmodLogoFadeIn && m_IntroSequenceState <= IntroSequence::FmodLogoFadeOut) {
 diff --git a/Source/System/Constants.h b/Source/System/Constants.h
 index 086a3d69..3c04b55b 100644
 --- a/Source/System/Constants.h
@@ -2185,3 +4267,24 @@ index 086a3d69..3c04b55b 100644
  	    "Start", // INPUT_START
  	    "Back", // INPUT_BACK
  	    "Analog Aim Up", // INPUT_R_UP
+diff --git a/Source/System/InputScheme.cpp b/Source/System/InputScheme.cpp
+index 76b93b79..2f3fd9d2 100644
+--- a/Source/System/InputScheme.cpp
++++ b/Source/System/InputScheme.cpp
+@@ -195,11 +195,11 @@ void InputScheme::SetPreset(InputPreset schemePreset) {
+ 			m_InputMappings[InputElements::INPUT_L_LEFT].SetKey(SDL_SCANCODE_A);
+ 			m_InputMappings[InputElements::INPUT_L_RIGHT].SetKey(SDL_SCANCODE_D);
+ 			m_InputMappings[InputElements::INPUT_FIRE].SetMouseButton(MouseButtons::MOUSE_LEFT);
+-			m_InputMappings[InputElements::INPUT_AIM].SetPresetDescription("Mouse Move");
+-			m_InputMappings[InputElements::INPUT_AIM_UP].SetPresetDescription("Mouse Move");
+-			m_InputMappings[InputElements::INPUT_AIM_DOWN].SetPresetDescription("Mouse Move");
+-			m_InputMappings[InputElements::INPUT_AIM_LEFT].SetPresetDescription("Mouse Move");
+-			m_InputMappings[InputElements::INPUT_AIM_RIGHT].SetPresetDescription("Mouse Move");
++			m_InputMappings[InputElements::INPUT_AIM].SetPresetDescription("\202\230\237\235e\244\237e \243\261\255\237");
++			m_InputMappings[InputElements::INPUT_AIM_UP].SetPresetDescription("\202\230\237\235e\244\237e \243\261\255\237");
++			m_InputMappings[InputElements::INPUT_AIM_DOWN].SetPresetDescription("\202\230\237\235e\244\237e \243\261\255\237");
++			m_InputMappings[InputElements::INPUT_AIM_LEFT].SetPresetDescription("\202\230\237\235e\244\237e \243\261\255\237");
++			m_InputMappings[InputElements::INPUT_AIM_RIGHT].SetPresetDescription("\202\230\237\235e\244\237e \243\261\255\237");
+ 			m_InputMappings[InputElements::INPUT_PIEMENU_ANALOG].SetMouseButton(MouseButtons::MOUSE_RIGHT);
+ 			m_InputMappings[InputElements::INPUT_JUMP].SetKey(SDL_SCANCODE_W);
+ 			m_InputMappings[InputElements::INPUT_CROUCH].SetKey(SDL_SCANCODE_S);
