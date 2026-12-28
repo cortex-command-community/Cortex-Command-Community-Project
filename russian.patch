@@ -1,5 +1,5 @@
 diff --git a/Source/Activities/GATutorial.cpp b/Source/Activities/GATutorial.cpp
-index c534db83..822f8379 100644
+index c534db83..43b0e114 100644
 --- a/Source/Activities/GATutorial.cpp
 +++ b/Source/Activities/GATutorial.cpp
 @@ -80,7 +80,7 @@ int GATutorial::Create() {
@@ -121,7 +121,7 @@ index c534db83..822f8379 100644
 -	m_TutAreaSteps[OBSTACLECOURSE].push_back(TutStep("Even climb ladders by simply moving toward them", 8000, "Missions.rte/Objects/Tutorial/BodyClimb.png", 2));
 -	m_TutAreaSteps[OBSTACLECOURSE].push_back(TutStep("You can also crouch and crawl with [" + CrouchName + "]", 6000, "Missions.rte/Objects/Tutorial/BodyCrawl.png", 2));
 -	m_TutAreaSteps[OBSTACLECOURSE].push_back(TutStep("In tight spaces, you may need to angle your head down to get through", 8000, "Missions.rte/Objects/Tutorial/BodyCrawl.png", 2));
-+	m_TutAreaSteps[OBSTACLECOURSE].push_back(TutStep("\211pe\232pa\233\261", 2000, "Missions.rte/Objects/Tutorial/BodyHop.png", 2));
++	m_TutAreaSteps[OBSTACLECOURSE].push_back(TutStep("\211o\242oca \245pe\245\265\247c\247\230\237\240", 2000, "Missions.rte/Objects/Tutorial/BodyHop.png", 2));
 +	m_TutAreaSteps[OBSTACLECOURSE].push_back(TutStep("\210e\236\262, \266\233ep\235\237\230a\265 [" + MAPNAME(INPUT_L_RIGHT) + "]", 4000, "Missions.rte/Objects/Tutorial/ArrowRight.png", 2));
 +	m_TutAreaSteps[OBSTACLECOURSE].push_back(TutStep("\211o \242ec\247\244\237\252a\243 \242e\236\262, \245poc\247o \237\233\265 \244a \244\237x", 8000, "Missions.rte/Objects/Tutorial/BodyClimb.png", 2));
 +	m_TutAreaSteps[OBSTACLECOURSE].push_back(TutStep("Mo\235\244o \245p\237cec\247\262 \237 \245o\242\236\247\237: [" + CrouchName + "]", 6000, "Missions.rte/Objects/Tutorial/BodyCrawl.png", 2));
@@ -150,7 +150,7 @@ index c534db83..822f8379 100644
 +	m_TutAreaSteps[FIRINGRANGE].push_back(TutStep("Ec\242\237 \233o\242\232o \252e\242\237\247\262c\265 \230 \243\237\255e\244\262", 4000, "Missions.rte/Objects/Tutorial/BodyAim.png", 3));
 +	m_TutAreaSteps[FIRINGRANGE].push_back(TutStep("pac\247\266\247 \247o\254\244oc\247\262 \237 \233a\242\262\244oc\247\262 o\227\236opa", 4000, "Missions.rte/Objects/Tutorial/BodyAim.png", 3));
 +	m_TutAreaSteps[FIRINGRANGE].push_back(TutStep("Use [" + FireName + "] - O\232o\244\262!", 4000, "Missions.rte/Objects/Tutorial/BodyFire.png", 2));
-+	m_TutAreaSteps[FIRINGRANGE].push_back(TutStep("\211epe\236ap\265\233\241a: [" + PieName + "]+\230epx", 8000, "Missions.rte/Objects/Tutorial/BodyFire.png", 2));
++	m_TutAreaSteps[FIRINGRANGE].push_back(TutStep("\211epe\236ap\265\233\241a: [" + PieName + "] + \230\230epx", 8000, "Missions.rte/Objects/Tutorial/BodyFire.png", 2));
  
  	// ROOFTOP
  	// Set up the trigger area
@@ -175,7 +175,7 @@ index c534db83..822f8379 100644
 +	m_TutAreaSteps[ROOFTOP].push_back(TutStep("B\261\241o\245a\244\244oe \236o\242o\247o \237\233e\247 \230 \233e\244\262\232\237 \247\230oe\240 \241o\243a\244\233\261", 4000, "Missions.rte/Objects/Tutorial/Funds.png", 2, 250));
 +	m_TutAreaSteps[ROOFTOP].push_back(TutStep("Tpa\247\262 \233e\244\262\232\237 \230 \243e\244\264 \245o\241\266\245o\241", 4000, "Missions.rte/Objects/Tutorial/Funds.png", 1, 333));
 +	m_TutAreaSteps[ROOFTOP].push_back(TutStep("O\244o o\247\241p\261\230ae\247c\265 \254epe\236 \243e\244\264 \241o\243a\244\233", 4000, "Missions.rte/Objects/Tutorial/MenuBuyMenu.png", 1, 500));
-+	m_TutAreaSteps[ROOFTOP].push_back(TutStep("\204\243\237 [" + PieName + "] \237 \244a\230e\233\237 \230\230epx-\230\242e\230o: \245o\241\266\245\241\237", 6000, "Missions.rte/Objects/Tutorial/MenuBuyMenu.png", 2, 500));
++	m_TutAreaSteps[ROOFTOP].push_back(TutStep("\226\233ep\235\237\230a\240 [" + PieName + "] \237 \244a\230e\233\237 \230\230epx-\230\242e\230o: \245o\241\266\245\241\237", 6000, "Missions.rte/Objects/Tutorial/MenuBuyMenu.png", 2, 500));
 +	m_TutAreaSteps[ROOFTOP].push_back(TutStep("Me\244\264 \245o\241\266\245o\241 pa\227o\247ae\247 \241a\241 \241op\236\237\244a", 6000, "Missions.rte/Objects/Tutorial/BuyMenuCargo.png", 1, 500));
 +	m_TutAreaSteps[ROOFTOP].push_back(TutStep("\202o\227a\230\262 \230 c\245\237co\241 \232p\266\236a \230ce, \254\247o \244\266\235\244o \233oc\247a\230\237\247\262", 6000, "Missions.rte/Objects/Tutorial/BuyMenuCargo.png", 2, 500));
 +	m_TutAreaSteps[ROOFTOP].push_back(TutStep("\211o\247o\243 \244a\235\243\237 K\226\211\206T\221 \237\242\237 \256e\242\241\244\237 \243\237\243o \243e\244\264", 4000, "Missions.rte/Objects/Tutorial/BuyMenuBuy.png", 2, 500));
@@ -195,17 +195,17 @@ index c534db83..822f8379 100644
 -	m_TutAreaSteps[ROOFEAST].push_back(TutStep("Units with similar weapons will fire in unison with the leader", 4000, "Missions.rte/Objects/Tutorial/TeamFollow.png", 2, 500));
 -	m_TutAreaSteps[ROOFEAST].push_back(TutStep("Hold [" + PieName + "] and point down and right again to disband squad", 4000, "Missions.rte/Objects/Tutorial/MenuTeam.png", 2, 500));
 -	m_TutAreaSteps[ROOFEAST].push_back(TutStep("Next, you can head east for a TRIAL BATTLE!", 8000, "Missions.rte/Objects/Tutorial/ArrowRight.png", 2));
-+	m_TutAreaSteps[ROOFEAST].push_back(TutStep("\204\243\237 [" + PieName + "] \237 \244a\230e\233\237 \230\244\237\236-\230\245pa\230o: o\247p\265\233", 4000, "Missions.rte/Objects/Tutorial/MenuTeam.png", 2, 500));
++	m_TutAreaSteps[ROOFEAST].push_back(TutStep("\226\233ep\235\237\230a\240 [" + PieName + "] \237 \244a\230e\233\237 \230\244\237\236-\230\245pa\230o: o\247p\265\233", 4000, "Missions.rte/Objects/Tutorial/MenuTeam.png", 2, 500));
 +	m_TutAreaSteps[ROOFEAST].push_back(TutStep("Pac\247\265\244\237 \241p\266\232, \254\247o\227\261 \230\261\227pa\247\262 \247e\242a p\265\233o\243", 4000, "Missions.rte/Objects/Tutorial/TeamSelect.png", 4, 500));
 +	m_TutAreaSteps[ROOFEAST].push_back(TutStep("B\261\227pa\244\244\261e \227o\240\252\261 \237\233\266\247 \236a \247o\227o\240 \237 ca\243\237 \230o\264\264\247", 4000, "Missions.rte/Objects/Tutorial/TeamFollow.png", 2, 500));
 +	m_TutAreaSteps[ROOFEAST].push_back(TutStep("\200o\240\252\261 c \247a\241\237\243 \235e op\266\235\237e\243 c\247pe\242\265\264\247 \230\243ec\247e c \242\237\233epo\243", 4000, "Missions.rte/Objects/Tutorial/TeamFollow.png", 2, 500));
-+	m_TutAreaSteps[ROOFEAST].push_back(TutStep("\204\243\237 [" + PieName + "] \237 c\244o\230a \230\244\237\236-\230\245pa\230o: pac\245\266c\247\237\247\262", 4000, "Missions.rte/Objects/Tutorial/MenuTeam.png", 2, 500));
++	m_TutAreaSteps[ROOFEAST].push_back(TutStep("\226\233ep\235\237\230a\240 [" + PieName + "] \237 c\244o\230a \230\244\237\236-\230\245pa\230o: pac\245\266c\247\237\247\262", 4000, "Missions.rte/Objects/Tutorial/MenuTeam.png", 2, 500));
 +	m_TutAreaSteps[ROOFEAST].push_back(TutStep("\202a\242\262\255e \244a \230oc\247o\241: \211PO\200H\220\207 \200O\207!", 8000, "Missions.rte/Objects/Tutorial/ArrowRight.png", 2));
  
  	m_AreaTimer.Reset();
  	m_StepTimer.Reset();
 diff --git a/Source/Activities/GameActivity.cpp b/Source/Activities/GameActivity.cpp
-index cded08a7..478964b4 100644
+index cded08a7..b7dbfe95 100644
 --- a/Source/Activities/GameActivity.cpp
 +++ b/Source/Activities/GameActivity.cpp
 @@ -1228,7 +1228,7 @@ void GameActivity::Update() {
@@ -284,7 +284,7 @@ index cded08a7..478964b4 100644
  		draw_sprite(pTargetBitmap, pIcon->GetBitmaps8()[0], MAX(2, g_CameraMan.GetScreenOcclusion(which).m_X + 2), 2);
  	// Gold
 -	std::snprintf(str, sizeof(str), "%c Funds: %.10g oz", TeamFundsChanged(which) ? -57 : -58, std::floor(GetTeamFunds(m_Team[PoS])));
-+	std::snprintf(str, sizeof(str), "%c Ka\236\244a: %.10g oz", TeamFundsChanged(which) ? -57 : -58, std::floor(GetTeamFunds(m_Team[PoS])));
++	std::snprintf(str, sizeof(str), "%c \205o\242o\247o: %.10g oz", TeamFundsChanged(which) ? -57 : -58, std::floor(GetTeamFunds(m_Team[PoS])));
  	g_FrameMan.GetLargeFont()->DrawAligned(&pBitmapInt, MAX(16, g_CameraMan.GetScreenOcclusion(which).m_X + 16), yTextPos, str, GUIFont::Left);
  	/* Not applicable anymore to the 4-team games
  	    // Body losses
@@ -333,7 +333,7 @@ index cded08a7..478964b4 100644
  			}
  		}
 diff --git a/Source/Activities/MultiplayerServerLobby.cpp b/Source/Activities/MultiplayerServerLobby.cpp
-index cab27590..75a86f33 100644
+index cab27590..ee9058b7 100644
 --- a/Source/Activities/MultiplayerServerLobby.cpp
 +++ b/Source/Activities/MultiplayerServerLobby.cpp
 @@ -614,7 +614,7 @@ void MultiplayerServerLobby::UpdatePlayersBox(bool newActivity) {
@@ -341,7 +341,7 @@ index cab27590..75a86f33 100644
  				else {
  					pIcon = dynamic_cast<const Icon*>(g_PresetMan.GetEntityPreset("Icon", "Locked Team"));
 -					m_apTeamNameLabels[team]->SetText("Unavailable");
-+					m_apTeamNameLabels[team]->SetText("\205a\241p\261\247o");
++					m_apTeamNameLabels[team]->SetText("He\233oc\247\266\245\244o");
  				}
  
  				// Finally set whatever Icon we came up with
@@ -368,7 +368,7 @@ index ced2e9d2..4ecfae92 100644
  			} else {
  				pieSlice->SetDescription(m_pTurret ? "No Weapons" : "No Turret");
 diff --git a/Source/Entities/AHuman.cpp b/Source/Entities/AHuman.cpp
-index d0d4cfef..e309addb 100644
+index d0d4cfef..4d133e3d 100644
 --- a/Source/Entities/AHuman.cpp
 +++ b/Source/Entities/AHuman.cpp
 @@ -2635,10 +2635,10 @@ void AHuman::DrawHUD(BITMAP* pTargetBitmap, const Vector& targetPos, int whichSc
@@ -428,7 +428,7 @@ index d0d4cfef..e309addb 100644
  				if (!IsInventoryEmpty() && m_pFGArm) {
  					pieSlice->SetEnabled(m_Status != INACTIVE);
 -					pieSlice->SetDescription("Next Item");
-+					pieSlice->SetDescription("C\242e\233. \245pe\233\243e\247");
++					pieSlice->SetDescription("C\242e\233\266\264\256\237\240 \245pe\233\243e\247");
  				} else {
  					pieSlice->SetEnabled(false);
 -					pieSlice->SetDescription(m_pFGArm ? "Not Holding Anything" : "No Arm");
@@ -439,7 +439,7 @@ index d0d4cfef..e309addb 100644
  				if (!IsInventoryEmpty() && m_pFGArm) {
  					pieSlice->SetEnabled(m_Status != INACTIVE);
 -					pieSlice->SetDescription("Prev Item");
-+					pieSlice->SetDescription("\211pe\233. \245pe\233\243e\247");
++					pieSlice->SetDescription("\211pe\233\261\233\266\256\237\240 \245pe\233\243e\247");
  				} else {
  					pieSlice->SetEnabled(false);
 -					pieSlice->SetDescription(m_pFGArm ? "Not Holding Anything" : "No Arm");
@@ -466,10 +466,10 @@ index d0d4cfef..e309addb 100644
  				break;
  		}
 diff --git a/Source/Entities/Activity.cpp b/Source/Entities/Activity.cpp
-index 6cd72ea0..76ba1696 100644
+index 6cd72ea0..afedb4c7 100644
 --- a/Source/Entities/Activity.cpp
 +++ b/Source/Entities/Activity.cpp
-@@ -627,17 +627,17 @@ bool Activity::IsOtherPlayerBrain(Actor* actor, int player) const {
+@@ -627,29 +627,29 @@ bool Activity::IsOtherPlayerBrain(Actor* actor, int player) const {
  
  std::string Activity::GetDifficultyString(int difficulty) {
  	if (difficulty <= DifficultySetting::CakeDifficulty) {
@@ -493,17 +493,19 @@ index 6cd72ea0..76ba1696 100644
  	}
  }
  
-@@ -645,11 +645,11 @@ std::string Activity::GetAISkillString(int skill) {
+ std::string Activity::GetAISkillString(int skill) {
  	if (skill < AISkillSetting::InferiorSkill) {
- 		return "Inferior";
+-		return "Inferior";
++		return "C\242a\227e\240\255\237\240";
  	} else if (skill < AISkillSetting::AverageSkill) {
 -		return "Average";
 +		return "Cpe\233\244\237\240";
  	} else if (skill < AISkillSetting::GoodSkill) {
- 		return "Good";
+-		return "Good";
++		return "Xopo\255\237\240";
  	} else {
 -		return "Unfair";
-+		return "\226\235ac";
++		return "He\254ec\247\244\261\240";
  	}
  }
  
@@ -519,12 +521,683 @@ index 6cd72ea0..76ba1696 100644
  	if (totalValue > 0.0F) {
  		m_TeamFunds[orbitedCraftTeam] += totalValue;
 -		std::snprintf(messageString, sizeof(messageString), "%s added %.0f oz to funds!", craftText.c_str(), totalValue);
-+		std::snprintf(messageString, sizeof(messageString), "%s: +%.0f oz \230 \241a\236\244\266!", craftText.c_str(), totalValue);
++		std::snprintf(messageString, sizeof(messageString), "%s: +%.0f oz \236o\242o\247a!", craftText.c_str(), totalValue);
  	}
  	for (int player = Players::PlayerOne; player < Players::MaxPlayerCount; ++player) {
  		if (m_IsActive[player]) {
+diff --git a/Source/GUI/GUIFont.cpp b/Source/GUI/GUIFont.cpp
+index 717afd4e..1d069cf3 100644
+--- a/Source/GUI/GUIFont.cpp
++++ b/Source/GUI/GUIFont.cpp
+@@ -1,3 +1,4 @@
++#include "RussianText.h"
+ #include "GUI.h"
+ 
+ #include <cassert>
+@@ -105,7 +106,8 @@ bool GUIFont::Load(GUIScreen* Screen, const std::string& Filename) {
+ 	return true;
+ }
+ 
+-void GUIFont::Draw(GUIBitmap* Bitmap, int X, int Y, const std::string& Text, unsigned long Shadow) {
++void GUIFont::Draw(GUIBitmap* Bitmap, int X, int Y, const std::string& SourceText, unsigned long Shadow) {
++	const std::string Text = RussianText(SourceText);
+ 	unsigned char c;
+ 	GUIRect Rect;
+ 	GUIBitmap* Surf = m_CurrentBitmap;
+@@ -159,7 +161,8 @@ void GUIFont::Draw(GUIBitmap* Bitmap, int X, int Y, const std::string& Text, uns
+ 	}
+ }
+ 
+-void GUIFont::DrawAligned(GUIBitmap* Bitmap, int X, int Y, const std::string& Text, int HAlign, int VAlign, int MaxWidth, unsigned long Shadow) {
++void GUIFont::DrawAligned(GUIBitmap* Bitmap, int X, int Y, const std::string& SourceText, int HAlign, int VAlign, int MaxWidth, unsigned long Shadow) {
++	const std::string Text = RussianText(SourceText);
+ 	std::string TextLine = Text;
+ 	int lineStartPos = 0;
+ 	int lineEndPos = 0;
+@@ -254,7 +257,8 @@ void GUIFont::SetColor(unsigned long Color) {
+ 	}
+ }
+ 
+-int GUIFont::CalculateWidth(const std::string& Text) {
++int GUIFont::CalculateWidth(const std::string& SourceText) {
++	const std::string Text = RussianText(SourceText);
+ 	unsigned char c;
+ 	int Width = 0;
+ 	int WidestLine = 0;
+@@ -297,7 +301,8 @@ int GUIFont::CalculateWidth(const char Character) {
+ 	return 0;
+ }
+ 
+-int GUIFont::CalculateHeight(const std::string& Text, int MaxWidth) {
++int GUIFont::CalculateHeight(const std::string& SourceText, int MaxWidth) {
++	const std::string Text = RussianText(SourceText);
+ 	if (Text.empty()) {
+ 		return 0;
+ 	}
+diff --git a/Source/GUI/RussianText.h b/Source/GUI/RussianText.h
+new file mode 100644
+index 00000000..77bd02fb
+--- /dev/null
++++ b/Source/GUI/RussianText.h
+@@ -0,0 +1,616 @@
++#pragma once
++
++// Russian translation of the text the game draws. Only the drawing code uses this,
++// so the names the game and its mods look things up by stay the same.
++#include <algorithm>
++#include <cctype>
++#include <string>
++#include <unordered_map>
++
++namespace RTE {
++	inline std::string RussianText(const std::string& text) {
++		static const std::unordered_map<std::string, std::string> words = {
++		{"Tutorial Mission", "O\227\266\254e\244\237e"},
++		{"Skirmish Defense", "O\227opo\244a \230 c\247\261\254\241e"},
++		{"Brain vs Brain", "Mo\236\232 \245po\247\237\230 \243o\236\232a"},
++		{"Wave Defense", "O\227opo\244a o\247 \230o\242\244"},
++		{"Bunker Breach", "\215\247\266p\243 \227\266\244\241epa"},
++		{"Survival", "B\261\235\237\230a\244\237e"},
++		{"One-Man Army", "O\233\237\244 \230 \245o\242e \230o\237\244"},
++		{"One-Man Army (Diggers Only)", "O\233\237\244 \230o\237\244 (\247o\242\262\241o \241o\245a\242\241\237)"},
++		{"One-Man Army (Zero-G)", "O\233\237\244 \230o\237\244 (\244e\230eco\243oc\247\262)"},
++		{"One-Man Army (Diggers, 0-G)", "O\233\237\244 \230o\237\244 (\241o\245a\242\241\237, \244e\230eco\243oc\247\262)"},
++		{"Massacre", "Pe\236\244\265"},
++		{"Harvester", "\202o\227\261\247\254\237\241"},
++		{"Keepie Uppie", "\226\233ep\235\237 pa\241e\247\266"},
++		{"Test Activity", "\211po\230ep\241a"},
++		{"Network Test Activity", "\211po\230ep\241a ce\247\237"},
++		{"Signal Hunt", "Oxo\247a \236a c\237\232\244a\242o\243"},
++		{"Maginot Defence", "O\227opo\244a Ma\235\237\244o"},
++		{"Maginot Mission", "M\237cc\237\265 Ma\235\237\244o"},
++		{"Decision Day", "Pe\255a\264\256\237\240 \233e\244\262"},
++		{"Dummy Assault", "\215\247\266p\243 \243a\244e\241e\244o\230"},
++		{"First Signs", "\211ep\230\261e \245p\237\236\244a\241\237"},
++		{"Zombie Cave", "\211e\256epa \236o\243\227\237"},
++		{"Bomb Maker", "\211o\233p\261\230\244\237\241"},
++		{"Refinery Assault", "\215\247\266p\243 \236a\230o\233a"},
++		{"Tutorial Bunker", "\226\254e\227\244\261\240 \227\266\244\241ep"},
++		{"Ketanot Hills", "Xo\242\243\261 Ke\247a\244o\247"},
++		{"Fredeleig Bunkers", "\200\266\244\241ep\261 \212pe\233e\242e\240\232"},
++		{"Zekarra Mining Outpost", "\215ax\247a \205e\241app\261"},
++		{"Fredeleig Plains", "Pa\230\244\237\244\261 \212pe\233e\242e\240\232"},
++		{"Zero-G Battle", "\200o\240 \230 \244e\230eco\243oc\247\237"},
++		{"Alezer Canyon", "Ka\244\262o\244 A\242e\236ep"},
++		{"Bessor Split", "Pacce\242\237\244a \200eccop"},
++		{"Burraki Desert", "\211\266c\247\261\244\265 \200\266ppa\241\237"},
++		{"Buskur Slates", "C\242a\244\252\261 \200\266c\241\266p"},
++		{"Croco Cave", "\211e\256epa Kpo\241o\233\237\242a"},
++		{"Dvorak Caves", "\211e\256ep\261 \202\230opa\241a"},
++		{"Eleann Forest", "\210ec \222\242ea\244\244"},
++		{"Grasslands", "\210\266\232a"},
++		{"Irthan Bridge Pass", "\211epe\230a\242 \243oc\247a \206p\247a\244a"},
++		{"Isoun Sand Caves", "\211ec\254a\244\261e \245e\256ep\261 \206c\266\244a"},
++		{"Kyndal Canyon", "Ka\244\262o\244 K\237\244\233a\242"},
++		{"Metankora Highlands", "Ha\232op\262e Me\247a\244\241opa"},
++		{"Metra Plains", "Pa\230\244\237\244\261 Me\247pa"},
++		{"Monsual Richlands", "\200o\232a\247\261e \236e\243\242\237 Mo\244c\266a\242"},
++		{"Mt. Imdunt", "\201opa \206\243\233\266\244\247"},
++		{"Mt. Zyss", "\201opa \205\237cc"},
++		{"Niylar Den", "\210o\232o\230o H\237\240\242ap"},
++		{"Oshqi Pillars", "C\247o\242\227\261 O\255\241\237"},
++		{"Paeterra Ice Caves", "\210e\233\265\244\261e \245e\256ep\261 \211a\263\247epp\261"},
++		{"Prom Grounds", "\211o\242\265 \211po\243"},
++		{"Rackur Lake", "O\236epo Pa\241\266p"},
++		{"Rayvord Tundra", "T\266\244\233pa Pe\240\230op\233"},
++		{"Rhias Forest", "\210ec P\237ac"},
++		{"Rock Valley", "Ka\243e\244\244a\265 \233o\242\237\244a"},
++		{"Slodran Wilderness", "\201\242\266\255\262 C\242o\233pa\244"},
++		{"Stromatolites", "C\247po\243a\247o\242\237\247\261"},
++		{"Tithur Cave Cliffs", "\211e\256ep\244\261e c\241a\242\261 T\237\247\266p"},
++		{"Treadur Forest", "\210ec Tpe\233\266p"},
++		{"Turon Heights", "B\261co\247\261 T\266po\244"},
++		{"Vesod Plains", "Pa\230\244\237\244\261 Beco\233"},
++		{"Volar Crystal Caves", "Kp\237c\247a\242\262\244\261e \245e\256ep\261 Bo\242ap"},
++		{"Yskely Mountains", "\201op\261 \206c\241e\242\237"},
++		{"Zekarra Lowlands", "H\237\236\237\244\261 \205e\241app\261"},
++		{"Alezer Canyon Bunker", "\200\266\244\241ep \241a\244\262o\244a A\242e\236ep"},
++		{"Bessor Split Bunker", "\200\266\244\241ep pacce\242\237\244\261 \200eccop"},
++		{"Burraki Desert Silo", "\215ax\247a \230 \245\266c\247\261\244e \200\266ppa\241\237"},
++		{"Buskur Field HQ", "\211o\242e\230o\240 \255\247a\227 \200\266c\241\266p"},
++		{"Cave Bunkers", "\211e\256ep\244\261e \227\266\244\241ep\261"},
++		{"Croco's Maw", "\211ac\247\262 \241po\241o\233\237\242a"},
++		{"Danosia Pass", "\211epe\230a\242 \202a\244oc\237\265"},
++		{"Eleann Forest Bunkers", "\200\266\244\241ep\261 \242eca \222\242ea\244\244"},
++		{"Eleann Maze Fortress", "Kpe\245oc\247\262-\242a\227\237p\237\244\247 \222\242ea\244\244"},
++		{"Forest Fortress", "\210ec\244a\265 \241pe\245oc\247\262"},
++		{"Grasslands Mining Outpost", "\215ax\247a \244a \242\266\232ax"},
++		{"Highlands Bunkers", "\200\266\244\241ep\261 \244a\232op\262\265"},
++		{"Irthan Fortress", "Kpe\245oc\247\262 \206p\247a\244a"},
++		{"Isoun Sand Caves Mining Outpost", "\215ax\247a \245e\256ep \206c\266\244a"},
++		{"Ketanot Hills Fortress", "Kpe\245oc\247\262 Ke\247a\244o\247"},
++		{"Kyndal Gold Extractors", "\205o\242o\247o\233o\227\261\247\254\237\241\237 K\237\244\233a\242"},
++		{"Metra Plains Fortress", "Kpe\245oc\247\262 pa\230\244\237\244 Me\247pa"},
++		{"Monsual Richlands Bunkers", "\200\266\244\241ep\261 Mo\244c\266a\242"},
++		{"Monsual Storage Facility", "C\241\242a\233 Mo\244c\266a\242"},
++		{"Mountain Fortress", "\201op\244a\265 \241pe\245oc\247\262"},
++		{"Mt. Zyss Mining Outpost", "\215ax\247a \232op\261 \205\237cc"},
++		{"Niylar Communications Array", "\226\236e\242 c\230\265\236\237 H\237\240\242ap"},
++		{"Oshqi Pillars Silo", "\215ax\247a \266 c\247o\242\227o\230 O\255\241\237"},
++		{"Paeterra Research Outpost", "Ha\266\254\244\261\240 \245oc\247 \211a\263\247epp\261"},
++		{"Prom Grounds Mining Outpost", "\215ax\247a \211po\243"},
++		{"Rackur Lake Mining Outpost", "\215ax\247a o\236epa Pa\241\266p"},
++		{"Rock Valley Mining Outpost", "\215ax\247a Ka\243e\244\244o\240 \233o\242\237\244\261"},
++		{"Slodran Shipyard", "Bep\250\262 C\242o\233pa\244"},
++		{"Stromatolites Bunkers", "\200\266\244\241ep\261 C\247po\243a\247o\242\237\247o\230"},
++		{"Stromatolites Hub Port", "Koc\243o\245op\247 C\247po\243a\247o\242\237\247o\230"},
++		{"Tithur Cave Cliffs Fortress", "Kpe\245oc\247\262 c\241a\242 T\237\247\266p"},
++		{"Treadur Command Post", "Ko\243a\244\233\244\261\240 \245oc\247 Tpe\233\266p"},
++		{"Treadur Forest Bunkers", "\200\266\244\241ep\261 \242eca Tpe\233\266p"},
++		{"Tundra Bunkers", "\200\266\244\241ep\261 \247\266\244\233p\261"},
++		{"Tundra Fortress", "Kpe\245oc\247\262 \230 \247\266\244\233pe"},
++		{"Turon Mining Operation", "Pa\236pa\227o\247\241\237 T\266po\244"},
++		{"Unexplored Cave", "He\237\236\230e\233a\244\244a\265 \245e\256epa"},
++		{"Vesod Fortress", "Kpe\245oc\247\262 Beco\233"},
++		{"Volar Crystal Caves Bunker", "\200\266\244\241ep \245e\256ep Bo\242ap"},
++		{"Yskely Mining Outpost", "\215ax\247a \206c\241e\242\237"},
++		{"Yskely Refinery", "\205a\230o\233 \206c\241e\242\237"},
++		{"Base Set", "Oc\244o\230\244o\240 \244a\227op"},
++		{"Coalition", "Koa\242\237\252\237\265"},
++		{"Imperatus", "\206\243\245epa\247op"},
++		{"Ronin", "Po\244\237\244\261"},
++		{"Techion", "Te\241\237o\244"},
++		{"Dummy", "Ma\244e\241e\244"},
++		{"Browncoats", "\200\266p\261e \245\242a\256\237"},
++		{"Browncoat", "\200\266p\261\240 \245\242a\256"},
++		{"Uzira", "\226\236\237pa"},
++		{"Mu-Ilaak", "M\266-\206\242aa\241"},
++		{"Missions", "M\237cc\237\237"},
++		{"Mobile Brain Case", "\211o\233\230\237\235\244\261\240 \243o\236\232"},
++		{"Brain Robot", "Mo\236\232-po\227o\247"},
++		{"Brain Case", "Ko\242\227a c \243o\236\232o\243"},
++		{"Installation Brain", "Pa\236\230ep\247\261\230a\244\237e \243o\236\232a"},
++		{"Infantry Brain", "\211exo\247\244\261\240 \243o\236\232"},
++		{"Green Dummy", "\205e\242e\244\261\240 \243a\244e\241e\244"},
++		{"Anti-Air Drone", "\205e\244\237\247\244\261\240 \233po\244"},
++		{"Medic Drone", "\202po\244-\243e\233\237\241"},
++		{"TradeStar Turret", "T\266pe\242\262 TradeStar"},
++		{"TradeStar Ceiling Turret", "\211o\247o\242o\254\244a\265 \247\266pe\242\262 TradeStar"},
++		{"Jumper", "\211p\261\232\266\244"},
++		{"Dropship MK1", "\202eca\244\247\244\261\240 \241opa\227\242\262 MK1"},
++		{"Rocket MK1", "Pa\241e\247a MK1"},
++		{"Rocket MK2", "Pa\241e\247a MK2"},
++		{"Tubby Rocket", "\211\266\236a\247a\265 pa\241e\247a"},
++		{"Crate", "\224\256\237\241"},
++		{"Control Chip", "\226\245pa\230\242\265\264\256\237\240 \254\237\245"},
++		{"Anti Personnel Mine", "\211po\247\237\230o\245exo\247\244a\265 \243\237\244a"},
++		{"Anti Personnel Mine Bandolier", "Ha\227op \245po\247\237\230o\245exo\247\244\261x \243\237\244"},
++		{"Cluster Mine Bomb", "Kacce\247\244a\265 \243\237\244\244a\265 \227o\243\227a"},
++		{"Frag Grenade", "Oc\241o\242o\254\244a\265 \232pa\244a\247a"},
++		{"Frag Grenade Bandolier", "Ha\227op oc\241o\242o\254\244\261x \232pa\244a\247"},
++		{"Napalm Bomb", "Ha\245a\242\243o\230a\265 \227o\243\227a"},
++		{"Detonator", "\202e\247o\244a\247op"},
++		{"Remote Explosive", "\202\237c\247a\244\252\237o\244\244a\265 \230\236p\261\230\254a\247\241a"},
++		{"Remote Explosive Bandolier", "Ha\227op \233\237c\247a\244\252\237o\244\244o\240 \230\236p\261\230\254a\247\241\237"},
++		{"Standard Bomb", "O\227\261\254\244a\265 \227o\243\227a"},
++		{"Riot Shield", "\211o\242\237\252e\240c\241\237\240 \256\237\247"},
++		{"Medikit", "A\245\247e\254\241a"},
++		{"Concrete Sprayer", "\200e\247o\244\244\261\240 pac\245\261\242\237\247e\242\262"},
++		{"Constructor", "C\247po\237\247e\242\262"},
++		{"Light Digger", "\210e\232\241a\265 \241o\245a\242\241a"},
++		{"Medium Digger", "Cpe\233\244\265\265 \241o\245a\242\241a"},
++		{"Heavy Digger", "T\265\235e\242a\265 \241o\245a\242\241a"},
++		{"Turbo Digger", "T\266p\227o\241o\245a\242\241a"},
++		{"Disarmer", "Ca\245ep"},
++		{"Grapple Gun", "Kp\264\241-\241o\255\241a"},
++		{"Repeller Gun", "O\247\247a\242\241\237\230a\247e\242\262"},
++		{"Scanner", "C\241a\244ep"},
++		{"Old Stock Battle Rifle", "C\247apa\265 \227oe\230a\265 \230\237\244\247o\230\241a"},
++		{"Old Stock Blaster Pistol", "C\247ap\261\240 \227\242ac\247ep\244\261\240 \245\237c\247o\242e\247"},
++		{"Old Stock Pistol", "C\247ap\261\240 \245\237c\247o\242e\247"},
++		{"Old Stock SMG", "C\247ap\261\240 \245\237c\247o\242e\247-\245\266\242e\243e\247"},
++		{"Old Stock Shotgun", "C\247ap\261\240 \233po\227o\230\237\241"},
++		{"Rocket Launcher", "Pa\241e\247o\243e\247"},
++		{"Cluster Grenade", "Kacce\247\244a\265 \232pa\244a\247a"},
++		{"Cluster Grenade Bandolier", "Ha\227op \241acce\247\244\261x \232pa\244a\247"},
++		{"Incendiary Grenade", "\205a\235\237\232a\247e\242\262\244a\265 \232pa\244a\247a"},
++		{"Timed Explosive", "\200o\243\227a c \247a\240\243epo\243"},
++		{"Timed Explosive Bandolier", "Ha\227op \227o\243\227 c \247a\240\243epo\243"},
++		{"Combat Shield", "\200oe\230o\240 \256\237\247"},
++		{"Assault Rifle", "\215\247\266p\243o\230a\265 \230\237\244\247o\230\241a"},
++		{"Compact Assault Rifle", "Ko\243\245a\241\247\244a\265 \255\247\266p\243o\230a\265 \230\237\244\247o\230\241a"},
++		{"Auto Cannon", "A\230\247o\245\266\255\241a"},
++		{"Auto Pistol", "A\230\247o\243a\247\237\254ec\241\237\240 \245\237c\247o\242e\247"},
++		{"Auto Shotgun", "A\230\247o\243a\247\237\254ec\241\237\240 \233po\227o\230\237\241"},
++		{"Grenade Launcher", "\201pa\244a\247o\243e\247"},
++		{"Heavy Pistol", "T\265\235e\242\261\240 \245\237c\247o\242e\247"},
++		{"Missile Launcher", "\211\266c\241o\230a\265 \266c\247a\244o\230\241a"},
++		{"Pistol", "\211\237c\247o\242e\247"},
++		{"Shotgun", "\202po\227o\230\237\241"},
++		{"Sniper Rifle", "C\244a\240\245epc\241a\265 \230\237\244\247o\230\241a"},
++		{"Uber Cannon", "\226\227ep-\245\266\255\241a"},
++		{"Gatling Gun", "\211\266\242e\243e\247 \201a\247\242\237\244\232a"},
++		{"Gatling Drone", "\202po\244 \201a\247\242\237\244\232a"},
++		{"Gatling Turret", "T\266pe\242\262 \201a\247\242\237\244\232a"},
++		{"Soldier Heavy", "T\265\235e\242\261\240 co\242\233a\247"},
++		{"Soldier Light", "\210e\232\241\237\240 co\242\233a\247"},
++		{"Blast Runner", "B\236p\261\230\244o\240 \227e\232\266\244"},
++		{"Blast Runner Digger", "Ko\245a\242\241a \227e\232\266\244a"},
++		{"Blast Runner Turret", "T\266pe\242\262 \227e\232\266\244a"},
++		{"Dummy Coordinator", "Ko\243a\244\233\237p \243a\244e\241e\244o\230"},
++		{"Dreadnought", "\202pe\233\244o\266\247"},
++		{"Dreadnought Nailer", "\201\230o\236\233o\243e\247 \233pe\233\244o\266\247a"},
++		{"Small Turret", "Ma\242a\265 \247\266pe\242\262"},
++		{"Small Ceiling Turret", "Ma\242a\265 \245o\247o\242o\254\244a\265 \247\266pe\242\262"},
++		{"Dummy Dropship", "Kopa\227\242\262 \243a\244e\241e\244o\230"},
++		{"Disruptor Grenade", "\201pa\244a\247a \236a\245pe\247a \236o\244\261"},
++		{"Disruptor Grenade Bandolier", "Ha\227op \232pa\244a\247 \236a\245pe\247a \236o\244\261"},
++		{"Impulse Grenade", "\206\243\245\266\242\262c\244a\265 \232pa\244a\247a"},
++		{"Impulse Grenade Bandolier", "Ha\227op \237\243\245\266\242\262c\244\261x \232pa\244a\247"},
++		{"Impulse Grenade Launcher", "\206\243\245\266\242\262c\244\261\240 \232pa\244a\247o\243e\247"},
++		{"Shielder", "\216\237\247o\230\237\241"},
++		{"Annihiliator", "A\244\244\237\232\237\242\265\247op"},
++		{"Blaster", "\200\242ac\247ep"},
++		{"Destroyer Cannon", "\211\266\255\241a-pa\236p\266\255\237\247e\242\262"},
++		{"Frag Nailer", "Pa\236p\261\230\244o\240 \232\230o\236\233o\243e\247"},
++		{"Lancer", "Ko\245e\240\256\237\241"},
++		{"Nailer Machinegun", "\201\230o\236\233e\230o\240 \245\266\242e\243e\247"},
++		{"Nailgun", "\201\230o\236\233o\243e\247"},
++		{"Rail Pistol", "Pe\242\262co\230\261\240 \245\237c\247o\242e\247"},
++		{"Repeater", "Ca\243o\236ap\265\233\244\237\241"},
++		{"Scouting Rifle", "Pa\236\230e\233\261\230a\247e\242\262\244a\265 \230\237\244\247o\230\241a"},
++		{"All Purpose Robot", "\226\244\237\230epca\242\262\244\261\240 po\227o\247"},
++		{"Combat Robot", "\200oe\230o\240 po\227o\247"},
++		{"Shredder SB-08", "\206\236\243e\242\262\254\237\247e\242\262 SB-08"},
++		{"Shredder SB-08 Bandolier", "Ha\227op \237\236\243e\242\262\254\237\247e\242e\240 SB-08"},
++		{"Banshee HSR-02", "\200a\244\255\237 HSR-02"},
++		{"Bulldog GG-49", "\200\266\242\262\233o\232 GG-49"},
++		{"Bullpup AR-14", "\200\266\242\242\245a\245 AR-14"},
++		{"Chunker SP-44", "\202po\227\237\247e\242\262 SP-44"},
++		{"Devastator CN-72", "O\245\266c\247o\255\237\247e\242\262 CN-72"},
++		{"Marauder CN-05", "Mapo\233ep CN-05"},
++		{"Mauler SG-23", "Tep\236a\247e\242\262 SG-23"},
++		{"Slugger GP-03", "\200\266\232a\240 GP-03"},
++		{"Exterminator", "\206c\247pe\227\237\247e\242\262"},
++		{"Browncoat Boss Oil Bomb", "Mac\242\265\244a\265 \227o\243\227a \227occa"},
++		{"Fire Bomb", "O\232\244e\244\244a\265 \227o\243\227a"},
++		{"Fire Bomb Bandolier", "Ha\227op o\232\244e\244\244\261x \227o\243\227"},
++		{"Fuel Bomb", "To\245\242\237\230\244a\265 \227o\243\227a"},
++		{"Fuel Bomb Bandolier", "Ha\227op \247o\245\242\237\230\244\261x \227o\243\227"},
++		{"Incendiary Barrel", "\201op\264\254a\265 \227o\254\241a"},
++		{"Browncoat Military Keycard", "Boe\244\244\261\240 \241\242\264\254-\241ap\247a"},
++		{"RS-04 Eruptor", "\206\236\230ep\232a\247e\242\262 RS-04"},
++		{"DG-1000 Blowtorch", "\201ope\242\241a DG-1000"},
++		{"IN-02 Backblast", "O\227pa\247\244\261\240 \266\233ap IN-02"},
++		{"R-500 Extinction", "B\261\243\237pa\244\237e R-500"},
++		{"CA-01 Firestorm", "O\232\244e\244\244\261\240 \255\247op\243 CA-01"},
++		{"ML-02 Flash", "Bc\245\261\255\241a ML-02"},
++		{"AR-25 Hammerfist", "Mo\242o\247 AR-25"},
++		{"FL-200 Heatlance", "Te\245\242o\230oe \241o\245\262e FL-200"},
++		{"SG-10 Jackhammer", "O\247\227o\240\244\237\241 SG-10"},
++		{"SR-06 Longshot", "\202a\242\262\244o\227o\240 SR-06"},
++		{"GL-01 Magmaul", "Ma\232\243o\242o\247 GL-01"},
++		{"MG-85 Manbreaker", "Koc\247o\242o\243 MG-85"},
++		{"HG-10 Stinger", "\204a\242o HG-10"},
++		{"BR-76 Stormbringer", "\200\266pe\230ec\247\244\237\241 BR-76"},
++		{"PY-07 Trailblazer", "C\242e\233o\245\261\247 PY-07"},
++		{"Infantry Light", "\210e\232\241a\265 \245exo\247a"},
++		{"Infantry Heavy", "T\265\235e\242a\265 \245exo\247a"},
++		{"Infantry CQB", "\211exo\247a \227\242\237\235\244e\232o \227o\265"},
++		{"Infantry Sniper", "C\244a\240\245ep"},
++		{"Infantry Grenadier", "\201pa\244a\247o\243e\247\254\237\241"},
++		{"Infantry Engineer", "\206\244\235e\244ep"},
++		{"Infantry Medic", "Ca\244\237\247ap"},
++		{"Mecha", "Po\227o\247"},
++		{"Turret", "T\266pe\242\262"},
++		{"Default", "O\227\261\254\244\261\240"},
++		{"Commander", "Ko\243a\244\233\237p"},
++		{"Raider", "Ha\242e\247\254\237\241"},
++		{"Bandit", "\200a\244\233\237\247"},
++		{"M24 Potato Masher", "\201pa\244a\247a-\241o\242o\247\266\255\241a M24"},
++		{"M24 Potato Masher Bandolier", "Ha\227op \232pa\244a\247 M24"},
++		{"Molotov Cocktail", "Ko\241\247e\240\242\262 Mo\242o\247o\230a"},
++		{"Molotov Cocktail Bandolier", "Ha\227op \241o\241\247e\240\242e\240 Mo\242o\247o\230a"},
++		{"Empty Bottle", "\211\266c\247a\265 \227\266\247\261\242\241a"},
++		{"Empty Bottle Bandolier", "Ha\227op \245\266c\247\261x \227\266\247\261\242o\241"},
++		{"Sandbag", "Me\255o\241 c \245ec\241o\243"},
++		{"Stone", "Ka\243e\244\262"},
++		{"Stone Bag", "Me\255o\241 \241a\243\244e\240"},
++		{"Scrambler", "\201\242\266\255\237\242\241a"},
++		{"Scrambler Bandolier", "Ha\227op \232\242\266\255\237\242o\241"},
++		{"Medical Dart Gun", "\210e\254e\227\244\261\240 \245\237c\247o\242e\247"},
++		{"Shovel", "\210o\245a\247a"},
++		{".357 Magnum", "Ma\232\244\266\243 .357"},
++		{"AK-47", "AK-47"},
++		{"Beretta 93R", "\200epe\247\247a 93R"},
++		{"Chainsaw", "\200e\244\236o\245\237\242a"},
++		{"Desert Eagle", "\211\266c\247\261\244\244\261\240 ope\242"},
++		{"Double-Barrel Shotgun", "\202\230\266c\247\230o\242\241a"},
++		{"Kar98k", "Kapa\227\237\244 98k"},
++		{"Luger P08", "\210\264\232ep P08"},
++		{"M16A2", "M16A2"},
++		{"M1 Garand", "B\237\244\247o\230\241a \201apa\244\233a"},
++		{"M60", "\211\266\242e\243e\247 M60"},
++		{"M79", "\201pa\244a\247o\243e\247 M79"},
++		{"UZI", "\226\205\206"},
++		{"RPG-7", "P\211\201-7"},
++		{"SPAS 12", "SPAS 12"},
++		{"Silver Man", "Cepe\227p\265\244\261\240 \254e\242o\230e\241"},
++		{"Whitebot", "\200e\242o\227o\247"},
++		{"Nanoswarm Canister", "\200a\244\241a c \244a\244opoe\243"},
++		{"Nanoswarm Canister Bandolier", "Ha\227op \244a\244opoe\230"},
++		{"Warp Grenade", "Te\242e\245op\247-\232pa\244a\247a"},
++		{"Warp Grenade Bandolier", "Ha\227op \247e\242e\245op\247-\232pa\244a\247"},
++		{"Nanolyzer", "Ha\244o\242\237\236a\247op"},
++		{"Dihelical Cannon", "C\245\237pa\242\262\244a\265 \245\266\255\241a"},
++		{"Giga Pulsar", "\201\237\232a-\245\266\242\262cap"},
++		{"Laser Rifle", "\210a\236ep\244a\265 \230\237\244\247o\230\241a"},
++		{"Micro Pulsar", "M\237\241po-\245\266\242\262cap"},
++		{"Nano Rifle", "Ha\244o-\230\237\244\247o\230\241a"},
++		{"Nucleo", "H\266\241\242eo"},
++		{"Nucleo Swarm", "Po\240 \244\266\241\242eo"},
++		{"Pulse Rifle", "\206\243\245\266\242\262c\244a\265 \230\237\244\247o\230\241a"},
++		{"Skeleton", "C\241e\242e\247"},
++		{"Fat Culled Clone", "To\242c\247\261\240 \241\242o\244-\227pa\241"},
++		{"Culled Clone", "K\242o\244-\227pa\241"},
++		{"Zombie Generator", "\205o\243\227\237-\243a\255\237\244a"},
++		{"Training Dummy", "\226\254e\227\244\261\240 \243a\244e\241e\244"},
++		{"Eggsac", "\224\240\252e\241\242a\233\241a"},
++		{"Blue Bomb", "C\237\244\265\265 \227o\243\227a"},
++		{"Blue Bomb Bandolier", "Ha\227op c\237\244\237x \227o\243\227"},
++		{"Buckler", "\200a\241\242ep"},
++		{"Gunsword", "P\266\235\262e-\243e\254"},
++		{"Blunderbuss", "M\266\255\241e\247o\244"},
++		{"Blunderpop", "M\266\255\241e\247o\244\254\237\241"},
++		{"Boomstick", "\200a\227axa\242\241a"},
++		{"Crossbow", "Ap\227a\242e\247"},
++		{"Musket", "M\266\255\241e\247"},
++		{"Background Door", "\212o\244o\230a\265 \233\230ep\262"},
++		{"Reinforcement Door", "\202\230ep\262 \245o\233\241pe\245\242e\244\237\240"},
++		{"Dropship Dock", "\202o\241 \241opa\227\242\265"},
++		{"Rocket Dock", "\202o\241 pa\241e\247\261"},
++		{"Automover Controller", "\211\266\242\262\247 \242\237\250\247o\230"},
++		{"The currently played activity does not allow saving.", "B \263\247o\243 pe\235\237\243e \244e\242\262\236\265 coxpa\244\265\247\262c\265."},
++		{"Game Message", "Coo\227\256e\244\237e \237\232p\261"},
++		{"Scene Name", "Ha\236\230a\244\237e \241ap\247\261"},
++		{"SCENE INFO:", "O KAPTE:"},
++		{"Info:", "C\230e\233e\244\237\265:"},
++		{"Selected Game Stats", "B\261\227pa\244\244oe coxpa\244e\244\237e"},
++		{"Overwrite:", "\211epe\236a\245\237ca\247\262:"},
++		{"New Save:", "Ho\230oe coxpa\244e\244\237e:"},
++		{"Saved Game Stats", "Coxpa\244e\244\237e"},
++		{"Areas in Scene", "\205o\244\261 \244a \241ap\247e"},
++		{"Delete Area", "\226\233a\242\237\247\262 \236o\244\266"},
++		{"Item Description:", "O\245\237ca\244\237e \245pe\233\243e\247a:"},
++		{"- NO PLAYER -", "- HET \206\201POKA -"},
++		{"Not playing:", "He \237\232pa\264\247:"},
++		{"CPU", "\206\206"},
++		{"Use Multi-Displays", "Bce \243o\244\237\247op\261"},
++		{"Custom Resolution OK!", "Pa\236pe\255e\244\237e \245o\233xo\233\237\247!"},
++		{"Resolution change during an Activity requires ending it.", "C\243e\244a pa\236pe\255e\244\237\265 \230o \230pe\243\265 \227o\265 \236a\230ep\255\237\247 e\232o."},
++		{"Do you wish to proceed?", "\211po\233o\242\235\237\247\262?"},
++		{"MOVING or AIMING UP", "\202B\206\204EH\206E \237\242\237 \211P\206\213E\210 BBEPX"},
++		{"Disabled", "B\261\241\242\264\254e\244o"},
++		{"Mod Modules", "Mo\233\266\242\237 \243o\233o\230"},
++		{"Disable Script", "B\261\241\242\264\254\237\247\262 c\241p\237\245\247"},
++		{"Campaign Notice:", "O \241a\243\245a\244\237\237:"},
++		{"Player name:", "\206\243\265 \237\232po\241a:"},
++		{"LAN server:", "Cep\230ep:"},
++		{"Direct LAN connection", "\211p\265\243oe \245o\233\241\242\264\254e\244\237e \245o \242o\241a\242\262\244o\240 ce\247\237"},
++		{"To end the game, all players must hold Backspace.", "\214\247o\227\261 \236a\241o\244\254\237\247\262 \237\232p\266, \230ce \233o\242\235\244\261 \236a\235a\247\262 Backspace."},
++		{"To restart the game, all players must hold Backslash (\\).", "\214\247o\227\261 \244a\254a\247\262 \236a\244o\230o, \230ce \233o\242\235\244\261 \236a\235a\247\262 Backslash (\\)."},
++		{"Clear", "C\227poc"},
++		{"Description Here:", "O\245\237ca\244\237e:"},
++		{"Resolution Multiplier is not a valid number!", "He\230ep\244\261\240 \243\244o\235\237\247e\242\262 pa\236pe\255e\244\237\265!"},
++		{"Pick what you want to place next", "B\261\227ep\237, \254\247o \245oc\247a\230\237\247\262"},
++		{"Click to ADD a new object - Drag for precision", "\216e\242\241\244\237, \254\247o\227\261 \202O\200AB\206T\221 o\227\257e\241\247, \247\265\244\237 \233\242\265 \247o\254\244oc\247\237"},
++		{"Click to INSTALL your governor brain with a clear path to orbit - Drag for precision", "\211oc\247a\230\262 \243o\236\232-\266\245pa\230\242\265\264\256\237\240 c o\247\241p\261\247\261\243 \245\266\247e\243 \244a op\227\237\247\266"},
++		{"Click and drag on a placed object to MOVE it - Click quickly to DETACH", "T\265\244\237 o\227\257e\241\247, \254\247o\227\261 C\202B\206H\226T\221, \227\261c\247p\261\240 \256e\242\254o\241 - OT\213E\211\206T\221"},
++		{"Release to INSTALL the governor brain - Tap other button to cancel", "O\247\245\266c\247\237, \254\247o\227\261 \211OCTAB\206T\221 \243o\236\232, \233p\266\232a\265 \241\244o\245\241a - o\247\243e\244a"},
++		{"Release to ADD the new object - Tap other button to cancel", "O\247\245\266c\247\237, \254\247o\227\261 \202O\200AB\206T\221 o\227\257e\241\247, \233p\266\232a\265 \241\244o\245\241a - o\247\243e\244a"},
++		{"Your brain can only be placed with a clear access path to orbit!", "Mo\236\232\266 \244\266\235e\244 c\230o\227o\233\244\261\240 \245\266\247\262 \244a op\227\237\247\266!"},
++		{"You can't afford to place that!", "He x\230a\247ae\247 \236o\242o\247a!"},
++		{"Click and hold to select an object - release to DELETE it", "\205a\235\243\237 \244a o\227\257e\241\247e, o\247\245\266c\247\237, \254\247o\227\261 \226\202A\210\206T\221"},
++		{"Click an object to place the next one IN FRONT of it", "\216e\242\241\244\237 o\227\257e\241\247: c\242e\233\266\264\256\237\240 \230c\247a\244e\247 \211EPE\202 \244\237\243"},
++		{"Click an object to place the next one AFTER it in the build order", "\216e\242\241\244\237 o\227\257e\241\247: c\242e\233\266\264\256\237\240 \245oc\247po\237\247c\265 \211OC\210E \244e\232o"},
++		{"Click an object to place the next one BEHIND it", "\216e\242\241\244\237 o\227\257e\241\247: c\242e\233\266\264\256\237\240 \230c\247a\244e\247 \205A \244\237\243"},
++		{"Click an object to insert the next one BEFORE it in the build order", "\216e\242\241\244\237 o\227\257e\241\247: c\242e\233\266\264\256\237\240 \245oc\247po\237\247c\265 \202O \244e\232o"},
++		{"DONE editing, wait for all other players to finish too...", "\201OTOBO, \235\233\237 oc\247a\242\262\244\261x \237\232po\241o\230..."},
++		{"Can't Save Assembly, Scheme Not Selected!", "He\242\262\236\265 coxpa\244\237\247\262 c\227op\241\266: \244e \230\261\227pa\244a cxe\243a!"},
++		{"Always upscaled", "Bce\232\233a \266\230e\242\237\254\237\230a\247\262"},
++		{"Hidden", "C\241p\261\247o"},
++		{"Unlimited", "\200e\236 \245pe\233e\242a"},
++		{"No Activity selected.", "Pe\235\237\243 \244e \230\261\227pa\244."},
++		{"Made with FMOD Studio by Firelight Technologies Pty Ltd.", "\205\230\266\241: FMOD Studio, Firelight Technologies Pty Ltd."},
++		{"Config Complete", "Hac\247po\240\241a \236a\230ep\255e\244a"},
++		{"Apply Changes", "\211p\237\243e\244\237\247\262"},
++		{"COMMAND MENU", "MEH\223 KOMAH\202"},
++		{"RESET ACTIVITY", "HA\214AT\221 \205AHOBO"},
++		{"Enable Mod", "B\241\242\264\254\237\247\262 \243o\233"},
++		{"Disable Mod", "B\261\241\242\264\254\237\247\262 \243o\233"},
++		{"Enable Script", "B\241\242\264\254\237\247\262 c\241p\237\245\247"},
++		{"Name", "Ha\236\230a\244\237e"},
++		{"Date", "\202a\247a"},
++		{"Activity", "Pe\235\237\243"},
++		{"Are you sure you want to overwrite this savegame?", "To\254\244o \245epe\236a\245\237ca\247\262 coxpa\244e\244\237e?"},
++		{"Are you sure you want to delete this savegame?", "To\254\244o \266\233a\242\237\247\262 coxpa\244e\244\237e?"},
++		{"Mouse Sensitivity:", "\214\266\230c\247\230\237\247e\242\262\244oc\247\262 \243\261\255\237:"},
++		{"Stick Deadzone:", "Mep\247\230a\265 \236o\244a c\247\237\241a:"},
++		{"Unavailable", "He\233oc\247\266\245\244o"},
++		{"Human", "\214e\242o\230e\241"},
++		{"Player 1", "\206\232po\241 1"},
++		{"Player 2", "\206\232po\241 2"},
++		{"Player 3", "\206\232po\241 3"},
++		{"Player 4", "\206\232po\241 4"},
++		{"Game Not Started", "\206\232pa \244e \244a\254a\247a"},
++		{"Game Intro", "Bc\247\266\245\242e\244\237e"},
++		{"Skip Intro", "\211po\245\266c\247\237\247\262"},
++		{"DAY", "\202EH\221"},
++		{"New Day", "Ho\230\261\240 \233e\244\262"},
++		{"> Start <", "> C\247ap\247 <"},
++		{"Start", "C\247ap\247"},
++		{"Sites Found", "Ha\240\233e\244\261 \266\254ac\247\241\237"},
++		{"New Sites Found", "Ha\240\233e\244\261 \244o\230\261e \266\254ac\247\241\237"},
++		{"Skip", "\211po\245\266c\247\237\247\262"},
++		{"Incomes", "\202oxo\233\261"},
++		{"Counting Incomes", "\211o\233c\254e\247 \233oxo\233o\230"},
++		{"Continue", "\202a\242\262\255e"},
++		{"Game Over", "Ko\244e\252 \237\232p\261"},
++		{"Start Turn", "Ha\254a\247\262 xo\233"},
++		{"Turn", "Xo\233"},
++		{"> Start Turn <", "> Ha\254a\247\262 xo\233 <"},
++		{"> Continue <", "> \202a\242\262\255e <"},
++		{"Start!", "C\247ap\247!"},
++		{"End of Day", "Ko\244e\252 \233\244\265"},
++		{"Good Game!", "Xopo\255a\265 \237\232pa!"},
++		{"EVERYONE", "BCE"},
++		{"Save Anyway", "Bce pa\230\244o coxpa\244\237\247\262"},
++		{"NOT ENOUGH FUNDS!", "HE XBATAET \205O\210OTA!"},
++		{"Gold Sites Found!", "Ha\240\233e\244\261 \236o\242o\247\261e \266\254ac\247\241\237!"},
++		{"Gold Site Found!", "Ha\240\233e\244 \236o\242o\247o\240 \266\254ac\247o\241!"},
++		{"Building Bases", "C\247po\237\243 \227a\236\261"},
++		{"> Resume <", "> \211po\233o\242\235\237\247\262 <"},
++		{"> Start! <", "> C\247ap\247! <"},
++		{"Next", "\202a\242ee"},
++		{"- Orbital scan scheduled -", "- Ha\236\244a\254e\244o c\241a\244\237po\230a\244\237e c op\227\237\247\261 -"},
++		{"- NO BRAINS TO DEPLOY -", "- HET MO\205\201OB \202\210\224 B\220CA\202K\206 -"},
++		{"Need 1 Human", "H\266\235e\244 1 \254e\242o\230e\241"},
++		{"Need 2 Players", "H\266\235\244o 2 \237\232po\241a"},
++		{"Need 2 Teams", "H\266\235\244o 2 \241o\243a\244\233\261"},
++		{"Mine Gold and buy more firepower with the funds...", "\202o\227\261\230a\240 \236o\242o\247o \237 \245o\241\266\245a\240 o\232\244e\230\266\264 \243o\256\262..."},
++		{"...then smash the competing brain to claim victory!", "...a \245o\247o\243 pa\236\233a\230\237 \254\266\235o\240 \243o\236\232 \237 \245o\227e\233\237!"},
++		{"PLACE YOUR BRAIN IN A VALID SPOT FIRST!", "CHA\214A\210A \211OCTAB\221 MO\205\201 B \211O\202XO\202\224\216EE MECTO!"},
++		{"PLACE YOUR BRAIN IN A VALID SPOT FIRST", "CHA\214A\210A \211OCTAB\221 MO\205\201 B \211O\202XO\202\224\216EE MECTO"},
++		{"READY to start - wait for others to finish...", "\201OTOB - \235\233\237 oc\247a\242\262\244\261x..."},
++		{"Set waypoints for the AI to go to...", "O\247\243e\247\262 \247o\254\241\237 \233\242\265 \206\206..."},
++		{"Select units to group...", "B\261\227ep\237 \227o\240\252o\230 \230 o\247p\265\233..."},
++		{"Order canceled!", "\205a\241a\236 o\247\243e\244e\244!"},
++		{"Lost control of remote body!", "\211o\247ep\265\244a c\230\265\236\262 c \247e\242o\243!"},
++		{"Press [Esc] to leave the battlefield", "Ha\235\243\237 [Esc], \254\247o\227\261 \245o\241\237\244\266\247\262 \227o\240"},
++		{"All players must press and hold [BACKSPACE] to continue!", "Bce \233o\242\235\244\261 \236a\235a\247\262 [BACKSPACE]!"},
++		{"DEAD", "MEPTB"},
++		{"Your order has arrived!", "T\230o\240 \236a\241a\236 \245p\237\227\261\242!"},
++		{"No Arm", "He\247 p\266\241\237"},
++		{"Drop Inventory", "B\261\227poc\237\247\262 \237\236 \237\244\230e\244\247ap\265"},
++		{"No Weapons", "He\247 op\266\235\237\265"},
++		{"No Turret", "He\247 \247\266pe\242\237"},
++		{"YOUR BRAIN HAS BEEN EVACUATED BACK INTO ORBIT!", "TBO\207 MO\205\201 \222BAK\226\206POBAH HA OP\200\206T\226!"},
++		{"Your brain has been lost!", "T\230o\240 \243o\236\232 \245o\247ep\265\244!"},
++		{"Uh oh, looks like you angered the mother crab!  Kill it before it kills you!", "O\240, \247\261 pa\236o\236\242\237\242 \243a\243a\255\266 \241pa\227o\230! \226\227e\240 ee, \245o\241a o\244a \244e \266\227\237\242a \247e\227\265!"},
++		{"Looks like there's a crab den down here.  We'll have to clear them out first.", "T\266\247 \241pa\227\262e \242o\232o\230o. C\244a\254a\242a \244a\233o \237x \230\261\254\237c\247\237\247\262."},
++		{"That was a close one.  Go finish off their den!", "E\242e \266c\245e\242. \202o\227e\240 \237x \242o\232o\230o!"},
++		{"Loading...", "\205a\232p\266\236\241a..."},
++		{"These are cartesian coordinates...  Where could they possibly lead to?", "\222\247o \241oop\233\237\244a\247\261... K\266\233a o\244\237 \230e\233\266\247?"},
++		{"Get a digging tool and dig!", "Bo\236\262\243\237 \241o\245a\242\241\266 \237 \241o\245a\240!"},
++		{"Front Bunker Operations", "\211\266\242\262\247 \245epe\233\244e\232o \227\266\244\241epa"},
++		{"The onslaught has begun. Hold the line!", "Ha\247\237c\241 \244a\254a\242c\265. \202ep\235a\247\262 o\227opo\244\266!"},
++		{"ALERT: A ground attack force is moving on the Eastern entrance!", "TPEBO\201A: \230pa\232 \237\233e\247 \241 \230oc\247o\254\244o\243\266 \230xo\233\266!"},
++		{"The evacuation rocket is coming in hot, get to the LZ!", "Pa\241e\247a \263\230a\241\266a\252\237\237 \244a \245o\233xo\233e, \227e\232\237 \241 \245oca\233\241e!"},
++		{"Get to the LZ!", "K \243ec\247\266 \245oca\233\241\237!"},
++		{"Get in the rocket!", "B pa\241e\247\266!"},
++		{"Enter the cave to find the source of the signal!", "Bo\240\233\237 \230 \245e\256ep\266 \237 \244a\240\233\237 \237c\247o\254\244\237\241 c\237\232\244a\242a!"},
++		{"More bodies are recommended to complete this contract!", "\202\242\265 \263\247o\232o \236a\233a\244\237\265 \242\266\254\255e \230\236\265\247\262 \227o\242\262\255e \247e\242!"},
++		{"Proceed farther into the cave!", "\211po\233\230\237\232a\240c\265 \232\242\266\227\235e \230 \245e\256ep\266!"},
++		{"The signal is getting stronger, proceed farther into the cave!", "C\237\232\244a\242 \241pe\245\244e\247, \237\233\237 \232\242\266\227\235e!"},
++		{"Destroy the case and retrieve the control chip inside!", "Pa\236\227e\240 \241o\244\247e\240\244ep \237 \233oc\247a\244\262 \254\237\245!"},
++		{"Get To The Rocket!!!", "\200E\201OM K PAKETE!!!"},
++		{"Pick up the Cloning Control Chip!", "\211o\233\227ep\237 \254\237\245 \241\242o\244\237po\230a\244\237\265!"},
++		{"Evacuate the Cloning Control Chip!", "\222\230a\241\266\237p\266\240 \254\237\245 \241\242o\244\237po\230a\244\237\265!"},
++		{"Kill to retrieve the Cloning Control Chip!", "\226\227e\240 \237 \236a\227ep\237 \254\237\245 \241\242o\244\237po\230a\244\237\265!"},
++		{"Get the Cloning Control Chip to the rocket!", "\202oc\247a\230\262 \254\237\245 \241 pa\241e\247e!"},
++		{"Congratulations, you've destroyed the enemy base!", "\211o\236\233pa\230\242\265\264, \230pa\235ec\241a\265 \227a\236a \266\244\237\254\247o\235e\244a!"},
++		{"ALERT: Enemy Alarms Have Been Triggered!", "TPEBO\201A: \230pa\232 \245o\233\244\265\247!"},
++		{"You survived!", "T\261 \230\261\235\237\242!"},
++		{"You killed all the attackers!", "Bce \244a\245a\233a\230\255\237e \266\227\237\247\261!"},
++		{"Well done, you retrieved the item!", "O\247\242\237\254\244o, \245pe\233\243e\247 \266 \247e\227\265!"},
++		{"Survive the assault!", "\211epe\235\237\230\237 \255\247\266p\243!"},
++		{"You dug up all the gold!", "Bce \236o\242o\247o \230\261\241o\245a\244o!"},
++		{"Your rocket has been destroyed!", "T\230o\265 pa\241e\247a \266\244\237\254\247o\235e\244a!"},
++		{"Order your rocket...", "\205a\241a\235\237 pa\241e\247\266..."},
++		{"NOTE: You can press ALT + 1 to open or close all doors", "ALT + 1 o\247\241p\261\230ae\247 \237 \236a\241p\261\230ae\247 \230ce \233\230ep\237"},
++		{"Destroy the enemy brain(s)!", "\226\244\237\254\247o\235\262 \230pa\235ec\241\237\240 \243o\236\232!"},
++		{"Choose where to land your assault brain", "B\261\227ep\237 \243ec\247o \230\261ca\233\241\237 \243o\236\232a"},
++		{"Your team has successfully defended this site!", "T\230o\265 \241o\243a\244\233a o\247c\247o\265\242a \266\254ac\247o\241!"},
++		{"Your team has successfully taken over this site!", "T\230o\265 \241o\243a\244\233a \236ax\230a\247\237\242a \266\254ac\247o\241!"},
++		{"Your team's brains have been destroyed and therefore lost this site!", "Mo\236\232\237 \241o\243a\244\233\261 \266\244\237\254\247o\235e\244\261, \266\254ac\247o\241 \245o\247ep\265\244!"},
++		{"Your attempt to take over this site has failed!", "\205ax\230a\247\237\247\262 \266\254ac\247o\241 \244e \266\233a\242oc\262!"},
++		{"Your competition's wetware is mush!", "Mo\236\232\237 co\245ep\244\237\241a - \230 \241a\255\266!"},
++		{"Hold this point!", "\226\233ep\235\237\230a\240 \247o\254\241\266!"},
++		{"STAGE 1 DONE!", "\222TA\211 1 \211PO\207\202EH!"},
++		{"YOU'RE S2 WINNER!", "T\220 \211O\200E\202\206\210!"},
++		{"DOORS OPEN WOW!", "\202BEP\206 OTKP\220T\220!"},
++		{"M1 - Ketanot Hills", "M1 - Xo\242\243\261 Ke\247a\244o\247"},
++		{"M1 - Fredeleig Plains", "M1 - Pa\230\244\237\244\261 \212pe\233e\242e\240\232"},
++		{"M1 - Burraki Desert", "M1 - \211\266c\247\261\244\265 \200\266ppa\241\237"},
++		{"M1 - Dvorak Caves", "M1 - \211e\256ep\261 \202\230opa\241a"},
++		{"M1 - Metankora Highlands", "M1 - Ha\232op\262e Me\247a\244\241opa"},
++		{"M1 - Mt. Imdunt", "M1 - \201opa \206\243\233\266\244\247"},
++		{"M1 - Rayvord Tundra", "M1 - T\266\244\233pa Pe\240\230op\233"},
++		{"M1 - Rhias Forest", "M1 - \210ec P\237ac"},
++		{"M1 - Slodran Wilderness", "M1 - \201\242\266\255\262 C\242o\233pa\244"},
++		{"M1 - Vesod Plains", "M1 - Pa\230\244\237\244\261 Beco\233"},
++		{"M1 - Yskely Mountains", "M1 - \201op\261 \206c\241e\242\237"},
++		{"M1 - Zekarra Lowlands", "M1 - H\237\236\237\244\261 \205e\241app\261"},
++		{"M2 - Ketanot Hills", "M2 - Xo\242\243\261 Ke\247a\244o\247"},
++		{"M2 - Fredeleig Plains", "M2 - Pa\230\244\237\244\261 \212pe\233e\242e\240\232"},
++		{"M2 - Burraki Desert", "M2 - \211\266c\247\261\244\265 \200\266ppa\241\237"},
++		{"M2 - Dvorak Caves", "M2 - \211e\256ep\261 \202\230opa\241a"},
++		{"M2 - Metankora Highlands", "M2 - Ha\232op\262e Me\247a\244\241opa"},
++		{"M2 - Mt. Imdunt", "M2 - \201opa \206\243\233\266\244\247"},
++		{"M2 - Rayvord Tundra", "M2 - T\266\244\233pa Pe\240\230op\233"},
++		{"M2 - Rhias Forest", "M2 - \210ec P\237ac"},
++		{"M2 - Slodran Wilderness", "M2 - \201\242\266\255\262 C\242o\233pa\244"},
++		{"M2 - Vesod Plains", "M2 - Pa\230\244\237\244\261 Beco\233"},
++		{"M2 - Yskely Mountains", "M2 - \201op\261 \206c\241e\242\237"},
++		{"M2 - Zekarra Lowlands", "M2 - H\237\236\237\244\261 \205e\241app\261"},
++		{"M3 - Ketanot Hills", "M3 - Xo\242\243\261 Ke\247a\244o\247"},
++		{"M3 - Fredeleig Plains", "M3 - Pa\230\244\237\244\261 \212pe\233e\242e\240\232"},
++		{"M3 - Burraki Desert", "M3 - \211\266c\247\261\244\265 \200\266ppa\241\237"},
++		{"M3 - Dvorak Caves", "M3 - \211e\256ep\261 \202\230opa\241a"},
++		{"M3 - Metankora Highlands", "M3 - Ha\232op\262e Me\247a\244\241opa"},
++		{"M3 - Mt. Imdunt", "M3 - \201opa \206\243\233\266\244\247"},
++		{"M3 - Rayvord Tundra", "M3 - T\266\244\233pa Pe\240\230op\233"},
++		{"M3 - Rhias Forest", "M3 - \210ec P\237ac"},
++		{"M3 - Slodran Wilderness", "M3 - \201\242\266\255\262 C\242o\233pa\244"},
++		{"M3 - Vesod Plains", "M3 - Pa\230\244\237\244\261 Beco\233"},
++		{"M3 - Yskely Mountains", "M3 - \201op\261 \206c\241e\242\237"},
++		{"M3 - Zekarra Lowlands", "M3 - H\237\236\237\244\261 \205e\241app\261"}};
++		static const std::unordered_map<std::string, std::string> menuWords = {
++		{"back to scenario menu", "\302 \315\305\316\337 \322\327\305\316\300\321\311\305\302"},
++		{"back to conquest menu", "\302 \315\305\316\337 \310\300\302\317\305\302\300\316\311\340"},
++		{"back to main menu", "\302 \303\314\300\302\316\317\305 \315\305\316\337"},
++		{"save or load game", "\322\317\326\321\300\316\305\316\311\340"}};
++		static const char* const fragments[][2] = {
++		{"Difficulty: ", "C\242o\235\244oc\247\262: "},
++		{"Game Length: ", "\202\242\237\244a \237\232p\261: "},
++		{" starting brains", " \243o\236\232o\230 \244a c\247ap\247e"},
++		{" brains", " \243o\236\232o\230"},
++		{"Game Size: ", "Pa\236\243ep \237\232p\261: "},
++		{" sites", " \266\254ac\247\241o\230"},
++		{"Starting Gold: ", "\205o\242o\247o \244a c\247ap\247e: "},
++		{"Mouse Sensitivity: ", "\214\266\230c\247\230\237\247e\242\262\244oc\247\262 \243\261\255\237: "},
++		{"Stick Deadzone: ", "Mep\247\230a\265 \236o\244a c\247\237\241a: "},
++		{" meters", " \243"},
++		{"Up to ", "\202o "},
++		{" seconds left.", " c oc\247a\242oc\262."},
++		{" seconds left", " c oc\247a\242oc\262"},
++		{"1 second left!", "Oc\247a\242ac\262 1 ce\241\266\244\233a!"},
++		{" enemies left!", " \230pa\232o\230 oc\247a\242oc\262!"},
++		{"1 enemy left!", "Oc\247a\242c\265 1 \230pa\232!"},
++		{"Survive wave ", "\211epe\235\237\230\237 \230o\242\244\266 "},
++		{" defeated!", " o\247\227\237\247a!"},
++		{"Survive for ", "\211po\233ep\235\237c\262 "},
++		{"Survive wave", "\211epe\235\237\230\237 \230o\242\244\266"},
++		{"The next wave arrive in ", "C\242e\233\266\264\256a\265 \230o\242\244a \254epe\236 "},
++		{" seconds. Press [Space] to enter edit mode.", " c. [Space] - pe\235\237\243 c\247po\240\241\237."},
++		{" oz of gold left", " oz \236o\242o\247a oc\247a\242oc\262"},
++		{"Dig up ", "B\261\241o\245a\240 "},
++		{" oz of gold!", " oz \236o\242o\247a!"},
++		{"Keep the rocket alive for ", "\205a\256\237\256a\240 pa\241e\247\266 e\256e "},
++		{"Enemy assault budget: ", "\200\264\233\235e\247 \255\247\266p\243a \230pa\232a: "},
++		{"Round Budget: ", "\200\264\233\235e\247 pa\266\244\233a: "},
++		{"Hold for ", "\202ep\235\237c\262 "},
++		{"Kill before ", "\226\227e\240 \236a "},
++		{" seconds are up!", " ce\241\266\244\233!"},
++		{" seconds!", " ce\241\266\244\233!"},
++		{"Cost: ", "\213e\244a: "},
++		{"Step ", "\215a\232 "},
++		{" oz left to Scan!", " oz \233\242\265 c\241a\244\237po\230a\244\237\265!"},
++		{"Scan Site (", "Pa\236\230e\233a\247\262 ("},
++		{"Team ", "Ko\243a\244\233a "},
++		{" Name:", " \244a\236\230a\244\237e:"},
++		{"Wave ", "Bo\242\244a "},
++		{"'s Turn", ": xo\233"},
++		{" WINS!", " \211O\200E\204\202AET!"},
++		{" WIN!", " \211O\200E\202\206\210\206!"}};
++		static const char* const actions[] = {"\211o\233o\227pa\247\262 ", "\200poc\237\247\262 "};
++
++		auto found = words.find(text);
++		if (found != words.end()) {
++			return found->second;
++		}
++		std::string lower = text;
++		std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
++		auto menuFound = menuWords.find(lower);
++		if (menuFound != menuWords.end()) {
++			return menuFound->second;
++		}
++		for (const char* action: actions) {
++			const std::string prefix = action;
++			if (text.compare(0, prefix.size(), prefix) == 0) {
++				auto name = words.find(text.substr(prefix.size()));
++				if (name != words.end()) {
++					return prefix + name->second;
++				}
++			}
++		}
++		std::string result = text;
++		for (const auto& fragment: fragments) {
++			const std::string from = fragment[0];
++			const std::string to = fragment[1];
++			for (size_t at = result.find(from); at != std::string::npos; at = result.find(from, at + to.size())) {
++				result.replace(at, from.size(), to);
++			}
++		}
++		return result;
++	}
++} // namespace RTE
 diff --git a/Source/Menus/BuyMenuGUI.cpp b/Source/Menus/BuyMenuGUI.cpp
-index eb9c58a2..3f7cb6c3 100644
+index eb9c58a2..98afd034 100644
 --- a/Source/Menus/BuyMenuGUI.cpp
 +++ b/Source/Menus/BuyMenuGUI.cpp
 @@ -1185,7 +1185,7 @@ void BuyMenuGUI::Update() {
@@ -532,7 +1205,7 @@ index eb9c58a2..3f7cb6c3 100644
  					description += "\nNO CARGO SPACE!";
  				} else if (craftMaxMass > 0) {
 -					description += "\nMax Mass: " + RoundFloatToPrecision(craftMaxMass, craftMaxMass < 50.0F ? 1 : 0, 3) + " kg";
-+					description += "\nBec \243a\241c: " + RoundFloatToPrecision(craftMaxMass, craftMaxMass < 50.0F ? 1 : 0, 3) + " kg";
++					description += "\nMa\241c. \243acca: " + RoundFloatToPrecision(craftMaxMass, craftMaxMass < 50.0F ? 1 : 0, 3) + " kg";
  				}
  				if (craftMaxPassengers >= 0 && craftMaxMass != 0) {
  					description += (craftMaxPassengers == 0) ? "\nNO PASSENGER SPACE!" : "\nMax Passengers: " + std::to_string(craftMaxPassengers);
@@ -541,7 +1214,7 @@ index eb9c58a2..3f7cb6c3 100644
  				const Actor* itemAsActor = dynamic_cast<const Actor*>(currentItem);
  				if (itemAsActor) {
 -					description += "\nMass: " + (itemAsActor->GetMass() < 0.1F ? "<0.1 kg" : RoundFloatToPrecision(itemAsActor->GetMass(), itemAsActor->GetMass() < 50.0F ? 1 : 0, 3) + " kg");
-+					description += "\nBec: " + (itemAsActor->GetMass() < 0.1F ? "<0.1 kg" : RoundFloatToPrecision(itemAsActor->GetMass(), itemAsActor->GetMass() < 50.0F ? 1 : 0, 3) + " kg");
++					description += "\nMacca: " + (itemAsActor->GetMass() < 0.1F ? "<0.1 kg" : RoundFloatToPrecision(itemAsActor->GetMass(), itemAsActor->GetMass() < 50.0F ? 1 : 0, 3) + " kg");
  					int passengerSlotsTaken = itemAsActor->GetPassengerSlots();
  					if (passengerSlotsTaken > 1) {
  						description += "\nPassenger Slots: " + std::to_string(passengerSlotsTaken);
@@ -550,7 +1223,7 @@ index eb9c58a2..3f7cb6c3 100644
  							}
  						}
 -						description += "\nMass: " + (itemAsMO->GetMass() + extraMass < 0.1F ? "<0.1 kg" : RoundFloatToPrecision(itemAsMO->GetMass() + extraMass, itemAsMO->GetMass() + extraMass < 50.0F ? 1 : 0, 3) + " kg");
-+						description += "\nBec: " + (itemAsMO->GetMass() + extraMass < 0.1F ? "<0.1 kg" : RoundFloatToPrecision(itemAsMO->GetMass() + extraMass, itemAsMO->GetMass() + extraMass < 50.0F ? 1 : 0, 3) + " kg");
++						description += "\nMacca: " + (itemAsMO->GetMass() + extraMass < 0.1F ? "<0.1 kg" : RoundFloatToPrecision(itemAsMO->GetMass() + extraMass, itemAsMO->GetMass() + extraMass < 50.0F ? 1 : 0, 3) + " kg");
  					}
  				}
  			}
@@ -559,7 +1232,7 @@ index eb9c58a2..3f7cb6c3 100644
  			const Actor* itemAsActor = dynamic_cast<const Actor*>(currentItem);
  			if (itemAsActor) {
 -				description += "\nMass: " + (itemAsActor->GetMass() < 0.1F ? "<0.1 kg" : RoundFloatToPrecision(itemAsActor->GetMass(), itemAsActor->GetMass() < 50.0F ? 1 : 0, 3) + " kg");
-+				description += "\nBec: " + (itemAsActor->GetMass() < 0.1F ? "<0.1 kg" : RoundFloatToPrecision(itemAsActor->GetMass(), itemAsActor->GetMass() < 50.0F ? 1 : 0, 3) + " kg");
++				description += "\nMacca: " + (itemAsActor->GetMass() < 0.1F ? "<0.1 kg" : RoundFloatToPrecision(itemAsActor->GetMass(), itemAsActor->GetMass() < 50.0F ? 1 : 0, 3) + " kg");
  
  				int passengerSlotsTaken = itemAsActor->GetPassengerSlots();
  				if (passengerSlotsTaken > 1) {
@@ -568,7 +1241,7 @@ index eb9c58a2..3f7cb6c3 100644
  				const MovableObject* itemAsMO = dynamic_cast<const MovableObject*>(currentItem);
  				if (itemAsMO) {
 -					description += "\nMass: " + (itemAsMO->GetMass() < 0.1F ? "<0.1 kg" : RoundFloatToPrecision(itemAsMO->GetMass(), itemAsMO->GetMass() < 50.0F ? 1 : 0, 3) + " kg");
-+					description += "\nBec: " + (itemAsMO->GetMass() < 0.1F ? "<0.1 kg" : RoundFloatToPrecision(itemAsMO->GetMass(), itemAsMO->GetMass() < 50.0F ? 1 : 0, 3) + " kg");
++					description += "\nMacca: " + (itemAsMO->GetMass() < 0.1F ? "<0.1 kg" : RoundFloatToPrecision(itemAsMO->GetMass(), itemAsMO->GetMass() < 50.0F ? 1 : 0, 3) + " kg");
  				}
  			}
  		}
@@ -643,7 +1316,7 @@ index 2754f12c..bcedb168 100644
  	metaNoticeLabel->SetVisible(true);
  
 diff --git a/Source/Menus/MetagameGUI.cpp b/Source/Menus/MetagameGUI.cpp
-index 3cd617d9..17e1e182 100644
+index 3cd617d9..a41391c8 100644
 --- a/Source/Menus/MetagameGUI.cpp
 +++ b/Source/Menus/MetagameGUI.cpp
 @@ -5197,7 +5197,7 @@ void MetagameGUI::UpdateScenesBox(bool sceneChanged) {
@@ -651,12 +1324,12 @@ index 3cd617d9..17e1e182 100644
  		// Write the description, and add the total defense investment in this place so far as a lil stat
  		Vector sceneSizeMeters = m_pSelectedScene->GetDimensions() / c_PPM;
 -		std::string sceneDimensions = "Site Dimensions: " + std::to_string(sceneSizeMeters.GetFloorIntX()) + " x " + std::to_string(sceneSizeMeters.GetFloorIntY()) + " meters";
-+		std::string sceneDimensions = "Pa\236\243ep \241ap\247\261: " + std::to_string(sceneSizeMeters.GetFloorIntX()) + " x " + std::to_string(sceneSizeMeters.GetFloorIntY()) + " meters";
++		std::string sceneDimensions = "Pa\236\243ep\261 \241ap\247\261: " + std::to_string(sceneSizeMeters.GetFloorIntX()) + " x " + std::to_string(sceneSizeMeters.GetFloorIntY()) + " meters";
  		std::string sceneInvestments = "Total base investments here: " + std::to_string(static_cast<int>(m_pSelectedScene->GetTotalInvestment())) + "oz";
  		m_pSceneInfoLabel->SetText(m_pSelectedScene->GetDescription() + "\n\n" + sceneDimensions + "\n\n" + sceneInvestments);
  		// Adjust the height of the text box and container so it fits the text to display
 diff --git a/Source/Menus/ScenarioActivityConfigGUI.cpp b/Source/Menus/ScenarioActivityConfigGUI.cpp
-index 88c0b42f..aaa8a689 100644
+index 88c0b42f..2b0d896a 100644
 --- a/Source/Menus/ScenarioActivityConfigGUI.cpp
 +++ b/Source/Menus/ScenarioActivityConfigGUI.cpp
 @@ -184,7 +184,7 @@ void ScenarioActivityConfigGUI::ResetActivityConfigBox() {
@@ -664,12 +1337,12 @@ index 88c0b42f..aaa8a689 100644
  		} else {
  			teamIcon = dynamic_cast<const Icon*>(g_PresetMan.GetEntityPreset("Icon", "Locked Team"));
 -			m_TeamNameLabels.at(team)->SetText("Unavailable");
-+			m_TeamNameLabels.at(team)->SetText("\205a\241p\261\247o");
++			m_TeamNameLabels.at(team)->SetText("He\233oc\247\266\245\244o");
  		}
  		if (teamIcon) {
  			m_TeamIconBoxes.at(team)->SetDrawImage(new AllegroBitmap(teamIcon->GetBitmaps32()[0]));
 diff --git a/Source/Menus/ScenarioGUI.cpp b/Source/Menus/ScenarioGUI.cpp
-index 59258d3b..6777b60d 100644
+index 59258d3b..b77e8495 100644
 --- a/Source/Menus/ScenarioGUI.cpp
 +++ b/Source/Menus/ScenarioGUI.cpp
 @@ -141,11 +141,11 @@ void ScenarioGUI::SetSelectedActivity(const Activity* newSelectedActivity) {
@@ -692,7 +1365,7 @@ index 59258d3b..6777b60d 100644
  
  		Vector sceneSizeMeters = m_SelectedScene->GetDimensions() / c_PPM;
 -		std::string sceneDimensions = "Site Dimensions: " + std::to_string(sceneSizeMeters.GetFloorIntX()) + " x " + std::to_string(sceneSizeMeters.GetFloorIntY()) + " meters";
-+		std::string sceneDimensions = "Pa\236\243ep \241ap\247\261: " + std::to_string(sceneSizeMeters.GetFloorIntX()) + " x " + std::to_string(sceneSizeMeters.GetFloorIntY()) + " meters";
++		std::string sceneDimensions = "Pa\236\243ep\261 \241ap\247\261: " + std::to_string(sceneSizeMeters.GetFloorIntX()) + " x " + std::to_string(sceneSizeMeters.GetFloorIntY()) + " meters";
  
  		m_SceneDescriptionLabel->SetText(m_SelectedScene->GetDescription() + "\n\n" + sceneDimensions);
  
@@ -706,7 +1379,7 @@ index 59258d3b..6777b60d 100644
  			if (m_DrawDefaultScenePreview && m_ScenePreviewAnimTimer.GetElapsedRealTimeMS() > m_DefaultScenePreview.GetSpriteAnimDuration() / m_DefaultScenePreview.GetFrameCount()) {
  				m_DefaultScenePreview.SetNextFrame();
 diff --git a/Source/Menus/SettingsAudioGUI.cpp b/Source/Menus/SettingsAudioGUI.cpp
-index 588ab01e..a4f52d47 100644
+index 588ab01e..18f68ea5 100644
 --- a/Source/Menus/SettingsAudioGUI.cpp
 +++ b/Source/Menus/SettingsAudioGUI.cpp
 @@ -40,19 +40,19 @@ void SettingsAudioGUI::SetEnabled(bool enable) const {
@@ -714,21 +1387,21 @@ index 588ab01e..a4f52d47 100644
  void SettingsAudioGUI::UpdateMasterVolumeControls() {
  	int masterVolume = static_cast<int>(std::round(g_AudioMan.GetMasterVolume() * 100));
 -	m_MasterVolumeLabel->SetText("Volume: " + std::to_string(masterVolume));
-+	m_MasterVolumeLabel->SetText("\205\230\266\241: " + std::to_string(masterVolume));
++	m_MasterVolumeLabel->SetText("\201po\243\241oc\247\262: " + std::to_string(masterVolume));
  	m_MasterVolumeSlider->SetValue(masterVolume);
  }
  
  void SettingsAudioGUI::UpdateMusicVolumeControls() {
  	int musicVolume = static_cast<int>(std::round(g_AudioMan.GetMusicVolume() * 100));
 -	m_MusicVolumeLabel->SetText("Volume: " + std::to_string(musicVolume));
-+	m_MusicVolumeLabel->SetText("\205\230\266\241: " + std::to_string(musicVolume));
++	m_MusicVolumeLabel->SetText("\201po\243\241oc\247\262: " + std::to_string(musicVolume));
  	m_MusicVolumeSlider->SetValue(musicVolume);
  }
  
  void SettingsAudioGUI::UpdateSoundVolumeControls() {
  	int soundVolume = static_cast<int>(std::round(g_AudioMan.GetSoundsVolume() * 100));
 -	m_SoundVolumeLabel->SetText("Volume: " + std::to_string(soundVolume));
-+	m_SoundVolumeLabel->SetText("\205\230\266\241: " + std::to_string(soundVolume));
++	m_SoundVolumeLabel->SetText("\201po\243\241oc\247\262: " + std::to_string(soundVolume));
  	m_SoundVolumeSlider->SetValue(soundVolume);
  }
  
@@ -1204,7 +1877,7 @@ index 8f675845..35540bc0 100644
  		case 2:
  			m_SceneBackgroundAutoScaleLabel->SetText("Always upscaled");
 diff --git a/Source/Menus/SettingsVideoGUI.cpp b/Source/Menus/SettingsVideoGUI.cpp
-index a67d82f4..d9820ba0 100644
+index a67d82f4..ed500c9a 100644
 --- a/Source/Menus/SettingsVideoGUI.cpp
 +++ b/Source/Menus/SettingsVideoGUI.cpp
 @@ -134,9 +134,9 @@ void SettingsVideoGUI::SetEnabled(bool enable) const {
@@ -1215,7 +1888,7 @@ index a67d82f4..d9820ba0 100644
 +		std::string windowedText = g_WindowMan.IsFullscreen() ? "B o\241\244e" : "Scale To Window";
  		m_ResolutionQuickToggleButtons[ResolutionQuickChangeType::Windowed]->SetText(windowedText);
 -		std::string fullscreenText = g_WindowMan.IsFullscreen() ? "Scale To Fullscreen" : "Fullscreen";
-+		std::string fullscreenText = g_WindowMan.IsFullscreen() ? "Pac\247\265\244\266\247\262 \244a \263\241pa\244" : "Fullscreen";
++		std::string fullscreenText = g_WindowMan.IsFullscreen() ? "Pac\247\265\244\266\247\262 \244a \230ec\262 \263\241pa\244" : "Fullscreen";
  		m_ResolutionQuickToggleButtons[ResolutionQuickChangeType::Fullscreen]->SetText(fullscreenText);
  	}
  }
@@ -1227,7 +1900,7 @@ index a67d82f4..d9820ba0 100644
 +		std::string windowedText = g_WindowMan.IsFullscreen() ? "B o\241\244e" : "Scale To Window";
  		m_ResolutionQuickToggleButtons[ResolutionQuickChangeType::Windowed]->SetText(windowedText);
 -		std::string fullscreenText = g_WindowMan.IsFullscreen() ? "Scale To Fullscreen" : "Fullscreen";
-+		std::string fullscreenText = g_WindowMan.IsFullscreen() ? "Pac\247\265\244\266\247\262 \244a \263\241pa\244" : "Fullscreen";
++		std::string fullscreenText = g_WindowMan.IsFullscreen() ? "Pac\247\265\244\266\247\262 \244a \230ec\262 \263\241pa\244" : "Fullscreen";
  		m_ResolutionQuickToggleButtons[ResolutionQuickChangeType::Fullscreen]->SetText(fullscreenText);
  	}
  }
