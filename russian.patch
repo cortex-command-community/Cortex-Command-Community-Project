@@ -1,0 +1,1371 @@
+diff --git a/Source/Activities/GATutorial.cpp b/Source/Activities/GATutorial.cpp
+index c534db83..822f8379 100644
+--- a/Source/Activities/GATutorial.cpp
++++ b/Source/Activities/GATutorial.cpp
+@@ -80,7 +80,7 @@ int GATutorial::Create() {
+ 	if (GameActivity::Create() < 0)
+ 		return -1;
+ 
+-	m_Description = "A tutorial for learning how to play Cortex Command. A good place to start!";
++	m_Description = "O\227\266\254e\244\237e \237\232pe Cortex Command. O\247\242\237\254\244oe \243ec\247o, \254\247o\227\261 \244a\254a\247\262!";
+ 
+ 	return 0;
+ }
+@@ -382,7 +382,7 @@ void GATutorial::Update() {
+ 			// Check if any player's brain is dead
+ 			if (!g_MovableMan.IsActor(m_Brain[player])) {
+ 				m_Brain[player] = 0;
+-				g_FrameMan.SetScreenText("Your brain has been destroyed!", ScreenOfPlayer(player), 333);
++				g_FrameMan.SetScreenText("T\230o\240 \243o\236\232 \266\244\237\254\247o\235e\244!", ScreenOfPlayer(player), 333);
+ 
+ 				// Now see if all brains are dead of this player's team, and if so, end the game
+ 				if (!g_MovableMan.GetFirstBrainActor(team)) {
+@@ -407,9 +407,9 @@ void GATutorial::Update() {
+ 		else if (!m_GameOverTimer.IsPastSimMS(m_GameOverPeriod)) {
+ 			// TODO: make more appropriate messages here for run out of funds endings
+ 			if (m_Team[player] == m_WinnerTeam)
+-				g_FrameMan.SetScreenText("You destroyed the dummy CPU!\nPress [SPACE] or [START] to continue", ScreenOfPlayer(player));
++				g_FrameMan.SetScreenText("Ma\244e\241e\244\261 pa\236\227\237\247\261!\nHa\235\243\237 [SPACE] \237\242\237 [START]", ScreenOfPlayer(player));
+ 			else
+-				g_FrameMan.SetScreenText("Your brain has been destroyed!", ScreenOfPlayer(player));
++				g_FrameMan.SetScreenText("T\230o\240 \243o\236\232 \266\244\237\254\247o\235e\244!", ScreenOfPlayer(player));
+ 		}
+ 	}
+ 
+@@ -482,10 +482,10 @@ void GATutorial::Update() {
+ 			                        continue;
+ 
+ 			                    if (m_Team[player] == team)
+-			                        g_FrameMan.SetScreenText("Your team can't afford any more transportation!", ScreenOfPlayer(player));
++			                        g_FrameMan.SetScreenText("T\230oe\240 \241o\243a\244\233e \244e \244a \254\247o \236a\241a\236a\247\262 \241opa\227\242\262!", ScreenOfPlayer(player));
+ 			                    else
+ 			                    {
+-			                        g_FrameMan.SetScreenText("Your competition is bankrupt!", ScreenOfPlayer(player));
++			                        g_FrameMan.SetScreenText("\211po\247\237\230\244\237\241 pa\236ope\244!", ScreenOfPlayer(player));
+ 			                        m_WinnerTeam = m_Team[player];
+ 			                    }
+ 			                    m_MessageTimer[player].Reset();
+@@ -633,7 +633,7 @@ void GATutorial::Update() {
+ 		m_MessageTimer[m_TutorialPlayer].Reset();
+ 		// Display the text of the current step
+ 		g_FrameMan.ClearScreenText(ScreenOfPlayer(m_TutorialPlayer));
+-		g_FrameMan.SetScreenText("DEFEND YOUR BRAIN AGAINST THE INCOMING FORCES!", ScreenOfPlayer(m_TutorialPlayer), 500, 8000, true);
++		g_FrameMan.SetScreenText("\205A\216\206T\206 CBO\207 MO\205\201 OT HA\211A\202A\223\216\206X BPA\201OB!", ScreenOfPlayer(m_TutorialPlayer), 500, 8000, true);
+ 		// This will make all the enemy team AI's go into brain hunt mode
+ 		GameActivity::InitAIs();
+ 		DisableAIs(false, Teams::TeamTwo);
+@@ -658,7 +658,7 @@ void GATutorial::Update() {
+ 	if (m_ActivityState == ActivityState::Over && m_WinnerTeam == Teams::TeamOne) {
+ 		if (m_GameOverTimer.IsPastSimMS(m_GameOverPeriod)) {
+ 			g_FrameMan.ClearScreenText(ScreenOfPlayer(m_TutorialPlayer));
+-			g_FrameMan.SetScreenText("Press [SPACE] or [START] to continue!", ScreenOfPlayer(m_TutorialPlayer), 750);
++			g_FrameMan.SetScreenText("\204\243\237 [SPACE] \237\242\237 [START]!", ScreenOfPlayer(m_TutorialPlayer), 750);
+ 		}
+ 
+ 		if (m_GameOverTimer.IsPastSimMS(54000) || g_UInputMan.AnyStartPress()) {
+@@ -766,11 +766,11 @@ void GATutorial::SetupAreas() {
+ 	m_TextOffsets[BRAINCHAMBER].SetXY(m_apCommonScreens[0]->w / 2, m_apCommonScreens[0]->h + 4);
+ 	// Set up the steps
+ 	m_TutAreaSteps[BRAINCHAMBER].clear();
+-	m_TutAreaSteps[BRAINCHAMBER].push_back(TutStep("Welcome to Cortex Command", 4000, "Missions.rte/Objects/Tutorial/CCLogo.png", 2));
+-	m_TutAreaSteps[BRAINCHAMBER].push_back(TutStep("Above is your disembodied brain", 4000, "Missions.rte/Objects/Tutorial/ArrowUp.png", 2));
+-	m_TutAreaSteps[BRAINCHAMBER].push_back(TutStep("With it, you can remotely control other bodies", 4000, "Missions.rte/Objects/Tutorial/BodyZap.png", 2));
+-	m_TutAreaSteps[BRAINCHAMBER].push_back(TutStep("Switch to one now by using [" + MAPNAME(INPUT_PREV) + "] or [" + MAPNAME(INPUT_NEXT) + "]", 4000, "Missions.rte/Objects/Tutorial/BodyZap.png", 2));
+-	m_TutAreaSteps[BRAINCHAMBER].push_back(TutStep("If you haven't set up your controls yet, hit [Esc] and do so", 8000, "Missions.rte/Objects/Tutorial/Joystick.png", 2));
++	m_TutAreaSteps[BRAINCHAMBER].push_back(TutStep("\222\247o \237\232pa Cortex Command", 4000, "Missions.rte/Objects/Tutorial/CCLogo.png", 2));
++	m_TutAreaSteps[BRAINCHAMBER].push_back(TutStep("Ha\230epx\266 \247\230o\240 \243o\236\232 \227e\236 \247e\242a", 4000, "Missions.rte/Objects/Tutorial/ArrowUp.png", 2));
++	m_TutAreaSteps[BRAINCHAMBER].push_back(TutStep("\206\243 \243o\235\244o \266\245pa\230\242\265\247\262 \233p\266\232\237\243\237 \247e\242a\243\237", 4000, "Missions.rte/Objects/Tutorial/BodyZap.png", 2));
++	m_TutAreaSteps[BRAINCHAMBER].push_back(TutStep("\211epe\240\233\237 \230 \247e\242o: [" + MAPNAME(INPUT_PREV) + "] / [" + MAPNAME(INPUT_NEXT) + "]", 4000, "Missions.rte/Objects/Tutorial/BodyZap.png", 2));
++	m_TutAreaSteps[BRAINCHAMBER].push_back(TutStep("Ec\242\237 \266\245pa\230\242e\244\237e \244e \244ac\247poe\244o, \244a\235\243\237 [Esc] \237 \244ac\247po\240", 8000, "Missions.rte/Objects/Tutorial/Joystick.png", 2));
+ 
+ 	// BODYSTORAGE
+ 	// Set up the trigger area
+@@ -783,10 +783,10 @@ void GATutorial::SetupAreas() {
+ 	m_TextOffsets[BODYSTORAGE].SetXY(m_apCommonScreens[0]->w / 2, m_apCommonScreens[0]->h + 4);
+ 	// Set up the steps
+ 	m_TutAreaSteps[BODYSTORAGE].clear();
+-	m_TutAreaSteps[BODYSTORAGE].push_back(TutStep("Here are some dummy bodies for practice", 4000, "Missions.rte/Objects/Tutorial/BodyHop.png", 2));
+-	m_TutAreaSteps[BODYSTORAGE].push_back(TutStep("Quickly switch control between them left and right with [" + MAPNAME(INPUT_PREV) + "] and [" + MAPNAME(INPUT_NEXT) + "]", 6000, "Missions.rte/Objects/Tutorial/BodyZap.png", 2));
+-	m_TutAreaSteps[BODYSTORAGE].push_back(TutStep("Or hold down either [" + MAPNAME(INPUT_PREV) + "] or [" + MAPNAME(INPUT_NEXT) + "] to get a selection cursor", 6000, "Missions.rte/Objects/Tutorial/BodyZap.png", 2));
+-	m_TutAreaSteps[BODYSTORAGE].push_back(TutStep("Switch to the leftmost body and walk it out of the room with [" + MAPNAME(INPUT_L_LEFT) + "]", 8000, "Missions.rte/Objects/Tutorial/ArrowLeft.png", 2));
++	m_TutAreaSteps[BODYSTORAGE].push_back(TutStep("Bo\247 \243a\244e\241e\244\261 \233\242\265 \247pe\244\237po\230\241\237", 4000, "Missions.rte/Objects/Tutorial/BodyHop.png", 2));
++	m_TutAreaSteps[BODYSTORAGE].push_back(TutStep("\200\261c\247po \245epe\241\242\264\254a\240c\265 \243e\235\233\266 \244\237\243\237 \241\244o\245\241a\243\237 [" + MAPNAME(INPUT_PREV) + "] \237 [" + MAPNAME(INPUT_NEXT) + "]", 6000, "Missions.rte/Objects/Tutorial/BodyZap.png", 2));
++	m_TutAreaSteps[BODYSTORAGE].push_back(TutStep("\206\242\237 \266\233ep\235\237\230a\240 [" + MAPNAME(INPUT_PREV) + "] / [" + MAPNAME(INPUT_NEXT) + "] \233\242\265 \241\266pcopa \230\261\227opa", 6000, "Missions.rte/Objects/Tutorial/BodyZap.png", 2));
++	m_TutAreaSteps[BODYSTORAGE].push_back(TutStep("B\261\227ep\237 \242e\230oe \247e\242o \237 \230\261\230e\233\237 e\232o \237\236 \241o\243\244a\247\261 \241\244o\245\241o\240 [" + MAPNAME(INPUT_L_LEFT) + "]", 8000, "Missions.rte/Objects/Tutorial/ArrowLeft.png", 2));
+ 
+ 	// SHAFT
+ 	// Set up the trigger area
+@@ -799,11 +799,11 @@ void GATutorial::SetupAreas() {
+ 	m_TextOffsets[SHAFT].SetXY(m_apCommonScreens[0]->w / 2, m_apCommonScreens[0]->h + 4);
+ 	// Set up the steps
+ 	m_TutAreaSteps[SHAFT].clear();
+-	m_TutAreaSteps[SHAFT].push_back(TutStep("Use [" + JumpName + "] to activate jetpack", 4000, "Missions.rte/Objects/Tutorial/ArrowUp.png", 2));
+-	m_TutAreaSteps[SHAFT].push_back(TutStep("Fire jetpack in bursts for better control", 4000, "Missions.rte/Objects/Tutorial/BodyJetpack.png", 2));
+-	m_TutAreaSteps[SHAFT].push_back(TutStep("Adjust the jet direction by aiming or looking", 4000, "Missions.rte/Objects/Tutorial/BodyJetpack.png", 2));
+-	m_TutAreaSteps[SHAFT].push_back(TutStep("Jump height is affected by the body's total weight", 4000, "Missions.rte/Objects/Tutorial/BodyJetpack.png", 2));
+-	m_TutAreaSteps[SHAFT].push_back(TutStep("So the more you carry, the less you can jump", 8000, "Missions.rte/Objects/Tutorial/BodyJetpack.png", 2));
++	m_TutAreaSteps[SHAFT].push_back(TutStep("Use [" + JumpName + "] \230\241\242\264\254\237\247 pa\244e\252", 4000, "Missions.rte/Objects/Tutorial/ArrowUp.png", 2));
++	m_TutAreaSteps[SHAFT].push_back(TutStep("\204\243\237 pa\244e\252 p\261\230\241a\243\237, \247a\241 \245po\256e", 4000, "Missions.rte/Objects/Tutorial/BodyJetpack.png", 2));
++	m_TutAreaSteps[SHAFT].push_back(TutStep("Ha\245pa\230\242e\244\237e c\247p\266\237 \243e\244\265e\247c\265 \245p\237\252e\242o\243", 4000, "Missions.rte/Objects/Tutorial/BodyJetpack.png", 2));
++	m_TutAreaSteps[SHAFT].push_back(TutStep("B\261co\247a \245p\261\235\241a \236a\230\237c\237\247 o\247 \230eca \247e\242a", 4000, "Missions.rte/Objects/Tutorial/BodyJetpack.png", 2));
++	m_TutAreaSteps[SHAFT].push_back(TutStep("\214e\243 \227o\242\262\255e \244ece\255\262, \247e\243 \244\237\235e \245p\261\235o\241", 8000, "Missions.rte/Objects/Tutorial/BodyJetpack.png", 2));
+ 
+ 	// OBSTACLECOURSE
+ 	// Set up the trigger area
+@@ -816,11 +816,11 @@ void GATutorial::SetupAreas() {
+ 	m_TextOffsets[OBSTACLECOURSE].SetXY(m_apCommonScreens[0]->w / 2, m_apCommonScreens[0]->h + 4);
+ 	// Set up the steps
+ 	m_TutAreaSteps[OBSTACLECOURSE].clear();
+-	m_TutAreaSteps[OBSTACLECOURSE].push_back(TutStep("Obstacle course", 2000, "Missions.rte/Objects/Tutorial/BodyHop.png", 2));
+-	m_TutAreaSteps[OBSTACLECOURSE].push_back(TutStep("Climb obstacles by holding [" + MAPNAME(INPUT_L_RIGHT) + "]", 4000, "Missions.rte/Objects/Tutorial/ArrowRight.png", 2));
+-	m_TutAreaSteps[OBSTACLECOURSE].push_back(TutStep("Even climb ladders by simply moving toward them", 8000, "Missions.rte/Objects/Tutorial/BodyClimb.png", 2));
+-	m_TutAreaSteps[OBSTACLECOURSE].push_back(TutStep("You can also crouch and crawl with [" + CrouchName + "]", 6000, "Missions.rte/Objects/Tutorial/BodyCrawl.png", 2));
+-	m_TutAreaSteps[OBSTACLECOURSE].push_back(TutStep("In tight spaces, you may need to angle your head down to get through", 8000, "Missions.rte/Objects/Tutorial/BodyCrawl.png", 2));
++	m_TutAreaSteps[OBSTACLECOURSE].push_back(TutStep("\211pe\232pa\233\261", 2000, "Missions.rte/Objects/Tutorial/BodyHop.png", 2));
++	m_TutAreaSteps[OBSTACLECOURSE].push_back(TutStep("\210e\236\262, \266\233ep\235\237\230a\265 [" + MAPNAME(INPUT_L_RIGHT) + "]", 4000, "Missions.rte/Objects/Tutorial/ArrowRight.png", 2));
++	m_TutAreaSteps[OBSTACLECOURSE].push_back(TutStep("\211o \242ec\247\244\237\252a\243 \242e\236\262, \245poc\247o \237\233\265 \244a \244\237x", 8000, "Missions.rte/Objects/Tutorial/BodyClimb.png", 2));
++	m_TutAreaSteps[OBSTACLECOURSE].push_back(TutStep("Mo\235\244o \245p\237cec\247\262 \237 \245o\242\236\247\237: [" + CrouchName + "]", 6000, "Missions.rte/Objects/Tutorial/BodyCrawl.png", 2));
++	m_TutAreaSteps[OBSTACLECOURSE].push_back(TutStep("B \247ec\244o\243 \243ec\247e o\245\266c\247\237 \232o\242o\230\266 \230\244\237\236, \254\247o\227\261 \245po\242e\236\247\262", 8000, "Missions.rte/Objects/Tutorial/BodyCrawl.png", 2));
+ 
+ 	// FIRINGRANGE
+ 	// Set up the trigger area
+@@ -833,15 +833,15 @@ void GATutorial::SetupAreas() {
+ 	m_TextOffsets[FIRINGRANGE].SetXY(m_apCommonScreens[0]->w / 2, m_apCommonScreens[0]->h + 4);
+ 	// Set up the steps
+ 	m_TutAreaSteps[FIRINGRANGE].clear();
+-	m_TutAreaSteps[FIRINGRANGE].push_back(TutStep("Firing range", 2000, "Missions.rte/Objects/Tutorial/FireTarget.png", 1));
+-	m_TutAreaSteps[FIRINGRANGE].push_back(TutStep("Pick up the weapon by first standing over it", 4000, "Missions.rte/Objects/Tutorial/ArrowRight.png", 2));
+-	m_TutAreaSteps[FIRINGRANGE].push_back(TutStep("And then hold down [" + PieName + "]", 4000, "Missions.rte/Objects/Tutorial/MenuPickUp.png", 1, 500));
+-	m_TutAreaSteps[FIRINGRANGE].push_back(TutStep("Point up to 'Pick Up'", 4000, "Missions.rte/Objects/Tutorial/MenuPickUp.png", 2, 500));
+-	m_TutAreaSteps[FIRINGRANGE].push_back(TutStep("Release [" + PieName + "] to complete the command", 4000, "Missions.rte/Objects/Tutorial/MenuPickUp.png", 1));
+-	m_TutAreaSteps[FIRINGRANGE].push_back(TutStep("If you aim continuously toward your target", 4000, "Missions.rte/Objects/Tutorial/BodyAim.png", 3));
+-	m_TutAreaSteps[FIRINGRANGE].push_back(TutStep("It improves your accuracy and view distance", 4000, "Missions.rte/Objects/Tutorial/BodyAim.png", 3));
+-	m_TutAreaSteps[FIRINGRANGE].push_back(TutStep("Use [" + FireName + "] to Fire!", 4000, "Missions.rte/Objects/Tutorial/BodyFire.png", 2));
+-	m_TutAreaSteps[FIRINGRANGE].push_back(TutStep("Reload manually with [" + PieName + "] + up", 8000, "Missions.rte/Objects/Tutorial/BodyFire.png", 2));
++	m_TutAreaSteps[FIRINGRANGE].push_back(TutStep("C\247pe\242\262\227\237\256e", 2000, "Missions.rte/Objects/Tutorial/FireTarget.png", 1));
++	m_TutAreaSteps[FIRINGRANGE].push_back(TutStep("Bc\247a\244\262 \244a\233 op\266\235\237e\243, \254\247o\227\261 \230\236\265\247\262", 4000, "Missions.rte/Objects/Tutorial/ArrowRight.png", 2));
++	m_TutAreaSteps[FIRINGRANGE].push_back(TutStep("\211o\247o\243 \233ep\235\237 [" + PieName + "]", 4000, "Missions.rte/Objects/Tutorial/MenuPickUp.png", 1, 500));
++	m_TutAreaSteps[FIRINGRANGE].push_back(TutStep("Ha\230e\233\237 \230\230epx: \230\236\265\247\262", 4000, "Missions.rte/Objects/Tutorial/MenuPickUp.png", 2, 500));
++	m_TutAreaSteps[FIRINGRANGE].push_back(TutStep("O\247\245\266c\247\237 [" + PieName + "], \237 \241o\243a\244\233a \232o\247o\230a", 4000, "Missions.rte/Objects/Tutorial/MenuPickUp.png", 1));
++	m_TutAreaSteps[FIRINGRANGE].push_back(TutStep("Ec\242\237 \233o\242\232o \252e\242\237\247\262c\265 \230 \243\237\255e\244\262", 4000, "Missions.rte/Objects/Tutorial/BodyAim.png", 3));
++	m_TutAreaSteps[FIRINGRANGE].push_back(TutStep("pac\247\266\247 \247o\254\244oc\247\262 \237 \233a\242\262\244oc\247\262 o\227\236opa", 4000, "Missions.rte/Objects/Tutorial/BodyAim.png", 3));
++	m_TutAreaSteps[FIRINGRANGE].push_back(TutStep("Use [" + FireName + "] - O\232o\244\262!", 4000, "Missions.rte/Objects/Tutorial/BodyFire.png", 2));
++	m_TutAreaSteps[FIRINGRANGE].push_back(TutStep("\211epe\236ap\265\233\241a: [" + PieName + "]+\230epx", 8000, "Missions.rte/Objects/Tutorial/BodyFire.png", 2));
+ 
+ 	// ROOFTOP
+ 	// Set up the trigger area
+@@ -854,18 +854,18 @@ void GATutorial::SetupAreas() {
+ 	m_TextOffsets[ROOFTOP].SetXY(m_apCommonScreens[0]->w / 2, -16);
+ 	// Set up the steps
+ 	m_TutAreaSteps[ROOFTOP].clear();
+-	m_TutAreaSteps[ROOFTOP].push_back(TutStep("Pick up the digging tool", 4000, "Missions.rte/Objects/Tutorial/MenuPickUp.png", 2, 500));
+-	m_TutAreaSteps[ROOFTOP].push_back(TutStep("Use it on the dirt here", 8000, "Missions.rte/Objects/Tutorial/DigPile.png", 2, 750));
+-	m_TutAreaSteps[ROOFTOP].push_back(TutStep("If you dig up gold, it is added to your team's funds", 4000, "Missions.rte/Objects/Tutorial/Funds.png", 2, 250));
+-	m_TutAreaSteps[ROOFTOP].push_back(TutStep("Funds can be spent in the Buy Menu", 4000, "Missions.rte/Objects/Tutorial/Funds.png", 1, 333));
+-	m_TutAreaSteps[ROOFTOP].push_back(TutStep("Which is opened through the Command Menu", 4000, "Missions.rte/Objects/Tutorial/MenuBuyMenu.png", 1, 500));
+-	m_TutAreaSteps[ROOFTOP].push_back(TutStep("Hold [" + PieName + "] and point up and left to 'Buy Menu'", 6000, "Missions.rte/Objects/Tutorial/MenuBuyMenu.png", 2, 500));
+-	m_TutAreaSteps[ROOFTOP].push_back(TutStep("The Buy Menu works like a shopping cart", 6000, "Missions.rte/Objects/Tutorial/BuyMenuCargo.png", 1, 500));
+-	m_TutAreaSteps[ROOFTOP].push_back(TutStep("Add to the Cargo list the items you want delivered", 6000, "Missions.rte/Objects/Tutorial/BuyMenuCargo.png", 2, 500));
+-	m_TutAreaSteps[ROOFTOP].push_back(TutStep("Then use the BUY button, or click outside the menu", 4000, "Missions.rte/Objects/Tutorial/BuyMenuBuy.png", 2, 500));
+-	m_TutAreaSteps[ROOFTOP].push_back(TutStep("Finally select a flat area where you want the goods delivered", 8000, "Missions.rte/Objects/Tutorial/BuyMenuBuy.png", 1, 500));
+-	m_TutAreaSteps[ROOFTOP].push_back(TutStep("Next, you can go explore to the west to try flying and climbing in the wild", 6000, "Missions.rte/Objects/Tutorial/ArrowLeft.png", 2));
+-	m_TutAreaSteps[ROOFTOP].push_back(TutStep("Or, go to the east to learn about squads!", 8000, "Missions.rte/Objects/Tutorial/ArrowRight.png", 2));
++	m_TutAreaSteps[ROOFTOP].push_back(TutStep("Bo\236\262\243\237 \241o\245a\242\241\266", 4000, "Missions.rte/Objects/Tutorial/MenuPickUp.png", 2, 500));
++	m_TutAreaSteps[ROOFTOP].push_back(TutStep("Ko\245a\240 \230o\247 \263\247\266 \236e\243\242\264", 8000, "Missions.rte/Objects/Tutorial/DigPile.png", 2, 750));
++	m_TutAreaSteps[ROOFTOP].push_back(TutStep("B\261\241o\245a\244\244oe \236o\242o\247o \237\233e\247 \230 \233e\244\262\232\237 \247\230oe\240 \241o\243a\244\233\261", 4000, "Missions.rte/Objects/Tutorial/Funds.png", 2, 250));
++	m_TutAreaSteps[ROOFTOP].push_back(TutStep("Tpa\247\262 \233e\244\262\232\237 \230 \243e\244\264 \245o\241\266\245o\241", 4000, "Missions.rte/Objects/Tutorial/Funds.png", 1, 333));
++	m_TutAreaSteps[ROOFTOP].push_back(TutStep("O\244o o\247\241p\261\230ae\247c\265 \254epe\236 \243e\244\264 \241o\243a\244\233", 4000, "Missions.rte/Objects/Tutorial/MenuBuyMenu.png", 1, 500));
++	m_TutAreaSteps[ROOFTOP].push_back(TutStep("\204\243\237 [" + PieName + "] \237 \244a\230e\233\237 \230\230epx-\230\242e\230o: \245o\241\266\245\241\237", 6000, "Missions.rte/Objects/Tutorial/MenuBuyMenu.png", 2, 500));
++	m_TutAreaSteps[ROOFTOP].push_back(TutStep("Me\244\264 \245o\241\266\245o\241 pa\227o\247ae\247 \241a\241 \241op\236\237\244a", 6000, "Missions.rte/Objects/Tutorial/BuyMenuCargo.png", 1, 500));
++	m_TutAreaSteps[ROOFTOP].push_back(TutStep("\202o\227a\230\262 \230 c\245\237co\241 \232p\266\236a \230ce, \254\247o \244\266\235\244o \233oc\247a\230\237\247\262", 6000, "Missions.rte/Objects/Tutorial/BuyMenuCargo.png", 2, 500));
++	m_TutAreaSteps[ROOFTOP].push_back(TutStep("\211o\247o\243 \244a\235\243\237 K\226\211\206T\221 \237\242\237 \256e\242\241\244\237 \243\237\243o \243e\244\264", 4000, "Missions.rte/Objects/Tutorial/BuyMenuBuy.png", 2, 500));
++	m_TutAreaSteps[ROOFTOP].push_back(TutStep("Ha\241o\244e\252 \230\261\227ep\237 po\230\244oe \243ec\247o, \241\266\233a \233oc\247a\230\237\247\262 \232p\266\236", 8000, "Missions.rte/Objects/Tutorial/BuyMenuBuy.png", 1, 500));
++	m_TutAreaSteps[ROOFTOP].push_back(TutStep("Te\245ep\262 \237\233\237 \244a \236a\245a\233 \237 \245o\245po\227\266\240 \245o\242e\247\261 \237 \242a\236a\244\262e \244a \245p\237po\233e", 6000, "Missions.rte/Objects/Tutorial/ArrowLeft.png", 2));
++	m_TutAreaSteps[ROOFTOP].push_back(TutStep("\206\242\237 \244a \230oc\247o\241: \247a\243 \245po o\247p\265\233\261!", 8000, "Missions.rte/Objects/Tutorial/ArrowRight.png", 2));
+ 
+ 	// ROOFEAST
+ 	// Set up the trigger area
+@@ -878,12 +878,12 @@ void GATutorial::SetupAreas() {
+ 	m_TextOffsets[ROOFEAST].SetXY(m_apCommonScreens[0]->w / 2, -16);
+ 	// Set up the steps
+ 	m_TutAreaSteps[ROOFEAST].clear();
+-	m_TutAreaSteps[ROOFEAST].push_back(TutStep("Hold [" + PieName + "] and point down and right to 'Form Squad'", 4000, "Missions.rte/Objects/Tutorial/MenuTeam.png", 2, 500));
+-	m_TutAreaSteps[ROOFEAST].push_back(TutStep("Adjust selection circle to select nearby bodies", 4000, "Missions.rte/Objects/Tutorial/TeamSelect.png", 4, 500));
+-	m_TutAreaSteps[ROOFEAST].push_back(TutStep("All selected units will follow you, and engage on their own", 4000, "Missions.rte/Objects/Tutorial/TeamFollow.png", 2, 500));
+-	m_TutAreaSteps[ROOFEAST].push_back(TutStep("Units with similar weapons will fire in unison with the leader", 4000, "Missions.rte/Objects/Tutorial/TeamFollow.png", 2, 500));
+-	m_TutAreaSteps[ROOFEAST].push_back(TutStep("Hold [" + PieName + "] and point down and right again to disband squad", 4000, "Missions.rte/Objects/Tutorial/MenuTeam.png", 2, 500));
+-	m_TutAreaSteps[ROOFEAST].push_back(TutStep("Next, you can head east for a TRIAL BATTLE!", 8000, "Missions.rte/Objects/Tutorial/ArrowRight.png", 2));
++	m_TutAreaSteps[ROOFEAST].push_back(TutStep("\204\243\237 [" + PieName + "] \237 \244a\230e\233\237 \230\244\237\236-\230\245pa\230o: o\247p\265\233", 4000, "Missions.rte/Objects/Tutorial/MenuTeam.png", 2, 500));
++	m_TutAreaSteps[ROOFEAST].push_back(TutStep("Pac\247\265\244\237 \241p\266\232, \254\247o\227\261 \230\261\227pa\247\262 \247e\242a p\265\233o\243", 4000, "Missions.rte/Objects/Tutorial/TeamSelect.png", 4, 500));
++	m_TutAreaSteps[ROOFEAST].push_back(TutStep("B\261\227pa\244\244\261e \227o\240\252\261 \237\233\266\247 \236a \247o\227o\240 \237 ca\243\237 \230o\264\264\247", 4000, "Missions.rte/Objects/Tutorial/TeamFollow.png", 2, 500));
++	m_TutAreaSteps[ROOFEAST].push_back(TutStep("\200o\240\252\261 c \247a\241\237\243 \235e op\266\235\237e\243 c\247pe\242\265\264\247 \230\243ec\247e c \242\237\233epo\243", 4000, "Missions.rte/Objects/Tutorial/TeamFollow.png", 2, 500));
++	m_TutAreaSteps[ROOFEAST].push_back(TutStep("\204\243\237 [" + PieName + "] \237 c\244o\230a \230\244\237\236-\230\245pa\230o: pac\245\266c\247\237\247\262", 4000, "Missions.rte/Objects/Tutorial/MenuTeam.png", 2, 500));
++	m_TutAreaSteps[ROOFEAST].push_back(TutStep("\202a\242\262\255e \244a \230oc\247o\241: \211PO\200H\220\207 \200O\207!", 8000, "Missions.rte/Objects/Tutorial/ArrowRight.png", 2));
+ 
+ 	m_AreaTimer.Reset();
+ 	m_StepTimer.Reset();
+diff --git a/Source/Activities/GameActivity.cpp b/Source/Activities/GameActivity.cpp
+index cded08a7..478964b4 100644
+--- a/Source/Activities/GameActivity.cpp
++++ b/Source/Activities/GameActivity.cpp
+@@ -1228,7 +1228,7 @@ void GameActivity::Update() {
+ 
+ 		else if (m_ViewState[player] == ViewState::ActorSelect) {
+ 			// Continuously display message
+-			g_FrameMan.SetScreenText("Select a body to switch control to...", ScreenOfPlayer(player));
++			g_FrameMan.SetScreenText("B\261\227ep\237 \247e\242o \233\242\265 \245epe\241\242\264\254e\244\237\265...", ScreenOfPlayer(player));
+ 			// Get cursor input
+ 			m_PlayerController[player].RelativeCursorMovement(m_ActorCursor[player]);
+ 
+@@ -1458,7 +1458,7 @@ void GameActivity::Update() {
+ 		// Selecting LZ, a place for the craft to land
+ 
+ 		else if (m_ViewState[player] == ViewState::LandingZoneSelect) {
+-			g_FrameMan.SetScreenText("Choose your landing zone... Hold UP or DOWN to place multiple orders", ScreenOfPlayer(player));
++			g_FrameMan.SetScreenText("B\261\227ep\237 \243ec\247o \245oca\233\241\237... \202ep\235\237 BBEPX/BH\206\205 \233\242\265 \244ec\241o\242\262\241\237x \236a\241a\236o\230", ScreenOfPlayer(player));
+ 
+ 			// Save the x pos so we can see which direction the user is moving it
+ 			float prevLZX = m_LandingZone[player].m_X;
+@@ -1728,7 +1728,7 @@ void GameActivity::Update() {
+ 			if (g_FrameMan.IsInMultiplayerMode())
+ 				g_FrameMan.SetScreenText("All players must press and hold [BACKSPACE] to continue!", ScreenOfPlayer(player), 750);
+ 			else
+-				g_FrameMan.SetScreenText("Press [SPACE] or [START] to continue!", ScreenOfPlayer(player), 750);
++				g_FrameMan.SetScreenText("\204\243\237 [SPACE] \237\242\237 [START]!", ScreenOfPlayer(player), 750);
+ 
+ 			// Actually end on space
+ 			if (m_GameOverTimer.IsPastSimMS(55000) || g_UInputMan.AnyStartPress()) {
+@@ -1903,9 +1903,9 @@ void GameActivity::DrawGUI(BITMAP* pTargetBitmap, const Vector& targetPos, int w
+ 			draw_sprite(pTargetBitmap, m_aLZCursor[cursor][frame], landZone.m_X - halfWidth, landZone.m_Y - 48);
+ 			draw_sprite_h_flip(pTargetBitmap, m_aLZCursor[cursor][frame], landZone.m_X + halfWidth - m_aLZCursor[cursor][frame]->w, landZone.m_Y - 48);
+ 			// Text
+-			pSmallFont->DrawAligned(&pBitmapInt, landZone.m_X, landZone.m_Y - 42, m_AIReturnCraft[player] ? "Deliver here" : "Travel here", GUIFont::Centre);
+-			pSmallFont->DrawAligned(&pBitmapInt, landZone.m_X, landZone.m_Y - 36, "and then", GUIFont::Centre);
+-			pLargeFont->DrawAligned(&pBitmapInt, landZone.m_X, landZone.m_Y - 30, m_AIReturnCraft[player] ? "RETURN" : "STAY", GUIFont::Centre);
++			pSmallFont->DrawAligned(&pBitmapInt, landZone.m_X, landZone.m_Y - 42, m_AIReturnCraft[player] ? "\202oc\247a\230\241a" : "\210e\247\237 c\264\233a", GUIFont::Centre);
++			pSmallFont->DrawAligned(&pBitmapInt, landZone.m_X, landZone.m_Y - 36, "a \245o\247o\243", GUIFont::Centre);
++			pLargeFont->DrawAligned(&pBitmapInt, landZone.m_X, landZone.m_Y - 30, m_AIReturnCraft[player] ? "HA\205A\202" : "\204\202\206", GUIFont::Centre);
+ 			// Draw wrap around the world if necessary, and only if this is being drawn directly to a scenewide target bitmap
+ 			if (targetPos.IsZero() && (landZone.m_X < halfWidth || landZone.m_X > g_SceneMan.GetSceneWidth() - halfWidth)) {
+ 				// Wrap shit around and draw dupe on the other side
+@@ -1914,9 +1914,9 @@ void GameActivity::DrawGUI(BITMAP* pTargetBitmap, const Vector& targetPos, int w
+ 				draw_sprite(pTargetBitmap, m_aLZCursor[cursor][frame], wrappedX - halfWidth, landZone.m_Y - 48);
+ 				draw_sprite_h_flip(pTargetBitmap, m_aLZCursor[cursor][frame], wrappedX + halfWidth - m_aLZCursor[cursor][frame]->w, landZone.m_Y - 48);
+ 				// Text
+-				pSmallFont->DrawAligned(&pBitmapInt, wrappedX, landZone.m_Y - 42, m_AIReturnCraft[player] ? "Deliver here" : "Travel here", GUIFont::Centre);
+-				pSmallFont->DrawAligned(&pBitmapInt, wrappedX, landZone.m_Y - 36, "and then", GUIFont::Centre);
+-				pLargeFont->DrawAligned(&pBitmapInt, wrappedX, landZone.m_Y - 30, m_AIReturnCraft[player] ? "RETURN" : "STAY", GUIFont::Centre);
++				pSmallFont->DrawAligned(&pBitmapInt, wrappedX, landZone.m_Y - 42, m_AIReturnCraft[player] ? "\202oc\247a\230\241a" : "\210e\247\237 c\264\233a", GUIFont::Centre);
++				pSmallFont->DrawAligned(&pBitmapInt, wrappedX, landZone.m_Y - 36, "a \245o\247o\243", GUIFont::Centre);
++				pLargeFont->DrawAligned(&pBitmapInt, wrappedX, landZone.m_Y - 30, m_AIReturnCraft[player] ? "HA\205A\202" : "\204\202\206", GUIFont::Centre);
+ 			}
+ 		}
+ 	}
+@@ -1944,7 +1944,7 @@ void GameActivity::DrawGUI(BITMAP* pTargetBitmap, const Vector& targetPos, int w
+ 			draw_sprite(pTargetBitmap, m_aLZCursor[cursor][frame], landZone.m_X - halfWidth, landZone.m_Y - 48);
+ 			draw_sprite_h_flip(pTargetBitmap, m_aLZCursor[cursor][frame], landZone.m_X + halfWidth - m_aLZCursor[cursor][frame]->w, landZone.m_Y - 48);
+ 			// Text
+-			pSmallFont->DrawAligned(&pBitmapInt, landZone.m_X, landZone.m_Y - 38, "ETA:", GUIFont::Centre);
++			pSmallFont->DrawAligned(&pBitmapInt, landZone.m_X, landZone.m_Y - 38, "\204\233a\247\262:", GUIFont::Centre);
+ 			if (m_ActivityState == ActivityState::PreGame)
+ 				std::snprintf(str, sizeof(str), "???s");
+ 			else
+@@ -1958,7 +1958,7 @@ void GameActivity::DrawGUI(BITMAP* pTargetBitmap, const Vector& targetPos, int w
+ 				draw_sprite(pTargetBitmap, m_aLZCursor[cursor][frame], wrappedX - halfWidth, landZone.m_Y - 48);
+ 				draw_sprite_h_flip(pTargetBitmap, m_aLZCursor[cursor][frame], wrappedX + halfWidth - m_aLZCursor[cursor][frame]->w, landZone.m_Y - 48);
+ 				// Text
+-				pSmallFont->DrawAligned(&pBitmapInt, wrappedX, landZone.m_Y - 38, "ETA:", GUIFont::Centre);
++				pSmallFont->DrawAligned(&pBitmapInt, wrappedX, landZone.m_Y - 38, "\204\233a\247\262:", GUIFont::Centre);
+ 				pLargeFont->DrawAligned(&pBitmapInt, wrappedX, landZone.m_Y - 32, str, GUIFont::Centre);
+ 			}
+ 		}
+@@ -2057,7 +2057,7 @@ void GameActivity::DrawGUI(BITMAP* pTargetBitmap, const Vector& targetPos, int w
+ 	if (pIcon)
+ 		draw_sprite(pTargetBitmap, pIcon->GetBitmaps8()[0], MAX(2, g_CameraMan.GetScreenOcclusion(which).m_X + 2), 2);
+ 	// Gold
+-	std::snprintf(str, sizeof(str), "%c Funds: %.10g oz", TeamFundsChanged(which) ? -57 : -58, std::floor(GetTeamFunds(m_Team[PoS])));
++	std::snprintf(str, sizeof(str), "%c Ka\236\244a: %.10g oz", TeamFundsChanged(which) ? -57 : -58, std::floor(GetTeamFunds(m_Team[PoS])));
+ 	g_FrameMan.GetLargeFont()->DrawAligned(&pBitmapInt, MAX(16, g_CameraMan.GetScreenOcclusion(which).m_X + 16), yTextPos, str, GUIFont::Left);
+ 	/* Not applicable anymore to the 4-team games
+ 	    // Body losses
+@@ -2254,9 +2254,9 @@ void GameActivity::Draw(BITMAP* pTargetBitmap, const Vector& targetPos) {
+ 			draw_sprite(pTargetBitmap, m_aLZCursor[cursor][frame], landZone.m_X - halfWidth, landZone.m_Y - 48);
+ 			draw_sprite_h_flip(pTargetBitmap, m_aLZCursor[cursor][frame], landZone.m_X + halfWidth - m_aLZCursor[cursor][frame]->w, landZone.m_Y - 48);
+ 			// Text
+-			pSmallFont->DrawAligned(&pBitmapInt, landZone.m_X, landZone.m_Y - 42, m_AIReturnCraft[player] ? "Deliver here" : "Travel here", GUIFont::Centre);
+-			pSmallFont->DrawAligned(&pBitmapInt, landZone.m_X, landZone.m_Y - 36, "and then", GUIFont::Centre);
+-			pLargeFont->DrawAligned(&pBitmapInt, landZone.m_X, landZone.m_Y - 30, m_AIReturnCraft[player] ? "RETURN" : "STAY", GUIFont::Centre);
++			pSmallFont->DrawAligned(&pBitmapInt, landZone.m_X, landZone.m_Y - 42, m_AIReturnCraft[player] ? "\202oc\247a\230\241a" : "\210e\247\237 c\264\233a", GUIFont::Centre);
++			pSmallFont->DrawAligned(&pBitmapInt, landZone.m_X, landZone.m_Y - 36, "a \245o\247o\243", GUIFont::Centre);
++			pLargeFont->DrawAligned(&pBitmapInt, landZone.m_X, landZone.m_Y - 30, m_AIReturnCraft[player] ? "HA\205A\202" : "\204\202\206", GUIFont::Centre);
+ 			// Draw wrap around the world if necessary, and only if this is being drawn directly to a scenewide target bitmap
+ 			if (targetPos.IsZero() && (landZone.m_X < halfWidth || landZone.m_X > g_SceneMan.GetSceneWidth() - halfWidth)) {
+ 				// Wrap shit around and draw dupe on the other side
+@@ -2265,9 +2265,9 @@ void GameActivity::Draw(BITMAP* pTargetBitmap, const Vector& targetPos) {
+ 				draw_sprite(pTargetBitmap, m_aLZCursor[cursor][frame], wrappedX - halfWidth, landZone.m_Y - 48);
+ 				draw_sprite_h_flip(pTargetBitmap, m_aLZCursor[cursor][frame], wrappedX + halfWidth - m_aLZCursor[cursor][frame]->w, landZone.m_Y - 48);
+ 				// Text
+-				pSmallFont->DrawAligned(&pBitmapInt, wrappedX, landZone.m_Y - 42, m_AIReturnCraft[player] ? "Deliver here" : "Travel here", GUIFont::Centre);
+-				pSmallFont->DrawAligned(&pBitmapInt, wrappedX, landZone.m_Y - 36, "and then", GUIFont::Centre);
+-				pLargeFont->DrawAligned(&pBitmapInt, wrappedX, landZone.m_Y - 30, m_AIReturnCraft[player] ? "RETURN" : "STAY", GUIFont::Centre);
++				pSmallFont->DrawAligned(&pBitmapInt, wrappedX, landZone.m_Y - 42, m_AIReturnCraft[player] ? "\202oc\247a\230\241a" : "\210e\247\237 c\264\233a", GUIFont::Centre);
++				pSmallFont->DrawAligned(&pBitmapInt, wrappedX, landZone.m_Y - 36, "a \245o\247o\243", GUIFont::Centre);
++				pLargeFont->DrawAligned(&pBitmapInt, wrappedX, landZone.m_Y - 30, m_AIReturnCraft[player] ? "HA\205A\202" : "\204\202\206", GUIFont::Centre);
+ 			}
+ 		}
+ 	}
+@@ -2284,7 +2284,7 @@ void GameActivity::Draw(BITMAP* pTargetBitmap, const Vector& targetPos) {
+ 			draw_sprite(pTargetBitmap, m_aLZCursor[cursor][frame], landZone.m_X - halfWidth, landZone.m_Y - 48);
+ 			draw_sprite_h_flip(pTargetBitmap, m_aLZCursor[cursor][frame], landZone.m_X + halfWidth - m_aLZCursor[cursor][frame]->w, landZone.m_Y - 48);
+ 			// Text
+-			pSmallFont->DrawAligned(&pBitmapInt, landZone.m_X, landZone.m_Y - 38, "ETA:", GUIFont::Centre);
++			pSmallFont->DrawAligned(&pBitmapInt, landZone.m_X, landZone.m_Y - 38, "\204\233a\247\262:", GUIFont::Centre);
+ 			if (m_ActivityState == ActivityState::PreGame)
+ 				std::snprintf(str, sizeof(str), "???s");
+ 			else
+@@ -2298,7 +2298,7 @@ void GameActivity::Draw(BITMAP* pTargetBitmap, const Vector& targetPos) {
+ 				draw_sprite(pTargetBitmap, m_aLZCursor[cursor][frame], wrappedX - halfWidth, landZone.m_Y - 48);
+ 				draw_sprite_h_flip(pTargetBitmap, m_aLZCursor[cursor][frame], wrappedX + halfWidth - m_aLZCursor[cursor][frame]->w, landZone.m_Y - 48);
+ 				// Text
+-				pSmallFont->DrawAligned(&pBitmapInt, wrappedX, landZone.m_Y - 38, "ETA:", GUIFont::Centre);
++				pSmallFont->DrawAligned(&pBitmapInt, wrappedX, landZone.m_Y - 38, "\204\233a\247\262:", GUIFont::Centre);
+ 				pLargeFont->DrawAligned(&pBitmapInt, wrappedX, landZone.m_Y - 32, str, GUIFont::Centre);
+ 			}
+ 		}
+diff --git a/Source/Activities/MultiplayerServerLobby.cpp b/Source/Activities/MultiplayerServerLobby.cpp
+index cab27590..75a86f33 100644
+--- a/Source/Activities/MultiplayerServerLobby.cpp
++++ b/Source/Activities/MultiplayerServerLobby.cpp
+@@ -614,7 +614,7 @@ void MultiplayerServerLobby::UpdatePlayersBox(bool newActivity) {
+ 				// Disabled/unplayable teams
+ 				else {
+ 					pIcon = dynamic_cast<const Icon*>(g_PresetMan.GetEntityPreset("Icon", "Locked Team"));
+-					m_apTeamNameLabels[team]->SetText("Unavailable");
++					m_apTeamNameLabels[team]->SetText("\205a\241p\261\247o");
+ 				}
+ 
+ 				// Finally set whatever Icon we came up with
+diff --git a/Source/Entities/ACrab.cpp b/Source/Entities/ACrab.cpp
+index ced2e9d2..4ecfae92 100644
+--- a/Source/Entities/ACrab.cpp
++++ b/Source/Entities/ACrab.cpp
+@@ -1422,7 +1422,7 @@ void ACrab::DrawHUD(BITMAP* pTargetBitmap, const Vector& targetPos, int whichScr
+ 					}
+ 					int totalTextWidth = pSmallFont->CalculateWidth(textString);
+ 					if (mountedFirearm->IsReloading()) {
+-						textString += "Reloading";
++						textString += "\205ap\265\235a\264c\262";
+ 						rectfill(pTargetBitmap, drawPos.GetFloorIntX() + 1 + totalTextWidth, drawPos.GetFloorIntY() + m_HUDStack + 13, drawPos.GetFloorIntX() + 29 + totalTextWidth, drawPos.GetFloorIntY() + m_HUDStack + 14, 245);
+ 						rectfill(pTargetBitmap, drawPos.GetFloorIntX() + totalTextWidth, drawPos.GetFloorIntY() + m_HUDStack + 12, drawPos.GetFloorIntX() + static_cast<int>(28.0F * mountedFirearm->GetReloadProgress() + 0.5F) + totalTextWidth, drawPos.GetFloorIntY() + m_HUDStack + 13, 77);
+ 					} else {
+@@ -1514,7 +1514,7 @@ int ACrab::WhilePieMenuOpenListener(const PieMenu* pieMenu) {
+ 	for (PieSlice* pieSlice: GetPieMenu()->GetPieSlices()) {
+ 		if (pieSlice->GetType() == PieSliceType::Reload) {
+ 			if (m_pTurret && m_pTurret->HasMountedDevice()) {
+-				pieSlice->SetDescription("Reload");
++				pieSlice->SetDescription("\211epe\236ap\265\233\241a");
+ 				pieSlice->SetEnabled(!FirearmsAreFull());
+ 			} else {
+ 				pieSlice->SetDescription(m_pTurret ? "No Weapons" : "No Turret");
+diff --git a/Source/Entities/AHuman.cpp b/Source/Entities/AHuman.cpp
+index d0d4cfef..e309addb 100644
+--- a/Source/Entities/AHuman.cpp
++++ b/Source/Entities/AHuman.cpp
+@@ -2635,10 +2635,10 @@ void AHuman::DrawHUD(BITMAP* pTargetBitmap, const Vector& targetPos, int whichSc
+ 				str[0] = -56;
+ 				str[1] = 0;
+ 
+-				std::string fgWeaponString = "EMPTY";
++				std::string fgWeaponString = "\211\226CTO";
+ 				if (fgHeldFirearm) {
+ 					if (fgHeldFirearm->IsReloading()) {
+-						fgWeaponString = "Reloading";
++						fgWeaponString = "\205ap\265\235a\264c\262";
+ 						int barColorIndex = 77;
+ 						if (!fgHeldFirearm->GetSupportAvailable()) {
+ 							float reloadMultiplier = fgHeldFirearm->GetOneHandedReloadTimeMultiplier();
+@@ -2667,7 +2667,7 @@ void AHuman::DrawHUD(BITMAP* pTargetBitmap, const Vector& targetPos, int whichSc
+ 				std::string bgWeaponString;
+ 				if (bgHeldFirearm) {
+ 					if (bgHeldFirearm->IsReloading()) {
+-						bgWeaponString = "Reloading";
++						bgWeaponString = "\205ap\265\235a\264c\262";
+ 						int barColorIndex = 77;
+ 						if (!bgHeldFirearm->GetSupportAvailable()) {
+ 							float reloadMultiplier = bgHeldFirearm->GetOneHandedReloadTimeMultiplier();
+@@ -2702,7 +2702,7 @@ void AHuman::DrawHUD(BITMAP* pTargetBitmap, const Vector& targetPos, int whichSc
+ 			if (m_Controller.IsState(PIE_MENU_ACTIVE) || !m_EquipHUDTimer.IsPastRealMS(700)) {
+ 				HeldDevice* fgEquippedItem = GetEquippedItem();
+ 				HeldDevice* bgEquippedItem = GetEquippedBGItem();
+-				std::string equippedItemsString = (fgEquippedItem ? fgEquippedItem->GetPresetName() : "EMPTY") + (bgEquippedItem ? " | " + bgEquippedItem->GetPresetName() : "");
++				std::string equippedItemsString = (fgEquippedItem ? fgEquippedItem->GetPresetName() : "\211\226CTO") + (bgEquippedItem ? " | " + bgEquippedItem->GetPresetName() : "");
+ 				pSmallFont->DrawAligned(&allegroBitmap, drawPos.GetFloorIntX() + 1, drawPos.GetFloorIntY() + m_HUDStack + 3, equippedItemsString, GUIFont::Centre);
+ 				m_HUDStack -= 9;
+ 			}
+@@ -2791,7 +2791,7 @@ int AHuman::WhilePieMenuOpenListener(const PieMenu* pieMenu) {
+ 				if (pieSlice->GetType() == PieSliceType::Pickup) {
+ 					if (m_pFGArm || (m_pBGArm && m_pItemInReach->IsOneHanded())) {
+ 						pieSlice->SetEnabled(m_Status != INACTIVE);
+-						pieSlice->SetDescription("Pick Up " + m_pItemInReach->GetPresetName());
++						pieSlice->SetDescription("\211o\233o\227pa\247\262 " + m_pItemInReach->GetPresetName());
+ 					} else {
+ 						pieSlice->SetEnabled(false);
+ 						pieSlice->SetDescription("No Arm");
+@@ -2801,44 +2801,44 @@ int AHuman::WhilePieMenuOpenListener(const PieMenu* pieMenu) {
+ 					const HeldDevice* bgHeldDevice = dynamic_cast<const HeldDevice*>(GetEquippedBGItem());
+ 					if (fgHeldDevice || bgHeldDevice) {
+ 						pieSlice->SetEnabled(m_Status != INACTIVE && ((fgHeldDevice && !fgHeldDevice->IsFull()) || (bgHeldDevice && !bgHeldDevice->IsFull())));
+-						pieSlice->SetDescription("Reload");
++						pieSlice->SetDescription("\211epe\236ap\265\233\241a");
+ 					} else {
+ 						pieSlice->SetEnabled(false);
+-						pieSlice->SetDescription(m_pFGArm ? "Not Holding Anything" : "No Arm");
++						pieSlice->SetDescription(m_pFGArm ? "H\237\254e\232o \244e\247 \230 p\266\241ax" : "No Arm");
+ 					}
+ 				}
+ 				break;
+ 			case PieSliceType::NextItem:
+ 				if (!IsInventoryEmpty() && m_pFGArm) {
+ 					pieSlice->SetEnabled(m_Status != INACTIVE);
+-					pieSlice->SetDescription("Next Item");
++					pieSlice->SetDescription("C\242e\233. \245pe\233\243e\247");
+ 				} else {
+ 					pieSlice->SetEnabled(false);
+-					pieSlice->SetDescription(m_pFGArm ? "Not Holding Anything" : "No Arm");
++					pieSlice->SetDescription(m_pFGArm ? "H\237\254e\232o \244e\247 \230 p\266\241ax" : "No Arm");
+ 				}
+ 				break;
+ 			case PieSliceType::PreviousItem:
+ 				if (!IsInventoryEmpty() && m_pFGArm) {
+ 					pieSlice->SetEnabled(m_Status != INACTIVE);
+-					pieSlice->SetDescription("Prev Item");
++					pieSlice->SetDescription("\211pe\233. \245pe\233\243e\247");
+ 				} else {
+ 					pieSlice->SetEnabled(false);
+-					pieSlice->SetDescription(m_pFGArm ? "Not Holding Anything" : "No Arm");
++					pieSlice->SetDescription(m_pFGArm ? "H\237\254e\232o \244e\247 \230 p\266\241ax" : "No Arm");
+ 				}
+ 				break;
+ 			case PieSliceType::Drop:
+ 				if (const MovableObject* equippedFGItem = GetEquippedItem()) {
+ 					pieSlice->SetEnabled(m_Status != INACTIVE);
+-					pieSlice->SetDescription("Drop " + equippedFGItem->GetPresetName());
++					pieSlice->SetDescription("\200poc\237\247\262 " + equippedFGItem->GetPresetName());
+ 				} else if (const MovableObject* equippedBGItem = GetEquippedBGItem()) {
+-					pieSlice->SetDescription("Drop " + equippedBGItem->GetPresetName());
++					pieSlice->SetDescription("\200poc\237\247\262 " + equippedBGItem->GetPresetName());
+ 					pieSlice->SetEnabled(m_Status != INACTIVE);
+ 				} else if (!IsInventoryEmpty() && !m_pFGArm) {
+ 					pieSlice->SetEnabled(m_Status != INACTIVE);
+ 					pieSlice->SetDescription("Drop Inventory");
+ 				} else {
+ 					pieSlice->SetEnabled(false);
+-					pieSlice->SetDescription((m_pFGArm || m_pBGArm) ? "Not Holding Anything" : "No Arm");
++					pieSlice->SetDescription((m_pFGArm || m_pBGArm) ? "H\237\254e\232o \244e\247 \230 p\266\241ax" : "No Arm");
+ 				}
+ 				break;
+ 		}
+diff --git a/Source/Entities/Activity.cpp b/Source/Entities/Activity.cpp
+index 6cd72ea0..76ba1696 100644
+--- a/Source/Entities/Activity.cpp
++++ b/Source/Entities/Activity.cpp
+@@ -627,17 +627,17 @@ bool Activity::IsOtherPlayerBrain(Actor* actor, int player) const {
+ 
+ std::string Activity::GetDifficultyString(int difficulty) {
+ 	if (difficulty <= DifficultySetting::CakeDifficulty) {
+-		return "Cake";
++		return "\211a\245o\254\241a, \243o\235\244o \245o\237\232pa\247\262?";
+ 	} else if (difficulty <= DifficultySetting::EasyDifficulty) {
+-		return "Easy";
++		return "To\242\262\241o \244e \227e\240\247e";
+ 	} else if (difficulty <= DifficultySetting::MediumDifficulty) {
+-		return "Medium";
++		return "O\227\261\254\244\261\240 \245a\252a\244";
+ 	} else if (difficulty <= DifficultySetting::HardDifficulty) {
+-		return "Hard";
++		return "C\233e\242a\240\247e \243\244e \227o\242\262\244o";
+ 	} else if (difficulty <= DifficultySetting::NutsDifficulty) {
+-		return "Nuts";
++		return "Ma\243a, \265 \230 \247a\244\241e";
+ 	} else {
+-		return "Nuts!";
++		return "\211po\256a\240, \241\242a\230\237a\247\266pa!";
+ 	}
+ }
+ 
+@@ -645,11 +645,11 @@ std::string Activity::GetAISkillString(int skill) {
+ 	if (skill < AISkillSetting::InferiorSkill) {
+ 		return "Inferior";
+ 	} else if (skill < AISkillSetting::AverageSkill) {
+-		return "Average";
++		return "Cpe\233\244\237\240";
+ 	} else if (skill < AISkillSetting::GoodSkill) {
+ 		return "Good";
+ 	} else {
+-		return "Unfair";
++		return "\226\235ac";
+ 	}
+ }
+ 
+@@ -789,13 +789,13 @@ void Activity::HandleCraftEnteringOrbit(ACraft* orbitedCraft) {
+ 
+ 	float totalValue = orbitedCraft->GetTotalValue(0, foreignCostMult, nativeCostMult);
+ 
+-	std::string craftText = "Returned craft";
++	std::string craftText = "Kopa\227\242\262 \230ep\244\266\242c\265";
+ 	if (!orbitedCraft->IsInventoryEmpty()) {
+ 		craftText += " + cargo";
+ 	}
+ 	if (totalValue > 0.0F) {
+ 		m_TeamFunds[orbitedCraftTeam] += totalValue;
+-		std::snprintf(messageString, sizeof(messageString), "%s added %.0f oz to funds!", craftText.c_str(), totalValue);
++		std::snprintf(messageString, sizeof(messageString), "%s: +%.0f oz \230 \241a\236\244\266!", craftText.c_str(), totalValue);
+ 	}
+ 	for (int player = Players::PlayerOne; player < Players::MaxPlayerCount; ++player) {
+ 		if (m_IsActive[player]) {
+diff --git a/Source/Menus/BuyMenuGUI.cpp b/Source/Menus/BuyMenuGUI.cpp
+index eb9c58a2..3f7cb6c3 100644
+--- a/Source/Menus/BuyMenuGUI.cpp
++++ b/Source/Menus/BuyMenuGUI.cpp
+@@ -1185,7 +1185,7 @@ void BuyMenuGUI::Update() {
+ 				if (craftMaxMass == 0) {
+ 					description += "\nNO CARGO SPACE!";
+ 				} else if (craftMaxMass > 0) {
+-					description += "\nMax Mass: " + RoundFloatToPrecision(craftMaxMass, craftMaxMass < 50.0F ? 1 : 0, 3) + " kg";
++					description += "\nBec \243a\241c: " + RoundFloatToPrecision(craftMaxMass, craftMaxMass < 50.0F ? 1 : 0, 3) + " kg";
+ 				}
+ 				if (craftMaxPassengers >= 0 && craftMaxMass != 0) {
+ 					description += (craftMaxPassengers == 0) ? "\nNO PASSENGER SPACE!" : "\nMax Passengers: " + std::to_string(craftMaxPassengers);
+@@ -1194,7 +1194,7 @@ void BuyMenuGUI::Update() {
+ 				// Items in the BuyMenu always have any remainder rounded up in their masses.
+ 				const Actor* itemAsActor = dynamic_cast<const Actor*>(currentItem);
+ 				if (itemAsActor) {
+-					description += "\nMass: " + (itemAsActor->GetMass() < 0.1F ? "<0.1 kg" : RoundFloatToPrecision(itemAsActor->GetMass(), itemAsActor->GetMass() < 50.0F ? 1 : 0, 3) + " kg");
++					description += "\nBec: " + (itemAsActor->GetMass() < 0.1F ? "<0.1 kg" : RoundFloatToPrecision(itemAsActor->GetMass(), itemAsActor->GetMass() < 50.0F ? 1 : 0, 3) + " kg");
+ 					int passengerSlotsTaken = itemAsActor->GetPassengerSlots();
+ 					if (passengerSlotsTaken > 1) {
+ 						description += "\nPassenger Slots: " + std::to_string(passengerSlotsTaken);
+@@ -1215,7 +1215,7 @@ void BuyMenuGUI::Update() {
+ 								extraMass = itemAsMOSRotating->GetNumberValue("Belt Mass");
+ 							}
+ 						}
+-						description += "\nMass: " + (itemAsMO->GetMass() + extraMass < 0.1F ? "<0.1 kg" : RoundFloatToPrecision(itemAsMO->GetMass() + extraMass, itemAsMO->GetMass() + extraMass < 50.0F ? 1 : 0, 3) + " kg");
++						description += "\nBec: " + (itemAsMO->GetMass() + extraMass < 0.1F ? "<0.1 kg" : RoundFloatToPrecision(itemAsMO->GetMass() + extraMass, itemAsMO->GetMass() + extraMass < 50.0F ? 1 : 0, 3) + " kg");
+ 					}
+ 				}
+ 			}
+@@ -1374,7 +1374,7 @@ void BuyMenuGUI::Update() {
+ 			const Entity* currentItem = pItem->m_pEntity;
+ 			const Actor* itemAsActor = dynamic_cast<const Actor*>(currentItem);
+ 			if (itemAsActor) {
+-				description += "\nMass: " + (itemAsActor->GetMass() < 0.1F ? "<0.1 kg" : RoundFloatToPrecision(itemAsActor->GetMass(), itemAsActor->GetMass() < 50.0F ? 1 : 0, 3) + " kg");
++				description += "\nBec: " + (itemAsActor->GetMass() < 0.1F ? "<0.1 kg" : RoundFloatToPrecision(itemAsActor->GetMass(), itemAsActor->GetMass() < 50.0F ? 1 : 0, 3) + " kg");
+ 
+ 				int passengerSlotsTaken = itemAsActor->GetPassengerSlots();
+ 				if (passengerSlotsTaken > 1) {
+@@ -1383,7 +1383,7 @@ void BuyMenuGUI::Update() {
+ 			} else {
+ 				const MovableObject* itemAsMO = dynamic_cast<const MovableObject*>(currentItem);
+ 				if (itemAsMO) {
+-					description += "\nMass: " + (itemAsMO->GetMass() < 0.1F ? "<0.1 kg" : RoundFloatToPrecision(itemAsMO->GetMass(), itemAsMO->GetMass() < 50.0F ? 1 : 0, 3) + " kg");
++					description += "\nBec: " + (itemAsMO->GetMass() < 0.1F ? "<0.1 kg" : RoundFloatToPrecision(itemAsMO->GetMass(), itemAsMO->GetMass() < 50.0F ? 1 : 0, 3) + " kg");
+ 				}
+ 			}
+ 		}
+diff --git a/Source/Menus/InventoryMenuGUI.cpp b/Source/Menus/InventoryMenuGUI.cpp
+index a7c4e616..0e26dadb 100644
+--- a/Source/Menus/InventoryMenuGUI.cpp
++++ b/Source/Menus/InventoryMenuGUI.cpp
+@@ -697,22 +697,22 @@ void InventoryMenuGUI::UpdateFullModeInformationText(const std::deque<MovableObj
+ 		std::string informationText;
+ 		if (m_GUISelectedItem) {
+ 			if (m_GUISelectedItem->DragWasHeldForLongEnough()) {
+-				informationText = "Drag this item to another one to swap places with it, ";
+-				informationText += m_GUIReloadButton->GetEnabled() ? "the reload button to reload it, " : "";
+-				informationText += "or the drop button to drop it. Drag it out of the inventory window to toss it.";
++				informationText = "\211epe\247a\256\237 \244a \233p\266\232o\240 \245pe\233\243e\247, \254\247o\227\261 \245o\243e\244\265\247\262 \243ec\247a\243\237, ";
++				informationText += m_GUIReloadButton->GetEnabled() ? "\244a \245epe\236ap\265\233\241\266 - \245epe\236ap\265\233\237\247\262, " : "";
++				informationText += "\237\242\237 \244a \241\244o\245\241\266 \227poc\241a - \227poc\237\247\262. B\261\247a\256\237 \237\236 o\241\244a, \254\247o\227\261 \255\230\261p\244\266\247\262.";
+ 			} else {
+-				informationText = m_MenuController->IsMouseControlled() ? "Click another item to swap places with it, " : "Press another item to swap places with it, ";
+-				informationText += m_GUIReloadButton->GetEnabled() ? "the reload button to reload it, " : "";
+-				informationText += m_MenuController->IsMouseControlled() ? "or the drop button " : "or press the drop button/use the drop key ";
+-				informationText += "to drop it.";
++				informationText = m_MenuController->IsMouseControlled() ? "\216e\242\241\244\237 \233p\266\232o\240 \245pe\233\243e\247 \233\242\265 o\227\243e\244a, " : "B\261\227ep\237 \233p\266\232o\240 \245pe\233\243e\247 \233\242\265 o\227\243e\244a, ";
++				informationText += m_GUIReloadButton->GetEnabled() ? "\244a \245epe\236ap\265\233\241\266 - \245epe\236ap\265\233\237\247\262, " : "";
++				informationText += m_MenuController->IsMouseControlled() ? "\237\242\237 \241\244o\245\241\266 \227poc\241a " : "\237\242\237 \244a\235\243\237 \227poc\237\247\262/\241\242a\230\237\255\266 \227poc\241a ";
++				informationText += "- \227poc\237\247\262.";
+ 			}
+ 		} else {
+ 			if (m_GUIDisplayOnly) {
+ 				informationText = ">> DISPLAY ONLY <<";
+ 			} else if (m_InventoryActorEquippedItems.empty() && inventory->empty()) {
+-				informationText = "No items to display.";
++				informationText = "\211pe\233\243e\247o\230 \244e\247.";
+ 			} else {
+-				informationText = m_MenuController->IsMouseControlled() ? "Click an item to interact with it. You can also click and hold to drag items." : "Press an item to interact with it.";
++				informationText = m_MenuController->IsMouseControlled() ? "\216e\242\241\244\237 \245o \245pe\233\243e\247\266. \205a\235\243\237 \241\244o\245\241\266, \254\247o\227\261 \245epe\247a\256\237\247\262." : "Press an item to interact with it.";
+ 			}
+ 		}
+ 		m_GUIInformationText->SetText(informationText);
+@@ -1327,7 +1327,7 @@ void InventoryMenuGUI::DrawCarouselMode(BITMAP* targetBitmap, const Vector& draw
+ 			DrawCarouselItemBoxForeground(*carouselItemBox, &carouselAllegroBitmap);
+ 		} else if (m_CarouselDrawEmptyBoxes) {
+ 			DrawCarouselItemBoxBackground(*carouselItemBox);
+-			m_SmallFont->DrawAligned(&carouselAllegroBitmap, carouselItemBox->IconCenterPosition.GetFloorIntX(), carouselItemBox->IconCenterPosition.GetFloorIntY() - (m_SmallFont->GetFontHeight() / 2), "Empty", GUIFont::Centre);
++			m_SmallFont->DrawAligned(&carouselAllegroBitmap, carouselItemBox->IconCenterPosition.GetFloorIntX(), carouselItemBox->IconCenterPosition.GetFloorIntY() - (m_SmallFont->GetFontHeight() / 2), "\211\266c\247o", GUIFont::Centre);
+ 		}
+ 	}
+ 	if (m_CarouselAnimationDirection != CarouselAnimationDirection::None && (m_CarouselExitingItemBox->Item || m_CarouselDrawEmptyBoxes)) {
+@@ -1338,7 +1338,7 @@ void InventoryMenuGUI::DrawCarouselMode(BITMAP* targetBitmap, const Vector& draw
+ 			}
+ 		} else if (m_CarouselDrawEmptyBoxes) {
+ 			DrawCarouselItemBoxBackground(*m_CarouselExitingItemBox);
+-			m_SmallFont->DrawAligned(&carouselAllegroBitmap, m_CarouselExitingItemBox->IconCenterPosition.GetFloorIntX(), m_CarouselExitingItemBox->IconCenterPosition.GetFloorIntY() - (m_SmallFont->GetFontHeight() / 2), "Empty", GUIFont::Centre);
++			m_SmallFont->DrawAligned(&carouselAllegroBitmap, m_CarouselExitingItemBox->IconCenterPosition.GetFloorIntX(), m_CarouselExitingItemBox->IconCenterPosition.GetFloorIntY() - (m_SmallFont->GetFontHeight() / 2), "\211\266c\247o", GUIFont::Centre);
+ 		}
+ 	}
+ 	if (IsEnablingOrDisabling()) {
+diff --git a/Source/Menus/MainMenuGUI.cpp b/Source/Menus/MainMenuGUI.cpp
+index 2754f12c..bcedb168 100644
+--- a/Source/Menus/MainMenuGUI.cpp
++++ b/Source/Menus/MainMenuGUI.cpp
+@@ -217,10 +217,7 @@ void MainMenuGUI::ShowMetaGameNoticeScreen() {
+ 	GUILabel* metaNoticeLabel = dynamic_cast<GUILabel*>(m_SubMenuScreenGUIControlManager->GetControl("MetaLabel"));
+ 
+ 	std::string metaNotice = {
+-	    "- A T T E N T I O N -\n\n"
+-	    "Please note that Conquest mode is very INCOMPLETE and flawed, and the Cortex Command Community Project team will be remaking it from the ground-up in future. "
+-	    "For now though, it's fully playable, and you can absolutely enjoy playing it with the A.I. and/or up to three friends. Alternatively, check out Void Wanderers on cccp.mod.io!\n\n"
+-	    "Also, if you have not yet played Cortex Command, we recommend you first try the tutorial:"};
++	    "- B H \206 M A H \206 E -\n\nPe\235\237\243 \236a\230oe\230a\244\237\265 e\256e O\214EH\221 HE \202O\202E\210AH \237 c \244e\233oc\247a\247\241a\243\237, \237 \241o\243a\244\233a Cortex Command Community Project \230 \227\266\233\266\256e\243 \245epe\233e\242ae\247 e\232o c \244\266\242\265. Ho \230 \244e\232o \266\235e \243o\235\244o \245o\242\244o\252e\244\244o \237\232pa\247\262: \245po\247\237\230 \206\206 \237/\237\242\237 \230\243ec\247e c \233p\266\236\262\265\243\237 (\233o \247pex). E\256e \243o\235\244o \245o\245po\227o\230a\247\262 Void Wanderers \244a cccp.mod.io!\n\nEc\242\237 \247\261 e\256e \244e \237\232pa\242 \230 Cortex Command, co\230e\247\266e\243 c\244a\254a\242a \245po\240\247\237 o\227\266\254e\244\237e:"};
+ 	metaNoticeLabel->SetText(metaNotice);
+ 	metaNoticeLabel->SetVisible(true);
+ 
+diff --git a/Source/Menus/MetagameGUI.cpp b/Source/Menus/MetagameGUI.cpp
+index 3cd617d9..17e1e182 100644
+--- a/Source/Menus/MetagameGUI.cpp
++++ b/Source/Menus/MetagameGUI.cpp
+@@ -5197,7 +5197,7 @@ void MetagameGUI::UpdateScenesBox(bool sceneChanged) {
+ 
+ 		// Write the description, and add the total defense investment in this place so far as a lil stat
+ 		Vector sceneSizeMeters = m_pSelectedScene->GetDimensions() / c_PPM;
+-		std::string sceneDimensions = "Site Dimensions: " + std::to_string(sceneSizeMeters.GetFloorIntX()) + " x " + std::to_string(sceneSizeMeters.GetFloorIntY()) + " meters";
++		std::string sceneDimensions = "Pa\236\243ep \241ap\247\261: " + std::to_string(sceneSizeMeters.GetFloorIntX()) + " x " + std::to_string(sceneSizeMeters.GetFloorIntY()) + " meters";
+ 		std::string sceneInvestments = "Total base investments here: " + std::to_string(static_cast<int>(m_pSelectedScene->GetTotalInvestment())) + "oz";
+ 		m_pSceneInfoLabel->SetText(m_pSelectedScene->GetDescription() + "\n\n" + sceneDimensions + "\n\n" + sceneInvestments);
+ 		// Adjust the height of the text box and container so it fits the text to display
+diff --git a/Source/Menus/ScenarioActivityConfigGUI.cpp b/Source/Menus/ScenarioActivityConfigGUI.cpp
+index 88c0b42f..aaa8a689 100644
+--- a/Source/Menus/ScenarioActivityConfigGUI.cpp
++++ b/Source/Menus/ScenarioActivityConfigGUI.cpp
+@@ -184,7 +184,7 @@ void ScenarioActivityConfigGUI::ResetActivityConfigBox() {
+ 			m_TeamNameLabels.at(team)->SetText(m_SelectedActivity->GetTeamName(team));
+ 		} else {
+ 			teamIcon = dynamic_cast<const Icon*>(g_PresetMan.GetEntityPreset("Icon", "Locked Team"));
+-			m_TeamNameLabels.at(team)->SetText("Unavailable");
++			m_TeamNameLabels.at(team)->SetText("\205a\241p\261\247o");
+ 		}
+ 		if (teamIcon) {
+ 			m_TeamIconBoxes.at(team)->SetDrawImage(new AllegroBitmap(teamIcon->GetBitmaps32()[0]));
+diff --git a/Source/Menus/ScenarioGUI.cpp b/Source/Menus/ScenarioGUI.cpp
+index 59258d3b..6777b60d 100644
+--- a/Source/Menus/ScenarioGUI.cpp
++++ b/Source/Menus/ScenarioGUI.cpp
+@@ -141,11 +141,11 @@ void ScenarioGUI::SetSelectedActivity(const Activity* newSelectedActivity) {
+ 			}
+ 		}
+ 		if (m_ActivityScenes && m_ActivityScenes->size() == 1) {
+-			m_ActivityDescriptionLabel->SetText(m_SelectedActivity->GetDescription() + "\n\nThe only site where this activity can be played has been selected for you.");
++			m_ActivityDescriptionLabel->SetText(m_SelectedActivity->GetDescription() + "\n\n\202oc\247\266\245\244a \247o\242\262\241o o\233\244a \241ap\247a, o\244a \266\235e \230\261\227pa\244a.");
+ 		} else if (m_ActivityScenes && m_ActivityScenes->size() > 1) {
+-			m_ActivityDescriptionLabel->SetText(m_SelectedActivity->GetDescription() + "\n\nSites where this activity can be played appear on the planet. Select one to begin!");
++			m_ActivityDescriptionLabel->SetText(m_SelectedActivity->GetDescription() + "\n\nKap\247\261 \233\242\265 \263\247o\232o pe\235\237\243a o\247\243e\254e\244\261 \244a \245\242a\244e\247e. B\261\227ep\237 o\233\244\266!");
+ 		} else {
+-			m_ActivityDescriptionLabel->SetText(m_SelectedActivity->GetDescription() + "\n\nNo sites appear to be compatible with this selected activity! Please try another.");
++			m_ActivityDescriptionLabel->SetText(m_SelectedActivity->GetDescription() + "\n\n\202\242\265 \263\247o\232o pe\235\237\243a \244e\247 \241ap\247! B\261\227ep\237 \233p\266\232o\240.");
+ 		}
+ 		SetSelectedScene((m_ActivityScenes && m_ActivityScenes->size() == 1) ? m_ActivityScenes->front() : nullptr);
+ 	} else {
+@@ -171,7 +171,7 @@ void ScenarioGUI::SetSelectedScene(Scene* newSelectedScene) {
+ 		m_SceneNameLabel->SetText(m_SelectedScene->GetPresetName());
+ 
+ 		Vector sceneSizeMeters = m_SelectedScene->GetDimensions() / c_PPM;
+-		std::string sceneDimensions = "Site Dimensions: " + std::to_string(sceneSizeMeters.GetFloorIntX()) + " x " + std::to_string(sceneSizeMeters.GetFloorIntY()) + " meters";
++		std::string sceneDimensions = "Pa\236\243ep \241ap\247\261: " + std::to_string(sceneSizeMeters.GetFloorIntX()) + " x " + std::to_string(sceneSizeMeters.GetFloorIntY()) + " meters";
+ 
+ 		m_SceneDescriptionLabel->SetText(m_SelectedScene->GetDescription() + "\n\n" + sceneDimensions);
+ 
+@@ -404,7 +404,7 @@ ScenarioGUI::ScenarioMenuUpdateResult ScenarioGUI::Update() {
+ 		HandleInputEvents(mousePosX, mousePosY);
+ 
+ 		if (m_SceneInfoBox->GetVisible()) {
+-			m_StartActivityConfigButton->SetText(m_BlinkTimer.AlternateReal(333) ? "Start Here" : "> Start Here <");
++			m_StartActivityConfigButton->SetText(m_BlinkTimer.AlternateReal(333) ? "Ha\254a\247\262" : "> Ha\254a\247\262 <");
+ 
+ 			if (m_DrawDefaultScenePreview && m_ScenePreviewAnimTimer.GetElapsedRealTimeMS() > m_DefaultScenePreview.GetSpriteAnimDuration() / m_DefaultScenePreview.GetFrameCount()) {
+ 				m_DefaultScenePreview.SetNextFrame();
+diff --git a/Source/Menus/SettingsAudioGUI.cpp b/Source/Menus/SettingsAudioGUI.cpp
+index 588ab01e..a4f52d47 100644
+--- a/Source/Menus/SettingsAudioGUI.cpp
++++ b/Source/Menus/SettingsAudioGUI.cpp
+@@ -40,19 +40,19 @@ void SettingsAudioGUI::SetEnabled(bool enable) const {
+ 
+ void SettingsAudioGUI::UpdateMasterVolumeControls() {
+ 	int masterVolume = static_cast<int>(std::round(g_AudioMan.GetMasterVolume() * 100));
+-	m_MasterVolumeLabel->SetText("Volume: " + std::to_string(masterVolume));
++	m_MasterVolumeLabel->SetText("\205\230\266\241: " + std::to_string(masterVolume));
+ 	m_MasterVolumeSlider->SetValue(masterVolume);
+ }
+ 
+ void SettingsAudioGUI::UpdateMusicVolumeControls() {
+ 	int musicVolume = static_cast<int>(std::round(g_AudioMan.GetMusicVolume() * 100));
+-	m_MusicVolumeLabel->SetText("Volume: " + std::to_string(musicVolume));
++	m_MusicVolumeLabel->SetText("\205\230\266\241: " + std::to_string(musicVolume));
+ 	m_MusicVolumeSlider->SetValue(musicVolume);
+ }
+ 
+ void SettingsAudioGUI::UpdateSoundVolumeControls() {
+ 	int soundVolume = static_cast<int>(std::round(g_AudioMan.GetSoundsVolume() * 100));
+-	m_SoundVolumeLabel->SetText("Volume: " + std::to_string(soundVolume));
++	m_SoundVolumeLabel->SetText("\205\230\266\241: " + std::to_string(soundVolume));
+ 	m_SoundVolumeSlider->SetValue(soundVolume);
+ }
+ 
+diff --git a/Source/Menus/SettingsInputMappingGUI.cpp b/Source/Menus/SettingsInputMappingGUI.cpp
+index 6dc12f8a..c3414b58 100644
+--- a/Source/Menus/SettingsInputMappingGUI.cpp
++++ b/Source/Menus/SettingsInputMappingGUI.cpp
+@@ -57,7 +57,7 @@ void SettingsInputMappingGUI::SetEnabled(bool enable, int player) {
+ 	m_InputMappingSettingsBox->SetEnabled(enable);
+ 
+ 	if (enable) {
+-		m_InputMappingSettingsLabel->SetText("P L A Y E R   " + std::to_string(player + 1) + "   I N P U T   M A P P I N G");
++		m_InputMappingSettingsLabel->SetText("P L A Y E R   " + std::to_string(player + 1) + "   \226 \211 P A B \210 E H \206 E");
+ 		m_ConfiguringPlayer = static_cast<Players>(player);
+ 		m_ConfiguringPlayerInputScheme = g_UInputMan.GetControlScheme(player);
+ 
+diff --git a/Source/Menus/SettingsInputMappingWizardGUI.cpp b/Source/Menus/SettingsInputMappingWizardGUI.cpp
+index fe86d508..75d7cca3 100644
+--- a/Source/Menus/SettingsInputMappingWizardGUI.cpp
++++ b/Source/Menus/SettingsInputMappingWizardGUI.cpp
+@@ -97,7 +97,7 @@ void SettingsInputMappingWizardGUI::SetEnabled(bool enable, int player, InputSch
+ 	m_InputWizardScreenBox->SetEnabled(enable);
+ 
+ 	if (enable) {
+-		m_InputWizardTitleLabel->SetText("P L A Y E R   " + std::to_string(player + 1) + "   I N P U T   C O N F I G U R A T I O N");
++		m_InputWizardTitleLabel->SetText("P L A Y E R   " + std::to_string(player + 1) + "   H A C T P O \207 K A   K \210 A B \206 \215");
+ 
+ 		m_ConfiguringPlayer = static_cast<Players>(player);
+ 		m_ConfiguringPlayerScheme = playerScheme;
+@@ -389,7 +389,7 @@ bool SettingsInputMappingWizardGUI::UpdateKeyboardConfigSequence() {
+ 	switch (m_ConfigStep) {
+ 		case 0:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("MOVE or AIM UP");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("BBEPX");
+ 				m_WizardManualConfigScreen.ConfigStepRecommendedKeyLabel->SetText("[W] or [Up Arrow]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -400,7 +400,7 @@ bool SettingsInputMappingWizardGUI::UpdateKeyboardConfigSequence() {
+ 			break;
+ 		case 1:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("MOVE or AIM DOWN");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("BH\206\205");
+ 				m_WizardManualConfigScreen.ConfigStepRecommendedKeyLabel->SetText("[S] or [Down Arrow]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -411,7 +411,7 @@ bool SettingsInputMappingWizardGUI::UpdateKeyboardConfigSequence() {
+ 			break;
+ 		case 2:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("MOVE LEFT");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("B\210EBO");
+ 				m_WizardManualConfigScreen.ConfigStepRecommendedKeyLabel->SetText("[A] or [Left Arrow]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -420,7 +420,7 @@ bool SettingsInputMappingWizardGUI::UpdateKeyboardConfigSequence() {
+ 			}
+ 			break;
+ 		case 3:
+-			m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("MOVE RIGHT");
++			m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("B\211PABO");
+ 			m_WizardManualConfigScreen.ConfigStepRecommendedKeyLabel->SetText("[D] or [Right Arrow]");
+ 			m_ConfigStepChange = false;
+ 			if (m_NewInputScheme.CaptureKeyMapping(InputElements::INPUT_L_RIGHT)) {
+@@ -429,7 +429,7 @@ bool SettingsInputMappingWizardGUI::UpdateKeyboardConfigSequence() {
+ 			break;
+ 		case 4:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("FIRE or ACTIVATE");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("O\201OH\221/\202E\207CTB\206E");
+ 				m_WizardManualConfigScreen.ConfigStepRecommendedKeyLabel->SetText("[H] or [Num 1]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -439,7 +439,7 @@ bool SettingsInputMappingWizardGUI::UpdateKeyboardConfigSequence() {
+ 			break;
+ 		case 5:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("SHARP AIM");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("\211P\206\213E\210");
+ 				m_WizardManualConfigScreen.ConfigStepRecommendedKeyLabel->SetText("[J] or [Num 2]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -449,7 +449,7 @@ bool SettingsInputMappingWizardGUI::UpdateKeyboardConfigSequence() {
+ 			break;
+ 		case 6:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("PIE MENU");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("MEH\223");
+ 				m_WizardManualConfigScreen.ConfigStepRecommendedKeyLabel->SetText("[K] or [Num 3]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -479,7 +479,7 @@ bool SettingsInputMappingWizardGUI::UpdateKeyboardConfigSequence() {
+ 			break;
+ 		case 9:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("PREVIOUS BODY");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("\211PE\202. TE\210O");
+ 				m_WizardManualConfigScreen.ConfigStepRecommendedKeyLabel->SetText("[U] or [Num 4]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -489,7 +489,7 @@ bool SettingsInputMappingWizardGUI::UpdateKeyboardConfigSequence() {
+ 			break;
+ 		case 10:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("NEXT BODY");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("C\210E\202.TE\210O");
+ 				m_WizardManualConfigScreen.ConfigStepRecommendedKeyLabel->SetText("[Y] or [Num 5]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -499,7 +499,7 @@ bool SettingsInputMappingWizardGUI::UpdateKeyboardConfigSequence() {
+ 			break;
+ 		case 11:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("RELOAD WEAPON");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("\211EPE\205AP\224\202KA");
+ 				m_WizardManualConfigScreen.ConfigStepRecommendedKeyLabel->SetText("[R] or [Num Del.]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -509,7 +509,7 @@ bool SettingsInputMappingWizardGUI::UpdateKeyboardConfigSequence() {
+ 			break;
+ 		case 12:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("PICK UP DEVICE");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("B\205\224T\221 \211PE\202MET");
+ 				m_WizardManualConfigScreen.ConfigStepRecommendedKeyLabel->SetText("[F] or [Num 6]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -519,7 +519,7 @@ bool SettingsInputMappingWizardGUI::UpdateKeyboardConfigSequence() {
+ 			break;
+ 		case 13:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("DROP DEVICE");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("\200POC\206T\221");
+ 				m_WizardManualConfigScreen.ConfigStepRecommendedKeyLabel->SetText("[B] or [Num 9]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -529,7 +529,7 @@ bool SettingsInputMappingWizardGUI::UpdateKeyboardConfigSequence() {
+ 			break;
+ 		case 14:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("PREVIOUS DEVICE");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("\211PE\202. BE\216\221");
+ 				m_WizardManualConfigScreen.ConfigStepRecommendedKeyLabel->SetText("[Q] or [Num 7]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -539,7 +539,7 @@ bool SettingsInputMappingWizardGUI::UpdateKeyboardConfigSequence() {
+ 			break;
+ 		case 15:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("NEXT DEVICE");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("C\210E\202. BE\216\221");
+ 				m_WizardManualConfigScreen.ConfigStepRecommendedKeyLabel->SetText("[E] or [Num 8]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -559,7 +559,7 @@ bool SettingsInputMappingWizardGUI::UpdateMouseAndKeyboardConfigSequence() {
+ 	switch (m_ConfigStep) {
+ 		case 0:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("MOVE UP or JUMP");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("BBEPX / \211P\220\204OK");
+ 				m_WizardManualConfigScreen.ConfigStepRecommendedKeyLabel->SetText("[W]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -570,7 +570,7 @@ bool SettingsInputMappingWizardGUI::UpdateMouseAndKeyboardConfigSequence() {
+ 			break;
+ 		case 1:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("MOVE DOWN or CROUCH");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("BH\206\205 / \211P\206CECT\221");
+ 				m_WizardManualConfigScreen.ConfigStepRecommendedKeyLabel->SetText("[S]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -581,7 +581,7 @@ bool SettingsInputMappingWizardGUI::UpdateMouseAndKeyboardConfigSequence() {
+ 			break;
+ 		case 2:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("MOVE LEFT");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("B\210EBO");
+ 				m_WizardManualConfigScreen.ConfigStepRecommendedKeyLabel->SetText("[A]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -591,7 +591,7 @@ bool SettingsInputMappingWizardGUI::UpdateMouseAndKeyboardConfigSequence() {
+ 			break;
+ 		case 3:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("MOVE RIGHT");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("B\211PABO");
+ 				m_WizardManualConfigScreen.ConfigStepRecommendedKeyLabel->SetText("[D]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -601,7 +601,7 @@ bool SettingsInputMappingWizardGUI::UpdateMouseAndKeyboardConfigSequence() {
+ 			break;
+ 		case 4:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("PREVIOUS BODY");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("\211PE\202. TE\210O");
+ 				m_WizardManualConfigScreen.ConfigStepRecommendedKeyLabel->SetText("[Q]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -611,7 +611,7 @@ bool SettingsInputMappingWizardGUI::UpdateMouseAndKeyboardConfigSequence() {
+ 			break;
+ 		case 5:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("NEXT BODY");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("C\210E\202.TE\210O");
+ 				m_WizardManualConfigScreen.ConfigStepRecommendedKeyLabel->SetText("[E]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -621,7 +621,7 @@ bool SettingsInputMappingWizardGUI::UpdateMouseAndKeyboardConfigSequence() {
+ 			break;
+ 		case 6:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("RELOAD WEAPON");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("\211EPE\205AP\224\202KA");
+ 				m_WizardManualConfigScreen.ConfigStepRecommendedKeyLabel->SetText("[R]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -631,7 +631,7 @@ bool SettingsInputMappingWizardGUI::UpdateMouseAndKeyboardConfigSequence() {
+ 			break;
+ 		case 7:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("PICK UP DEVICE");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("B\205\224T\221 \211PE\202MET");
+ 				m_WizardManualConfigScreen.ConfigStepRecommendedKeyLabel->SetText("[F]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -641,7 +641,7 @@ bool SettingsInputMappingWizardGUI::UpdateMouseAndKeyboardConfigSequence() {
+ 			break;
+ 		case 8:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("DROP DEVICE");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("\200POC\206T\221");
+ 				m_WizardManualConfigScreen.ConfigStepRecommendedKeyLabel->SetText("[G]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -651,7 +651,7 @@ bool SettingsInputMappingWizardGUI::UpdateMouseAndKeyboardConfigSequence() {
+ 			break;
+ 		case 9:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("PREVIOUS DEVICE");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("\211PE\202. BE\216\221");
+ 				m_WizardManualConfigScreen.ConfigStepRecommendedKeyLabel->SetText("[1]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -661,7 +661,7 @@ bool SettingsInputMappingWizardGUI::UpdateMouseAndKeyboardConfigSequence() {
+ 			break;
+ 		case 10:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("NEXT DEVICE");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("C\210E\202. BE\216\221");
+ 				m_WizardManualConfigScreen.ConfigStepRecommendedKeyLabel->SetText("[2]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -681,7 +681,7 @@ bool SettingsInputMappingWizardGUI::UpdateGamepadDPadConfigSequence() {
+ 	switch (m_ConfigStep) {
+ 		case 0:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("MOVE or AIM UP");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("BBEPX");
+ 				m_WizardManualConfigScreen.GamepadConfigStepRecommendedInputLabel->SetText("[D-Pad Up]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -692,7 +692,7 @@ bool SettingsInputMappingWizardGUI::UpdateGamepadDPadConfigSequence() {
+ 			break;
+ 		case 1:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("MOVE or AIM DOWN");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("BH\206\205");
+ 				m_WizardManualConfigScreen.GamepadConfigStepRecommendedInputLabel->SetText("[D-Pad Down]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -703,7 +703,7 @@ bool SettingsInputMappingWizardGUI::UpdateGamepadDPadConfigSequence() {
+ 			break;
+ 		case 2:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("MOVE LEFT");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("B\210EBO");
+ 				m_WizardManualConfigScreen.GamepadConfigStepRecommendedInputLabel->SetText("[D-Pad Left]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -713,7 +713,7 @@ bool SettingsInputMappingWizardGUI::UpdateGamepadDPadConfigSequence() {
+ 			break;
+ 		case 3:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("MOVE RIGHT");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("B\211PABO");
+ 				m_WizardManualConfigScreen.GamepadConfigStepRecommendedInputLabel->SetText("[D-Pad Right]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -733,7 +733,7 @@ bool SettingsInputMappingWizardGUI::UpdateGamepadDPadConfigSequence() {
+ 			break;
+ 		case 5:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("SHARP AIM");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("\211P\206\213E\210");
+ 				m_WizardManualConfigScreen.GamepadConfigStepRecommendedInputLabel->SetText("[Y Button]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -763,7 +763,7 @@ bool SettingsInputMappingWizardGUI::UpdateGamepadDPadConfigSequence() {
+ 			break;
+ 		case 8:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("NEXT BODY");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("C\210E\202.TE\210O");
+ 				m_WizardManualConfigScreen.GamepadConfigStepRecommendedInputLabel->SetText("[R. Bumper Button]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -773,7 +773,7 @@ bool SettingsInputMappingWizardGUI::UpdateGamepadDPadConfigSequence() {
+ 			break;
+ 		case 9:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("PREVIOUS BODY");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("\211PE\202. TE\210O");
+ 				m_WizardManualConfigScreen.GamepadConfigStepRecommendedInputLabel->SetText("[L. Bumper Button]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -813,7 +813,7 @@ bool SettingsInputMappingWizardGUI::UpdateGamepadAnalogConfigSequence() {
+ 	switch (m_ConfigStep) {
+ 		case 0:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("MOVE UP or JUMP");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("BBEPX / \211P\220\204OK");
+ 				m_WizardManualConfigScreen.GamepadConfigStepRecommendedInputLabel->SetText("[L. Stick Up]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -824,7 +824,7 @@ bool SettingsInputMappingWizardGUI::UpdateGamepadAnalogConfigSequence() {
+ 			break;
+ 		case 1:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("MOVE DOWN or CROUCH");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("BH\206\205 / \211P\206CECT\221");
+ 				m_WizardManualConfigScreen.GamepadConfigStepRecommendedInputLabel->SetText("[L. Stick Down]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -835,7 +835,7 @@ bool SettingsInputMappingWizardGUI::UpdateGamepadAnalogConfigSequence() {
+ 			break;
+ 		case 2:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("MOVE LEFT");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("B\210EBO");
+ 				m_WizardManualConfigScreen.GamepadConfigStepRecommendedInputLabel->SetText("[L. Stick Left]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -845,7 +845,7 @@ bool SettingsInputMappingWizardGUI::UpdateGamepadAnalogConfigSequence() {
+ 			break;
+ 		case 3:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("MOVE RIGHT");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("B\211PABO");
+ 				m_WizardManualConfigScreen.GamepadConfigStepRecommendedInputLabel->SetText("[L. Stick Right]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -855,7 +855,7 @@ bool SettingsInputMappingWizardGUI::UpdateGamepadAnalogConfigSequence() {
+ 			break;
+ 		case 4:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("ANALOG AIM UP");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("\211P\206\213E\210 BBEPX");
+ 				m_WizardManualConfigScreen.GamepadConfigStepRecommendedInputLabel->SetText("[R. Stick Up]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -865,7 +865,7 @@ bool SettingsInputMappingWizardGUI::UpdateGamepadAnalogConfigSequence() {
+ 			break;
+ 		case 5:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("ANALOG AIM DOWN");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("\211P\206\213E\210 BH\206\205");
+ 				m_WizardManualConfigScreen.GamepadConfigStepRecommendedInputLabel->SetText("[R. Stick Down]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -875,7 +875,7 @@ bool SettingsInputMappingWizardGUI::UpdateGamepadAnalogConfigSequence() {
+ 			break;
+ 		case 6:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("ANALOG AIM LEFT");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("\211P\206\213E\210 B\210EBO");
+ 				m_WizardManualConfigScreen.GamepadConfigStepRecommendedInputLabel->SetText("[R. Stick Left]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -885,7 +885,7 @@ bool SettingsInputMappingWizardGUI::UpdateGamepadAnalogConfigSequence() {
+ 			break;
+ 		case 7:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("ANALOG AIM RIGHT");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("\211P\206\213E\210 B\211PABO");
+ 				m_WizardManualConfigScreen.GamepadConfigStepRecommendedInputLabel->SetText("[R. Stick Right]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -906,7 +906,7 @@ bool SettingsInputMappingWizardGUI::UpdateGamepadAnalogConfigSequence() {
+ 			break;
+ 		case 9:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("SHARP AIM");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("\211P\206\213E\210");
+ 				std::string buttonName = (m_ConfiguringGamepadType == GamepadType::AnalogDualShock) ? "[Square Button]" : "[X Button]";
+ 				m_WizardManualConfigScreen.GamepadConfigStepRecommendedInputLabel->SetText(buttonName + " or" + ((m_ConfiguringGamepadType == GamepadType::AnalogDualShock) ? "\n" : " ") + "[L. Trigger]");
+ 				m_ConfigStepChange = false;
+@@ -927,7 +927,7 @@ bool SettingsInputMappingWizardGUI::UpdateGamepadAnalogConfigSequence() {
+ 			break;
+ 		case 11:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("NEXT BODY");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("C\210E\202.TE\210O");
+ 				m_WizardManualConfigScreen.GamepadConfigStepRecommendedInputLabel->SetText("[R. Bumper Button]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -937,7 +937,7 @@ bool SettingsInputMappingWizardGUI::UpdateGamepadAnalogConfigSequence() {
+ 			break;
+ 		case 12:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("PREVIOUS BODY");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("\211PE\202. TE\210O");
+ 				m_WizardManualConfigScreen.GamepadConfigStepRecommendedInputLabel->SetText("[L. Bumper Button]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -947,7 +947,7 @@ bool SettingsInputMappingWizardGUI::UpdateGamepadAnalogConfigSequence() {
+ 			break;
+ 		case 13:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("RELOAD WEAPON");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("\211EPE\205AP\224\202KA");
+ 				m_WizardManualConfigScreen.GamepadConfigStepRecommendedInputLabel->SetText((m_ConfiguringGamepadType == GamepadType::AnalogDualShock) ? "[Triangle Button]" : "[Y Button]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -957,7 +957,7 @@ bool SettingsInputMappingWizardGUI::UpdateGamepadAnalogConfigSequence() {
+ 			break;
+ 		case 14:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("PICK UP DEVICE");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("B\205\224T\221 \211PE\202MET");
+ 				m_WizardManualConfigScreen.GamepadConfigStepRecommendedInputLabel->SetText("[D-Pad Up]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -967,7 +967,7 @@ bool SettingsInputMappingWizardGUI::UpdateGamepadAnalogConfigSequence() {
+ 			break;
+ 		case 15:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("DROP DEVICE");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("\200POC\206T\221");
+ 				m_WizardManualConfigScreen.GamepadConfigStepRecommendedInputLabel->SetText("[D-Pad Down]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -977,7 +977,7 @@ bool SettingsInputMappingWizardGUI::UpdateGamepadAnalogConfigSequence() {
+ 			break;
+ 		case 16:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("NEXT DEVICE");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("C\210E\202. BE\216\221");
+ 				m_WizardManualConfigScreen.GamepadConfigStepRecommendedInputLabel->SetText("[D-Pad Right]");
+ 				m_ConfigStepChange = false;
+ 			}
+@@ -987,7 +987,7 @@ bool SettingsInputMappingWizardGUI::UpdateGamepadAnalogConfigSequence() {
+ 			break;
+ 		case 17:
+ 			if (m_ConfigStepChange) {
+-				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("PREVIOUS DEVICE");
++				m_WizardManualConfigScreen.ConfigStepDescriptionLabel->SetText("\211PE\202. BE\216\221");
+ 				m_WizardManualConfigScreen.GamepadConfigStepRecommendedInputLabel->SetText("[D-Pad Left]");
+ 				m_ConfigStepChange = false;
+ 			}
+diff --git a/Source/Menus/SettingsMiscGUI.cpp b/Source/Menus/SettingsMiscGUI.cpp
+index 8f675845..35540bc0 100644
+--- a/Source/Menus/SettingsMiscGUI.cpp
++++ b/Source/Menus/SettingsMiscGUI.cpp
+@@ -54,7 +54,7 @@ void SettingsMiscGUI::SetEnabled(bool enable) const {
+ void SettingsMiscGUI::UpdateSceneBackgroundAutoScaleLabel() {
+ 	switch (g_SettingsMan.GetSceneBackgroundAutoScaleMode()) {
+ 		case 1:
+-			m_SceneBackgroundAutoScaleLabel->SetText("Stretch to fit screen");
++			m_SceneBackgroundAutoScaleLabel->SetText("Pac\247\265\244\266\247\262 \244a \263\241pa\244");
+ 			break;
+ 		case 2:
+ 			m_SceneBackgroundAutoScaleLabel->SetText("Always upscaled");
+diff --git a/Source/Menus/SettingsVideoGUI.cpp b/Source/Menus/SettingsVideoGUI.cpp
+index a67d82f4..d9820ba0 100644
+--- a/Source/Menus/SettingsVideoGUI.cpp
++++ b/Source/Menus/SettingsVideoGUI.cpp
+@@ -134,9 +134,9 @@ void SettingsVideoGUI::SetEnabled(bool enable) const {
+ #else
+ 		m_CustomResolutionMultiplierComboBox->SetText(std::to_string(m_NewResMultiplier));
+ #endif
+-		std::string windowedText = g_WindowMan.IsFullscreen() ? "Windowed" : "Scale To Window";
++		std::string windowedText = g_WindowMan.IsFullscreen() ? "B o\241\244e" : "Scale To Window";
+ 		m_ResolutionQuickToggleButtons[ResolutionQuickChangeType::Windowed]->SetText(windowedText);
+-		std::string fullscreenText = g_WindowMan.IsFullscreen() ? "Scale To Fullscreen" : "Fullscreen";
++		std::string fullscreenText = g_WindowMan.IsFullscreen() ? "Pac\247\265\244\266\247\262 \244a \263\241pa\244" : "Fullscreen";
+ 		m_ResolutionQuickToggleButtons[ResolutionQuickChangeType::Fullscreen]->SetText(fullscreenText);
+ 	}
+ }
+@@ -234,9 +234,9 @@ void SettingsVideoGUI::ApplyNewResolution(bool displaysWereMapped) {
+ 		m_VideoSettingsBox->SetEnabled(true);
+ 		g_WindowMan.ChangeResolution(m_NewResX, m_NewResY, m_NewResMultiplier, m_NewFullscreen, displaysWereMapped);
+ 		m_FullscreenCheckbox->SetCheck(g_WindowMan.IsFullscreen());
+-		std::string windowedText = g_WindowMan.IsFullscreen() ? "Windowed" : "Scale To Window";
++		std::string windowedText = g_WindowMan.IsFullscreen() ? "B o\241\244e" : "Scale To Window";
+ 		m_ResolutionQuickToggleButtons[ResolutionQuickChangeType::Windowed]->SetText(windowedText);
+-		std::string fullscreenText = g_WindowMan.IsFullscreen() ? "Scale To Fullscreen" : "Fullscreen";
++		std::string fullscreenText = g_WindowMan.IsFullscreen() ? "Pac\247\265\244\266\247\262 \244a \263\241pa\244" : "Fullscreen";
+ 		m_ResolutionQuickToggleButtons[ResolutionQuickChangeType::Fullscreen]->SetText(fullscreenText);
+ 	}
+ }
+diff --git a/Source/Menus/TitleScreen.cpp b/Source/Menus/TitleScreen.cpp
+index 3049dc32..92378811 100644
+--- a/Source/Menus/TitleScreen.cpp
++++ b/Source/Menus/TitleScreen.cpp
+@@ -280,7 +280,7 @@ void TitleScreen::UpdateIntroSlideshowSequence(bool skipSlideshow) {
+ 				m_SlideFadeOutDuration = 0.5F;
+ 			}
+ 			if (m_SectionElapsedTime > 1.25F) {
+-				m_SlideshowSlideText = "At the end of humanity's darkest century...";
++				m_SlideshowSlideText = "B \241o\244\252e ca\243o\232o \243pa\254\244o\232o \230e\241a \242\264\233e\240...";
+ 			}
+ 			break;
+ 		case IntroSequence::ShowSlide2:
+@@ -290,7 +290,7 @@ void TitleScreen::UpdateIntroSlideshowSequence(bool skipSlideshow) {
+ 				m_SlideFadeOutDuration = 2.5F;
+ 			}
+ 			if (m_SectionElapsedTime < m_SectionDuration - 1.75F) {
+-				m_SlideshowSlideText = "...a curious symbiosis between man and machine emerged.";
++				m_SlideshowSlideText = "...\230o\236\244\237\241 c\247pa\244\244\261\240 co\264\236 \254e\242o\230e\241a \237 \243a\255\237\244\261.";
+ 			}
+ 			break;
+ 		case IntroSequence::ShowSlide3:
+@@ -300,9 +300,9 @@ void TitleScreen::UpdateIntroSlideshowSequence(bool skipSlideshow) {
+ 				m_SlideFadeOutDuration = 0.5F;
+ 			}
+ 			if (m_SectionProgress < 0.49F) {
+-				m_SlideshowSlideText = "This eventually enabled humans to leave their natural bodies...";
++				m_SlideshowSlideText = "Ta\241 \242\264\233\237 c\243o\232\242\237 \245o\241\237\244\266\247\262 c\230o\237 po\233\244\261e \247e\242a...";
+ 			} else if (m_SectionProgress > 0.51F) {
+-				m_SlideshowSlideText = "...and to free their minds from obsolete constraints.";
++				m_SlideshowSlideText = "...\237 oc\230o\227o\233\237\247\262 pa\236\266\243 o\247 c\247ap\261x o\241o\230.";
+ 			}
+ 			break;
+ 		case IntroSequence::ShowSlide4:
+@@ -311,7 +311,7 @@ void TitleScreen::UpdateIntroSlideshowSequence(bool skipSlideshow) {
+ 				m_SlideFadeInDuration = 0.5F;
+ 				m_SlideFadeOutDuration = 0.5F;
+ 			}
+-			m_SlideshowSlideText = "With their brains sustained by artificial means, space travel also became feasible.";
++			m_SlideshowSlideText = "Mo\236\232 c\247a\242 \235\237\247\262 \230 \243a\255\237\244e, \237 \242\264\233\265\243 o\247\241p\261\242\237c\262 \245o\242e\247\261 \230 \241oc\243oc.";
+ 			break;
+ 		case IntroSequence::ShowSlide5:
+ 			if (m_SectionSwitch) {
+@@ -319,7 +319,7 @@ void TitleScreen::UpdateIntroSlideshowSequence(bool skipSlideshow) {
+ 				m_SlideFadeInDuration = 0.5F;
+ 				m_SlideFadeOutDuration = 0.5F;
+ 			}
+-			m_SlideshowSlideText = "Other civilizations were encountered...";
++			m_SlideshowSlideText = "Bc\247pe\247\237\242\237c\262 \233p\266\232\237e \252\237\230\237\242\237\236a\252\237\237...";
+ 			break;
+ 		case IntroSequence::ShowSlide6:
+ 			if (m_SectionSwitch) {
+@@ -327,7 +327,7 @@ void TitleScreen::UpdateIntroSlideshowSequence(bool skipSlideshow) {
+ 				m_SlideFadeInDuration = 0.5F;
+ 				m_SlideFadeOutDuration = 0.5F;
+ 			}
+-			m_SlideshowSlideText = "...and peaceful intragalactic trade soon established.";
++			m_SlideshowSlideText = "...\237 \230c\241ope \244a\242a\233\237\242ac\262 \243\237p\244a\265 \247op\232o\230\242\265.";
+ 			break;
+ 		case IntroSequence::ShowSlide7:
+ 			if (m_SectionSwitch) {
+@@ -335,7 +335,7 @@ void TitleScreen::UpdateIntroSlideshowSequence(bool skipSlideshow) {
+ 				m_SlideFadeInDuration = 0.5F;
+ 				m_SlideFadeOutDuration = 0.5F;
+ 			}
+-			m_SlideshowSlideText = "Now, the growing civilizations create a huge demand for resources...";
++			m_SlideshowSlideText = "Te\245ep\262 pac\247\266\256\237\243 \252\237\230\237\242\237\236a\252\237\265\243 \244\266\235\244o o\254e\244\262 \243\244o\232o pec\266pco\230...";
+ 			break;
+ 		case IntroSequence::ShowSlide8:
+ 			if (m_SectionSwitch) {
+@@ -344,11 +344,11 @@ void TitleScreen::UpdateIntroSlideshowSequence(bool skipSlideshow) {
+ 				m_SlideFadeOutDuration = 0.5F;
+ 			}
+ 			if (m_SectionProgress < 0.3F) {
+-				m_SlideshowSlideText = "...which can only be satisfied by the ever-expanding frontier.";
++				m_SlideshowSlideText = "...\237 \233o\227\261\247\262 \237x \243o\235\244o \247o\242\262\241o \244a \244o\230\261x p\266\227e\235ax.";
+ 			} else if (m_SectionProgress > 0.33F && m_SectionProgress < 0.64F) {
+-				m_SlideshowSlideText = "Competition is brutal and anything goes in this galactic gold rush.";
++				m_SlideshowSlideText = "B \263\247o\240 \236o\242o\247o\240 \242\237xopa\233\241e \227op\262\227a \235ec\247o\241a \237 \230ce cpe\233c\247\230a xopo\255\237.";
+ 			} else if (m_SectionProgress > 0.67F) {
+-				m_SlideshowSlideText = "You will now join it on a venture to an untapped planet...";
++				m_SlideshowSlideText = "Te\245ep\262 \237 \247\261 \242e\247\237\255\262 \244a \244e\247po\244\266\247\266\264 \245\242a\244e\247\266...";
+ 			}
+ 			break;
+ 		case IntroSequence::SlideshowEnd:
+diff --git a/Source/System/Constants.h b/Source/System/Constants.h
+index 086a3d69..3c04b55b 100644
+--- a/Source/System/Constants.h
++++ b/Source/System/Constants.h
+@@ -226,27 +226,27 @@ namespace RTE {
+ 	};
+ 
+ 	static const std::array<const std::string_view, InputElements::INPUT_COUNT> c_InputElementNames = {
+-	    "Move Up", // INPUT_L_UP
+-	    "Move Down", // INPUT_L_DOWN
+-	    "Move Left", // INPUT_L_LEFT
+-	    "Move Right", // INPUT_L_RIGHT
+-	    "Aim Up", // INPUT_AIM_UP
+-	    "Aim Down", // INPUT_AIM_DOWN
+-	    "Aim Left", // INPUT_AIM_LEFT
+-	    "Aim Right", // INPUT_AIM_RIGHT
+-	    "Fire/Activate", // INPUT_FIRE
+-	    "Sharp Aim", // INPUT_AIM
+-	    "Pie Menu Analog", // INPUT_PIEMENU_ANALOG
+-	    "Pie Menu Digital", // INPUT_PIEMENU_DIGITAL
+-	    "Jump", // INPUT_JUMP
+-	    "Crouch", // INPUT_CROUCH
+-	    "Next Body", // INPUT_NEXT
+-	    "Prev. Body", // INPUT_PREV
+-	    "Next Device", // INPUT_WEAPON_CHANGE_NEXT
+-	    "Prev. Device", // INPUT_WEAPON_CHANGE_PREV
+-	    "Pick Up Device", // INPUT_WEAPON_PICKUP
+-	    "Drop Device", // INPUT_WEAPON_DROP
+-	    "Reload Weapon", // INPUT_WEAPON_RELOAD
++	    "B\230epx", // INPUT_L_UP
++	    "B\244\237\236", // INPUT_L_DOWN
++	    "B\242e\230o", // INPUT_L_LEFT
++	    "B\245pa\230o", // INPUT_L_RIGHT
++	    "B\261\255e", // INPUT_AIM_UP
++	    "H\237\235e", // INPUT_AIM_DOWN
++	    "\210e\230ee", // INPUT_AIM_LEFT
++	    "\211pa\230ee", // INPUT_AIM_RIGHT
++	    "O\232o\244\262/\202e\240c\247.", // INPUT_FIRE
++	    "\211p\237\252e\242\241a", // INPUT_AIM
++	    "Kp\266\232-\243e\244\264 \243\261\255\262", // INPUT_PIEMENU_ANALOG
++	    "Kp\266\232-\243e\244\264 \241\244o\245\241a", // INPUT_PIEMENU_DIGITAL
++	    "\211p\261\232", // INPUT_JUMP
++	    "\211p\237ce\233", // INPUT_CROUCH
++	    "C\242e\233.\247e\242o", // INPUT_NEXT
++	    "\211pe\233. \247e\242o", // INPUT_PREV
++	    "C\242e\233. \230e\256\262", // INPUT_WEAPON_CHANGE_NEXT
++	    "\211pe\233. \230e\256\262", // INPUT_WEAPON_CHANGE_PREV
++	    "B\236\265\247\262 \245pe\233\243e\247", // INPUT_WEAPON_PICKUP
++	    "\200poc\237\247\262", // INPUT_WEAPON_DROP
++	    "\211epe\236ap\265\233\241a", // INPUT_WEAPON_RELOAD
+ 	    "Start", // INPUT_START
+ 	    "Back", // INPUT_BACK
+ 	    "Analog Aim Up", // INPUT_R_UP
