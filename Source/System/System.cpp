@@ -132,9 +132,18 @@ void System::Initialize(const char* thisExePathAndName) {
 }
 
 bool System::MakeDirectory(const std::string& pathToMake) {
-	bool createResult = std::filesystem::create_directory(pathToMake);
+	// Create any missing parent directories too (e.g. zips that don't have the RTE as a file entry).
+	// Strip the trailing separator, otherwise create_directories returns false
+	// even when it created the directory, because its final step tries to
+	// create "path/" which by then already exists.
+	std::filesystem::path directoryPath(pathToMake);
+	if (!directoryPath.has_filename()) {
+		directoryPath = directoryPath.parent_path();
+	}
+	std::error_code errorCode;
+	bool createResult = std::filesystem::create_directories(directoryPath, errorCode) && !errorCode;
 	if (createResult) {
-		std::filesystem::permissions(pathToMake, std::filesystem::perms::owner_all | std::filesystem::perms::group_read | std::filesystem::perms::group_exec | std::filesystem::perms::others_read | std::filesystem::perms::others_exec, std::filesystem::perm_options::add);
+		std::filesystem::permissions(directoryPath,std::filesystem::perms::owner_all | std::filesystem::perms::group_read | std::filesystem::perms::group_exec | std::filesystem::perms::others_read | std::filesystem::perms::others_exec, std::filesystem::perm_options::add, errorCode);
 	}
 	return createResult;
 }
@@ -297,7 +306,7 @@ std::string System::ExtractZippedDataModule(const std::string& zippedModulePath)
 				extractionProgressReport << "\tCreated directory: " + outputFileName + "\n";
 			}
 		}
-		// If the output file is a directly, go the next entry listed in the zip file.
+		// If the output file is a directory, go the next entry listed in the zip file.
 		if (std::filesystem::is_directory(outputFileName)) {
 			unzCloseCurrentFile(zippedModule);
 			if ((i + 1) < zippedModuleInfo.number_entry && unzGoToNextFile(zippedModule) != UNZ_OK) {
