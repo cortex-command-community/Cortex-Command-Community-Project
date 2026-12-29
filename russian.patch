@@ -626,7 +626,7 @@ index 88c39d95..6934b183 100644
  	return 0;
  }
 diff --git a/Source/Activities/MultiplayerServerLobby.cpp b/Source/Activities/MultiplayerServerLobby.cpp
-index cab27590..c3569775 100644
+index cab27590..26a97768 100644
 --- a/Source/Activities/MultiplayerServerLobby.cpp
 +++ b/Source/Activities/MultiplayerServerLobby.cpp
 @@ -108,7 +108,7 @@ int MultiplayerServerLobby::Create(const MultiplayerServerLobby& reference) {
@@ -638,15 +638,6 @@ index cab27590..c3569775 100644
  
  	return 0;
  }
-@@ -145,7 +145,7 @@ int MultiplayerServerLobby::Start() {
- 	g_AudioMan.ClearMusicQueue();
- 	g_AudioMan.StopMusic();
- 
--	SetPresetName("Multiplayer Lobby");
-+	SetPresetName("\210o\227\227\237 \245o ce\247\237");
- 
- 	//////////////////////////////////////////////
- 	// Allocate and (re)create the Editor GUI
 @@ -597,7 +597,7 @@ void MultiplayerServerLobby::UpdatePlayersBox(bool newActivity) {
  				                else */
  				if (team == TEAM_DISABLED) {
@@ -687,7 +678,7 @@ index cab27590..c3569775 100644
  
  		// Set skill labels
 diff --git a/Source/Activities/SceneEditor.cpp b/Source/Activities/SceneEditor.cpp
-index 6680766a..3f4b7243 100644
+index 6680766a..7ed2c0af 100644
 --- a/Source/Activities/SceneEditor.cpp
 +++ b/Source/Activities/SceneEditor.cpp
 @@ -60,7 +60,7 @@ int SceneEditor::Create(const SceneEditor& reference) {
@@ -708,23 +699,6 @@ index 6680766a..3f4b7243 100644
  				// Just exit the whole editor into the main menu
  				if (g_SceneMan.GetScene()->GetPresetName() == "Editor Scene") {
  					g_ActivityMan.PauseActivity();
-@@ -621,14 +621,14 @@ void SceneEditor::UpdateNewDialog() {
- 
- 	// Get the list of all read in MID background layers
- 	bgList.clear();
--	g_PresetMan.GetAllOfGroupInModuleSpace(bgList, "Mid Backdrops", "SLBackground", selectedModuleID);
-+	g_PresetMan.GetAllOfGroupInModuleSpace(bgList, "Cpe\233\244\237\240 \250o\244", "SLBackground", selectedModuleID);
- 	// Go through the list and add their names to the combo box
- 	for (std::list<Entity*>::iterator itr = bgList.begin(); itr != bgList.end(); ++itr)
- 		m_pNewBG2Combo->AddItem((*itr)->GetPresetName());
- 
- 	// Get the list of all read in FAR background layers
- 	bgList.clear();
--	g_PresetMan.GetAllOfGroupInModuleSpace(bgList, "Far Backdrops", "SLBackground", selectedModuleID);
-+	g_PresetMan.GetAllOfGroupInModuleSpace(bgList, "\202a\242\262\244\237\240 \250o\244", "SLBackground", selectedModuleID);
- 	// Go through the list and add their names to the combo box
- 	for (std::list<Entity*>::iterator itr = bgList.begin(); itr != bgList.end(); ++itr)
- 		m_pNewBG3Combo->AddItem((*itr)->GetPresetName());
 @@ -651,7 +651,7 @@ void SceneEditor::UpdateLoadDialog() {
  	for (std::list<Entity*>::iterator itr = sceneList.begin(); itr != sceneList.end(); ++itr) {
  		Scene* pScene = dynamic_cast<Scene*>(*itr);
@@ -1022,10 +996,10 @@ index 717afd4e..1d069cf3 100644
  	}
 diff --git a/Source/GUI/RussianText.h b/Source/GUI/RussianText.h
 new file mode 100644
-index 00000000..b532f966
+index 00000000..78af12fa
 --- /dev/null
 +++ b/Source/GUI/RussianText.h
-@@ -0,0 +1,1749 @@
+@@ -0,0 +1,1750 @@
 +#pragma once
 +
 +// Russian translation of the text the game draws. Only the drawing code uses this,
@@ -1610,6 +1584,8 @@ index 00000000..b532f966
 +		{"Constant Gold Income", "\211oc\247o\265\244\244\261\240 \233oxo\233"},
 +		{"All Units Are Brains", "Bce \227o\240\252\261 - \243o\236\232\237"},
 +		{"Autosaving", "A\230\247ocoxpa\244e\244\237e"},
++		{"Fullscreen", "Bec\262 \263\241pa\244"},
++		{"Scale To Window", "Pac\247\265\244\266\247\262 \245o o\241\244\266"},
 +		{"Equip and reload selected item", "B\236\265\247\262 \230 p\266\241\237 \237 \245epe\236ap\265\233\237\247\262"},
 +		{"Drop selected item", "\200poc\237\247\262 \230\261\227pa\244\244\261\240 \245pe\233\243e\247"},
 +		{"Show/Hide useful information", "\211o\241a\236a\247\262/c\241p\261\247\262 c\230e\233e\244\237\265"},
@@ -2519,7 +2495,6 @@ index 00000000..b532f966
 +		{"We are in your debt.", "M\261 \266 \247e\227\265 \230 \233o\242\232\266."},
 +		{"Defend Refinery Console ", "\205a\256\237\247\237 \245\266\242\262\247 \236a\230o\233a "},
 +		{"Attack Refinery Console ", "\205ax\230a\247\237 \245\266\242\262\247 \236a\230o\233a "},
-+		{"Scale To Window", "Pac\247\265\244\266\247\262 \245o o\241\244\266"},
 +		{"Scene Editor In-Game Pie Menu", "Me\244\264 pe\233a\241\247opa"},
 +		{"\nSelected scheme: ", "\nB\261\227pa\244a cxe\243a: "},
 +		{"\nCurrent assembly: ", "\nTe\241\266\256a\265 c\227op\241a: "},
@@ -2775,52 +2750,6 @@ index 00000000..b532f966
 +		return result;
 +	}
 +} // namespace RTE
-diff --git a/Source/Managers/ActivityMan.cpp b/Source/Managers/ActivityMan.cpp
-index c2d4b8ba..e67419c1 100644
---- a/Source/Managers/ActivityMan.cpp
-+++ b/Source/Managers/ActivityMan.cpp
-@@ -220,7 +220,7 @@ void ActivityMan::SetStartEditorActivity(const std::string_view& editorToLaunch)
- 		if (g_MetaMan.GameInProgress()) {
- 			g_MetaMan.EndGame();
- 		}
--		g_SceneMan.SetSceneToLoad("Editor Scene");
-+		g_SceneMan.SetSceneToLoad("Pe\233a\241\247op \241ap\247\261");
- 		editorActivityToStart->Create();
- 		editorActivityToStart->SetEditorMode(EditorActivity::LOADDIALOG);
- 		SetStartActivity(editorActivityToStart.release());
-diff --git a/Source/Managers/LuaMan.cpp b/Source/Managers/LuaMan.cpp
-index 37f11039..4b08a44a 100644
---- a/Source/Managers/LuaMan.cpp
-+++ b/Source/Managers/LuaMan.cpp
-@@ -471,7 +471,7 @@ int LuaStateWrapper::RunScriptFunctionString(const std::string& functionName, co
- 		scriptString << "if ";
- 		for (const std::string_view& variableToSafetyCheck: variablesToSafetyCheck) {
- 			if (&variableToSafetyCheck != &variablesToSafetyCheck[0]) {
--				scriptString << " and ";
-+				scriptString << " \237 ";
- 			}
- 			scriptString << variableToSafetyCheck;
- 		}
-diff --git a/Source/Managers/NetworkServer.cpp b/Source/Managers/NetworkServer.cpp
-index af0f4a8d..1c8dd536 100644
---- a/Source/Managers/NetworkServer.cpp
-+++ b/Source/Managers/NetworkServer.cpp
-@@ -1830,13 +1830,13 @@ void NetworkServer::Update(bool processInput) {
- 			std::string displayMsg = "";
- 
- 			if (endActivityVotes > 0) {
--				displayMsg = "Voting to end activity: " + std::to_string(endActivityVotes) + " of " + std::to_string(votesNeeded);
-+				displayMsg = "Voting to end activity: " + std::to_string(endActivityVotes) + " \237\236 " + std::to_string(votesNeeded);
- 			}
- 			if (restartVotes > 0) {
- 				if (!displayMsg.empty()) {
- 					displayMsg += "\n";
- 				}
--				displayMsg += "Voting to restart activity: " + std::to_string(restartVotes) + " of " + std::to_string(votesNeeded);
-+				displayMsg += "Voting to restart activity: " + std::to_string(restartVotes) + " \237\236 " + std::to_string(votesNeeded);
- 			}
- 
- 			if (votesNeeded > 0 && (endActivityVotes > 0 || restartVotes > 0)) {
 diff --git a/Source/Menus/AreaEditorGUI.cpp b/Source/Menus/AreaEditorGUI.cpp
 index c677e9d8..33742416 100644
 --- a/Source/Menus/AreaEditorGUI.cpp
@@ -2893,7 +2822,7 @@ index 744aadf8..492339ee 100644
  	}
  
 diff --git a/Source/Menus/BuyMenuGUI.cpp b/Source/Menus/BuyMenuGUI.cpp
-index eb9c58a2..c61385f6 100644
+index eb9c58a2..5871a1de 100644
 --- a/Source/Menus/BuyMenuGUI.cpp
 +++ b/Source/Menus/BuyMenuGUI.cpp
 @@ -1,3 +1,4 @@
@@ -2936,24 +2865,8 @@ index eb9c58a2..c61385f6 100644
  					}
  				} else {
  					const MovableObject* itemAsMO = dynamic_cast<const MovableObject*>(currentItem);
-@@ -1205,17 +1206,17 @@ void BuyMenuGUI::Update() {
- 						const MOSRotating* itemAsMOSRotating = dynamic_cast<const MOSRotating*>(currentItem);
- 						float extraMass = 0;
- 						if (itemAsMOSRotating) {
--							if (itemAsMOSRotating->NumberValueExists("Grenade Count")) {
--								description += "\nGrenade Count: " + RoundFloatToPrecision(itemAsMOSRotating->GetNumberValue("Grenade Count"), 0, 2);
-+							if (itemAsMOSRotating->NumberValueExists("\214\237c\242o \232pa\244a\247")) {
-+								description += "\n\214\237c\242o \232pa\244a\247: " + RoundFloatToPrecision(itemAsMOSRotating->GetNumberValue("\214\237c\242o \232pa\244a\247"), 0, 2);
- 							}
--							if (itemAsMOSRotating->NumberValueExists("Replenish Delay") && itemAsMOSRotating->GetNumberValue("Replenish Delay") > 0) {
--								description += "\nReplenish Delay: " + RoundFloatToPrecision(itemAsMOSRotating->GetNumberValue("Replenish Delay") / 1000.0F, 3, 2) + " seconds";
-+							if (itemAsMOSRotating->NumberValueExists("Boc\245o\242\244e\244\237e") && itemAsMOSRotating->GetNumberValue("Boc\245o\242\244e\244\237e") > 0) {
-+								description += "\nBoc\245o\242\244e\244\237e: " + RoundFloatToPrecision(itemAsMOSRotating->GetNumberValue("Boc\245o\242\244e\244\237e") / 1000.0F, 3, 2) + " c";
- 							}
--							if (itemAsMOSRotating->NumberValueExists("Belt Mass")) {
--								extraMass = itemAsMOSRotating->GetNumberValue("Belt Mass");
-+							if (itemAsMOSRotating->NumberValueExists("Macca \245o\265ca")) {
-+								extraMass = itemAsMOSRotating->GetNumberValue("Macca \245o\265ca");
+@@ -1215,7 +1216,7 @@ void BuyMenuGUI::Update() {
+ 								extraMass = itemAsMOSRotating->GetNumberValue("Belt Mass");
  							}
  						}
 -						description += "\nMass: " + (itemAsMO->GetMass() + extraMass < 0.1F ? "<0.1 kg" : RoundFloatToPrecision(itemAsMO->GetMass() + extraMass, itemAsMO->GetMass() + extraMass < 50.0F ? 1 : 0, 3) + " kg");
@@ -3493,19 +3406,6 @@ index 59258d3b..b77e8495 100644
  
  			if (m_DrawDefaultScenePreview && m_ScenePreviewAnimTimer.GetElapsedRealTimeMS() > m_DefaultScenePreview.GetSpriteAnimDuration() / m_DefaultScenePreview.GetFrameCount()) {
  				m_DefaultScenePreview.SetNextFrame();
-diff --git a/Source/Menus/SceneEditorGUI.cpp b/Source/Menus/SceneEditorGUI.cpp
-index 23460209..bf81783f 100644
---- a/Source/Menus/SceneEditorGUI.cpp
-+++ b/Source/Menus/SceneEditorGUI.cpp
-@@ -168,7 +168,7 @@ void SceneEditorGUI::SetFeatureSet(SceneEditorGUI::FeatureSets newFeatureSet) {
- 			pieMenuName = "Scene Editor AI Build Plan Pie Menu";
- 			break;
- 		case FeatureSets::INGAMEEDIT:
--			pieMenuName = "Scene Editor In-Game Pie Menu";
-+			pieMenuName = "Me\244\264 pe\233a\241\247opa";
- 			break;
- 		default:
- 			RTEAbort("Unhandled SceneEditorGUI FeatureSet when setting up PieMenu.");
 diff --git a/Source/Menus/SettingsAudioGUI.cpp b/Source/Menus/SettingsAudioGUI.cpp
 index 588ab01e..a4f52d47 100644
 --- a/Source/Menus/SettingsAudioGUI.cpp
@@ -4267,24 +4167,3 @@ index 086a3d69..3c04b55b 100644
  	    "Start", // INPUT_START
  	    "Back", // INPUT_BACK
  	    "Analog Aim Up", // INPUT_R_UP
-diff --git a/Source/System/InputScheme.cpp b/Source/System/InputScheme.cpp
-index 76b93b79..2f3fd9d2 100644
---- a/Source/System/InputScheme.cpp
-+++ b/Source/System/InputScheme.cpp
-@@ -195,11 +195,11 @@ void InputScheme::SetPreset(InputPreset schemePreset) {
- 			m_InputMappings[InputElements::INPUT_L_LEFT].SetKey(SDL_SCANCODE_A);
- 			m_InputMappings[InputElements::INPUT_L_RIGHT].SetKey(SDL_SCANCODE_D);
- 			m_InputMappings[InputElements::INPUT_FIRE].SetMouseButton(MouseButtons::MOUSE_LEFT);
--			m_InputMappings[InputElements::INPUT_AIM].SetPresetDescription("Mouse Move");
--			m_InputMappings[InputElements::INPUT_AIM_UP].SetPresetDescription("Mouse Move");
--			m_InputMappings[InputElements::INPUT_AIM_DOWN].SetPresetDescription("Mouse Move");
--			m_InputMappings[InputElements::INPUT_AIM_LEFT].SetPresetDescription("Mouse Move");
--			m_InputMappings[InputElements::INPUT_AIM_RIGHT].SetPresetDescription("Mouse Move");
-+			m_InputMappings[InputElements::INPUT_AIM].SetPresetDescription("\202\230\237\235e\244\237e \243\261\255\237");
-+			m_InputMappings[InputElements::INPUT_AIM_UP].SetPresetDescription("\202\230\237\235e\244\237e \243\261\255\237");
-+			m_InputMappings[InputElements::INPUT_AIM_DOWN].SetPresetDescription("\202\230\237\235e\244\237e \243\261\255\237");
-+			m_InputMappings[InputElements::INPUT_AIM_LEFT].SetPresetDescription("\202\230\237\235e\244\237e \243\261\255\237");
-+			m_InputMappings[InputElements::INPUT_AIM_RIGHT].SetPresetDescription("\202\230\237\235e\244\237e \243\261\255\237");
- 			m_InputMappings[InputElements::INPUT_PIEMENU_ANALOG].SetMouseButton(MouseButtons::MOUSE_RIGHT);
- 			m_InputMappings[InputElements::INPUT_JUMP].SetKey(SDL_SCANCODE_W);
- 			m_InputMappings[InputElements::INPUT_CROUCH].SetKey(SDL_SCANCODE_S);
