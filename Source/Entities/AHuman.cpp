@@ -2947,7 +2947,7 @@ float AHuman::GetLimbPathTravelSpeed(MovementState movementState) {
 
 void AHuman::SetLimbPathTravelSpeed(MovementState movementState, float newSpeed) {
 	m_Paths[FGROUND][movementState].SetTravelSpeed(newSpeed);
-	m_Paths[FGROUND][movementState].SetTravelSpeed(newSpeed);
+	m_Paths[BGROUND][movementState].SetTravelSpeed(newSpeed);
 }
 
 float AHuman::GetLimbPathPushForce(MovementState movementState) {
@@ -2956,9 +2956,6 @@ float AHuman::GetLimbPathPushForce(MovementState movementState) {
 
 void AHuman::SetLimbPathPushForce(MovementState movementState, float newForce) {
 	m_Paths[FGROUND][movementState].SetPushForce(newForce);
-	m_Paths[FGROUND][movementState].SetPushForce(newForce);
-
-	m_Paths[BGROUND][movementState].SetPushForce(newForce);
 	m_Paths[BGROUND][movementState].SetPushForce(newForce);
 }
 
