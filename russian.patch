@@ -996,10 +996,10 @@ index 717afd4e..1d069cf3 100644
  	}
 diff --git a/Source/GUI/RussianText.h b/Source/GUI/RussianText.h
 new file mode 100644
-index 00000000..08623620
+index 00000000..d868355f
 --- /dev/null
 +++ b/Source/GUI/RussianText.h
-@@ -0,0 +1,2380 @@
+@@ -0,0 +1,2398 @@
 +#pragma once
 +
 +// Russian translation of the text the game draws. Only the drawing code uses this,
@@ -2272,6 +2272,24 @@ index 00000000..08623620
 +		{"Commercial Sign N", "Pe\241\242a\243\244\261\240 \256\237\247 N"},
 +		{"Bunker S57-A", "\200\266\244\241ep S57-A"},
 +		{"Cluster Mini Rocket", "Cluster Mini pa\241e\247\244a\265"},
++		{"NO SPACE", "HET MECTA"},
++		{"NO CARGO SPACE", "HET MECTA"},
++		{"NO PASSENGER SPACE!", "HET MECTA"},
++		{"ARMOKSMODULES", "CTPO\207KA ARMOK"},
++		{"MAPPACK", "HA\200OP KAPT"},
++		{"THRUSTWELL", "PAKET\220 THRUSTWELL"},
++		{"AIR STRIKE COMPENDIUM", "AB\206A\226\202AP\220"},
++		{"COALITION", "KOA\210\206\213\206\224"},
++		{"IMPERATUS", "\206M\211EPATOP"},
++		{"TECHION", "TEK\206OH"},
++		{"DUMMY", "MAHEKEH\220"},
++		{"RONIN", "POH\206H\220"},
++		{"BROWNCOATS", "\200\226P\220E \211\210A\216\206"},
++		{"UZIRA", "\226\205\206PA"},
++		{"MU-ILAAK", "M\226-\206\210AAK"},
++		{"BASE", "OCHOBHOE"},
++		{"UNIVERSAL SILENCER", "\201\210\226\215\206TE\210\206"},
++		{"RYNO V", "RYNO V"},
 +		{"Equip and reload selected item", "B\236\265\247\262 \230 p\266\241\237 \237 \245epe\236ap\265\233\237\247\262"},
 +		{"Drop selected item", "\200poc\237\247\262 \230\261\227pa\244\244\261\240 \245pe\233\243e\247"},
 +		{"Show/Hide useful information", "\211o\241a\236a\247\262/c\241p\261\247\262 c\230e\233e\244\237\265"},
