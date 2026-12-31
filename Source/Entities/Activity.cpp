@@ -781,6 +781,7 @@ void Activity::HandleCraftEnteringOrbit(ACraft* orbitedCraft) {
 	float foreignCostMult = 0.9F;
 	float nativeCostMult = 0.9F;
 	int orbitedCraftTeam = orbitedCraft->GetTeam();
+	bool craftHasTeam = orbitedCraftTeam >= Teams::TeamOne && orbitedCraftTeam < Teams::MaxTeamCount;
 	bool brainOnBoard = orbitedCraft->HasObjectInGroup("Brains");
 
 	if (g_MetaMan.GameInProgress()) {
@@ -795,7 +796,7 @@ void Activity::HandleCraftEnteringOrbit(ACraft* orbitedCraft) {
 		}
 	}
 
-	float totalValue = orbitedCraft->GetTotalValue(0, foreignCostMult, nativeCostMult);
+	float totalValue = craftHasTeam ? orbitedCraft->GetTotalValue(0, foreignCostMult, nativeCostMult) : 0.0F;
 
 	std::string craftText = "Returned craft";
 	if (!orbitedCraft->IsInventoryEmpty()) {
@@ -823,7 +824,9 @@ void Activity::HandleCraftEnteringOrbit(ACraft* orbitedCraft) {
 	orbitedCraft->SetHealth(orbitedCraft->GetMaxHealth());
 
 	// The craft entering orbit will count as a death for the team because it's being deleted, so we need to decrement the team's death count to keep it correct.
-	m_TeamDeaths[orbitedCraftTeam]--;
+	if (craftHasTeam) {
+		m_TeamDeaths[orbitedCraftTeam]--;
+	}
 }
 
 int Activity::GetBrainCount(bool getForHuman) const {
